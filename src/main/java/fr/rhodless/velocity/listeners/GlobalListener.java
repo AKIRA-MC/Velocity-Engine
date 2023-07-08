@@ -9,7 +9,6 @@ import fr.rhodless.shared.profile.ClientProfileHandler;
 import fr.rhodless.shared.profile.ProfileHandler;
 import fr.rhodless.velocity.VelocityEngine;
 import fr.rhodless.velocity.player.PlayerHandler;
-import fr.rhodless.velocity.player.VelocityPlayer;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
@@ -39,7 +38,7 @@ public class GlobalListener {
 
         ClientAPI client = velocityEngine.getClient();
         ClientProfileHandler profileHandler = client.getProfileHandler();
-        profileHandler.getCacheProfiles().remove(player.getUniqueId());
+        profileHandler.getOnlineProfilesMap().remove(player.getUniqueId());
 
         PlayerHandler playerHandler = velocityEngine.getPlayerHandler();
         playerHandler.unregisterPlayer(player);

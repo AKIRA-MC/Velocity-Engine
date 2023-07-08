@@ -3,7 +3,6 @@ package fr.rhodless.velocity;
 import com.google.common.util.concurrent.ListeningScheduledExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.google.inject.Inject;
-import com.hazelcast.map.IMap;
 import com.velocitypowered.api.event.EventManager;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
@@ -19,10 +18,7 @@ import fr.rhodless.velocity.player.PlayerHandler;
 import fr.rhodless.velocity.utils.concurrent.CombinedExecutor;
 import lombok.Getter;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentMap;
 import java.util.logging.Logger;
 
 @Getter
@@ -58,20 +54,21 @@ public class VelocityEngine {
         ClientAPI clientAPI = this.getClient();
         ClientProfileHandler profileHandler = clientAPI.getProfileHandler();
         MongoHandler mongoHandler = clientAPI.getMongoHandler();
-        IMap<UUID, ClientProfile> playersCache = profileHandler.getPlayersCache();
 
-        mongoHandler.getProfileCollection()
-                .findAll(ClientProfile.class)
-                .buffer(100) // Regroupe les profils par lots de 100
-                .subscribe(profiles -> {
-                    Map<UUID, ClientProfile> profileMap = new HashMap<>();
-                    for (ClientProfile profile : profiles) {
-                        profileMap.put(profile.getUniqueId(), profile);
-                    }
-                    playersCache.putAllAsync(profileMap);
-                }, Throwable::printStackTrace, () -> System.out.println("Chargement des profils terminé"));
+        mongoHandler.getProfileCollection().findAll(ClientProfile.class).subscribe(profile -> {
+            String name = profile.getName();
+            UUID uuid = profile.getUniqueId();
+            long lastSeen = profile.getLastSeen();
+
+            profileHandler.getNameToUUIDCache().setAsync(name.toLowerCase(), uuid);
+            profileHandler.getUuidToNameCache().setAsync(uuid, name);
+
+            // if he was seen the last 24 hours, we add him to the cache
+            if (lastSeen > System.currentTimeMillis() - 86400000) {
+                profileHandler.getPlayersCache().put(uuid, profile);
+            }
+        });
     }
-
 
 
     @Subscribe
