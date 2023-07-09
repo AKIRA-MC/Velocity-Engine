@@ -3,6 +3,7 @@ package fr.rhodless.velocity.command.impl;
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.proxy.Player;
 import fr.rhodless.shared.API;
+import fr.rhodless.shared.profile.ProfileHandler;
 import fr.rhodless.shared.profile.modules.rank.ProfileGrant;
 import fr.rhodless.shared.profile.modules.ranks.ClientProfileGrant;
 import fr.rhodless.shared.rank.Rank;
@@ -26,7 +27,8 @@ public class GrantCommand {
     public void addGrant(CommandSource source, @Param(name = "player", shouldTabCompletePlayers = true) String targetName, @Param(name = "rank") Rank rank, @Param(name = "duration") String durationString, @Param(name = "raison", baseValue = "Aucune raison", wildcard = true) String reason) {
         long duration = TimeUtil.getDuration(durationString);
 
-        API.getProfileHandler().loadProfile(targetName).whenLoaded(profile -> {
+        ProfileHandler profileHandler = API.getProfileHandler();
+        profileHandler.loadProfile(targetName).whenLoaded(profile -> {
             for (ProfileGrant activeGrant : profile.getRanks().getActiveGrants()) {
                 if (activeGrant.getRankId().equals(rank.getId())) {
                     source.sendMessage(CC.error("Ce joueur a déjà ce grade."));
@@ -37,6 +39,7 @@ public class GrantCommand {
             UUID issuer = source instanceof Player player ? player.getUniqueId() : new UUID(0, 0);
             ProfileGrant profileGrant = new ClientProfileGrant(rank.getId(), duration, issuer, reason);
             profile.getRanks().addGrant(profileGrant);
+            profileHandler.saveProfile(profile);
 
             source.sendMessage(CC.prefix("§fVous avez ajouté le grade §e" + rank.getName() + " §fau joueur §e" + profile.getName() +
                     (duration == -1 ? " §fpour une durée §cpermanente" : " §fpendant §e" + TimeUtil.getReallyNiceTime(duration))
@@ -46,7 +49,8 @@ public class GrantCommand {
 
     @SubCommand(names = "remove", description = "Supprimer un grade à un joueur")
     public void removeGrant(CommandSource source, @Param(name = "player", shouldTabCompletePlayers = true) String targetName, @Param(name = "id") String id) {
-        API.getProfileHandler().loadProfile(targetName).whenLoaded(profile -> {
+        ProfileHandler profileHandler = API.getProfileHandler();
+        profileHandler.loadProfile(targetName).whenLoaded(profile -> {
             ProfileGrant profileGrant = profile.getRanks().getGrant(id);
             if (profileGrant == null) {
                 source.sendMessage(CC.error("Ce joueur n'a pas ce grade."));
@@ -54,6 +58,7 @@ public class GrantCommand {
             }
 
             profile.getRanks().deleteGrant(profileGrant);
+            profileHandler.saveProfile(profile);
 
             source.sendMessage(CC.prefix("§fVous avez supprimé le grant §e" + id + " §fau joueur §e" + profile.getName() + "§f."));
         }).whenFailed(e -> source.sendMessage(CC.error("Impossible de charger le profil de ce joueur.")));
@@ -62,15 +67,15 @@ public class GrantCommand {
     @SubCommand(names = "list", description = "Liste des grades d'un joueur")
     public void listGrants(CommandSource source, @Param(name = "player", shouldTabCompletePlayers = true) String targetName) {
         API.getProfileHandler().loadProfile(targetName).whenLoaded(profile -> {
-            if (profile.getRanks().getActiveGrants().isEmpty()) {
+            if (profile.getRanks().getAllGrants().isEmpty()) {
                 source.sendMessage(CC.error("Ce joueur n'a aucun grade."));
                 return;
             }
 
             source.sendMessage(Component.empty());
-            source.sendMessage(CC.translate(" §6§l┃§e §lGrants §7§o" + profile.getName() + "§7 » §f" + profile.getRanks().getGrants().size()));
+            source.sendMessage(CC.translate(" §6§l┃§e §lGrants §7§o" + profile.getName() + "§7 » §f" + profile.getRanks().getAllGrants().size()));
             source.sendMessage(Component.empty());
-            for (ProfileGrant profileGrant : profile.getRanks().getGrants()) {
+            for (ProfileGrant profileGrant : profile.getRanks().getAllGrants()) {
                 Rank rank = API.getRankHandler().getRank(profileGrant.getRankId());
                 source.sendMessage(CC.translate(" §f▪ " + (profileGrant.isActive() ? "§a" : "§c") + rank.getName() + " §8- §f" + TimeUtil.getReallyNiceTime(profileGrant.getDuration())));
             }

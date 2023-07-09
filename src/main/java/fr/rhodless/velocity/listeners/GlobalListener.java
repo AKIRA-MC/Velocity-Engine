@@ -18,12 +18,12 @@ public class GlobalListener {
     @Subscribe
     public void onJoin(LoginEvent event) {
         ClientAPI client = velocityEngine.getClient();
-        ProfileHandler profileHandler = client.getProfileHandler();
+        ClientProfileHandler profileHandler = client.getProfileHandler();
         Player player = event.getPlayer();
 
         if (profileHandler.hasProfile(player.getUniqueId())) {
             profileHandler.loadProfile(player.getUniqueId()).whenLoaded(profile -> {
-                profileHandler.getOnlineProfiles().add(profile);
+                profileHandler.getOnlineProfilesMap().put(profile.getUniqueId(), profile);
 
                 velocityEngine.getLogger().info("Loaded profile " + player.getUsername() + " with success.");
             });
