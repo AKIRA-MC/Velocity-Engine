@@ -1,4 +1,4 @@
-package fr.rhodless.velocity.utils.concurrent;
+package fr.rhodless.velocity.util.concurrent;
 
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import org.jetbrains.annotations.NotNull;

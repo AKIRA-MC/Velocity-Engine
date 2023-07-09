@@ -13,9 +13,12 @@ import fr.rhodless.shared.ClientAPI;
 import fr.rhodless.shared.mongo.MongoHandler;
 import fr.rhodless.shared.profile.ClientProfile;
 import fr.rhodless.shared.profile.ClientProfileHandler;
+import fr.rhodless.velocity.command.CommandHandler;
+import fr.rhodless.velocity.command.impl.GrantCommand;
+import fr.rhodless.velocity.command.impl.RankCommand;
 import fr.rhodless.velocity.listeners.GlobalListener;
 import fr.rhodless.velocity.player.PlayerHandler;
-import fr.rhodless.velocity.utils.concurrent.CombinedExecutor;
+import fr.rhodless.velocity.util.concurrent.CombinedExecutor;
 import lombok.Getter;
 
 import java.util.UUID;
@@ -33,19 +36,20 @@ public class VelocityEngine {
 
     private final ListeningScheduledExecutorService executorService;
     private final PlayerHandler playerHandler;
+    private final CommandHandler commandHandler;
 
     @Inject
     public VelocityEngine(ProxyServer server, Logger logger) {
         instance = this;
 
-        this.client = new ClientAPI(logger);
-        API.setImplementation(client);
+        API.setImplementation(this.client = new ClientAPI(logger));
 
         this.server = server;
         this.logger = logger;
 
         this.executorService = MoreExecutors.listeningDecorator(new CombinedExecutor("Bukkit-Engine"));
         this.playerHandler = new PlayerHandler(this);
+        this.commandHandler = new CommandHandler(this);
 
         this.loadProfiles();
     }
@@ -74,11 +78,17 @@ public class VelocityEngine {
     @Subscribe
     public void onProxyInitialization(ProxyInitializeEvent event) {
         this.registerListeners();
+        this.registerCommands();
     }
 
     private void registerListeners() {
         EventManager eventManager = this.server.getEventManager();
 
         eventManager.register(this, new GlobalListener(this));
+    }
+
+    private void registerCommands() {
+        commandHandler.registerCommandWithSubCommands(new RankCommand(this));
+        commandHandler.registerCommandWithSubCommands(new GrantCommand(this));
     }
 }

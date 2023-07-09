@@ -28,6 +28,7 @@ public class GlobalListener {
                 velocityEngine.getLogger().info("Loaded profile " + player.getUsername() + " with success.");
             });
         } else {
+            System.out.println("Creating profile for " + player.getUsername());
             profileHandler.createProfile(player.getUniqueId(), player.getUsername(), true);
         }
     }
