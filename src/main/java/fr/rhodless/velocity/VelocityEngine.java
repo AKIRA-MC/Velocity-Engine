@@ -13,11 +13,13 @@ import fr.rhodless.shared.ClientAPI;
 import fr.rhodless.shared.mongo.MongoHandler;
 import fr.rhodless.shared.profile.ClientProfile;
 import fr.rhodless.shared.profile.ClientProfileHandler;
+import fr.rhodless.shared.server.protocol.send.SendPlayerPacket;
 import fr.rhodless.velocity.command.CommandHandler;
 import fr.rhodless.velocity.command.impl.GrantCommand;
 import fr.rhodless.velocity.command.impl.RankCommand;
 import fr.rhodless.velocity.listeners.GlobalListener;
 import fr.rhodless.velocity.player.PlayerHandler;
+import fr.rhodless.velocity.protocol.send.SendPlayerListener;
 import fr.rhodless.velocity.util.concurrent.CombinedExecutor;
 import lombok.Getter;
 
@@ -79,10 +81,16 @@ public class VelocityEngine {
     public void onProxyInitialization(ProxyInitializeEvent event) {
         this.registerListeners();
         this.registerCommands();
+        this.registerPackets();
     }
 
     private void registerListeners() {
         EventManager eventManager = this.server.getEventManager();
+
+        server.getCommandManager().unregister("server");
+        server.getCommandManager().unregister("velocity");
+        server.getCommandManager().unregister("glist");
+        server.getCommandManager().unregister("shutdown");
 
         eventManager.register(this, new GlobalListener(this));
     }
@@ -90,5 +98,9 @@ public class VelocityEngine {
     private void registerCommands() {
         commandHandler.registerCommandWithSubCommands(new RankCommand(this));
         commandHandler.registerCommandWithSubCommands(new GrantCommand(this));
+    }
+
+    private void registerPackets() {
+        client.getProtocolHandler().registerAdapter(SendPlayerPacket.class, new SendPlayerListener(this));
     }
 }
