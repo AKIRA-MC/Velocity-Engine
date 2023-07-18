@@ -32,41 +32,41 @@ public class HelpCommand {
     public void display(Player player, String command, int page) {
         List<SubCommand> subCommands = new ArrayList<>(this.subCommands.keySet()).subList((page - 1) * ELEMENTS_PER_PAGE, Math.min(page * ELEMENTS_PER_PAGE, this.subCommands.size()));
 
-        player.sendMessage(CC.translate(" "));
-        player.sendMessage(CC.translate(" §6§l┃§e §lAide§7 » §f" + mainCommand.displayName()));
-        player.sendMessage(CC.translate(" "));
+        player.sendMessage(CC.fromLegacy(" "));
+        player.sendMessage(CC.fromLegacy(" §6§l┃§e §lAide§7 » §f" + mainCommand.displayName()));
+        player.sendMessage(CC.fromLegacy(" "));
 
         for (SubCommand subCommand : subCommands) {
             Method method = this.subCommands.get(subCommand);
-            if (!subCommand.permission().equals("none") && !player.hasPermission(subCommand.permission())) {
-                continue;
-            }
 
-            player.sendMessage(CC.translate(" §f▪ §6/§e" + command + " " + subCommand.names()[0] + "§7" + getParameters(method) + " §8- §f" + subCommand.description()));
+            player.sendMessage(CC.fromLegacy(" §f▪ §6/§e" + command + " " + subCommand.names()[0] + "§7" + getParameters(method) + " §8- §f" + subCommand.description()));
         }
 
-        player.sendMessage(CC.translate(" "));
+        player.sendMessage(CC.fromLegacy(" "));
 
         if (this.getTotalPages() > 1) {
-            TextComponent.Builder middle = Component.text().append(CC.translate("§fPage §a" + page + "§7/§a" + getTotalPages()));
-            TextComponent.Builder click = Component.text().append(CC.translate("§8 (§e« §fClique§8)"));
+            TextComponent.Builder middle = Component.text().append(CC.fromLegacy("§fPage §a" + page + "§7/§a" + getTotalPages()));
+            TextComponent.Builder click = Component.text().append(CC.fromLegacy("§8 (§e« §7Clique§8)"));
 
             TextComponent.Builder previous = Component.text();
             if (page != 1) {
-                previous.append(CC.translate("§l«§e§l«§f  "));
-                previous.hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translate("§e» §fAccéder à la page §e" + (page - 1))));
+                previous.append(CC.fromLegacy("§6§l«§e§l«§f  "));
+                previous.hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.fromLegacy("§e» §fAccéder à la page §e" + (page - 1))));
                 previous.clickEvent(ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/" + command + " help " + (page - 1)));
             }
 
             TextComponent.Builder next = Component.text();
             if (page != getTotalPages()) {
-                next.append(CC.translate("  §e§l»§6§l»§8"));
-                next.hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translate("§e» §fAccéder à la page §e" + (page + 1))));
+                next.append(CC.fromLegacy("  §e§l»§6§l»§8"));
+                next.hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.fromLegacy("§e» §fAccéder à la page §e" + (page + 1))));
                 next.clickEvent(ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/" + command + " help " + (page + 1)));
             }
 
-            player.sendMessage(CC.translate("   ").append(previous.build()).append(middle.build()).append(next.build()).append(click.build()));
+            player.sendMessage(CC.fromLegacy("   ").append(previous.build()).append(middle.build()).append(next.build()).append(click.build()));
             player.sendMessage(Component.empty());
+        } else {
+            player.sendMessage(CC.fromLegacy("   §7Il n'y a pas d'autres pages à afficher."));
+            player.sendMessage(CC.fromLegacy(" "));
         }
     }
 

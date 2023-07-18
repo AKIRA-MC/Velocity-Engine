@@ -6,6 +6,7 @@ import com.google.inject.Inject;
 import com.velocitypowered.api.event.EventManager;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
+import com.velocitypowered.api.plugin.Dependency;
 import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.proxy.ProxyServer;
 import fr.rhodless.shared.API;
@@ -15,11 +16,11 @@ import fr.rhodless.shared.profile.ClientProfile;
 import fr.rhodless.shared.profile.ClientProfileHandler;
 import fr.rhodless.shared.server.protocol.send.SendPlayerPacket;
 import fr.rhodless.velocity.command.CommandHandler;
-import fr.rhodless.velocity.command.impl.GrantCommand;
-import fr.rhodless.velocity.command.impl.RankCommand;
+import fr.rhodless.velocity.command.impl.*;
 import fr.rhodless.velocity.listeners.GlobalListener;
 import fr.rhodless.velocity.player.PlayerHandler;
 import fr.rhodless.velocity.protocol.send.SendPlayerListener;
+import fr.rhodless.velocity.updater.NetworkUpdaterThread;
 import fr.rhodless.velocity.util.concurrent.CombinedExecutor;
 import lombok.Getter;
 
@@ -27,7 +28,9 @@ import java.util.UUID;
 import java.util.logging.Logger;
 
 @Getter
-@Plugin(id = "velocityengine", name = "VelocityEngine", version = "1.0", authors = {"Rhodless"})
+@Plugin(id = "velocityengine", name = "VelocityEngine", version = "1.0", authors = {"Rhodless"}, dependencies = {
+        @Dependency(id = "dependency")
+})
 public class VelocityEngine {
     @Getter
     private static VelocityEngine instance;
@@ -66,8 +69,8 @@ public class VelocityEngine {
             UUID uuid = profile.getUniqueId();
             long lastSeen = profile.getLastSeen();
 
-            profileHandler.getNameToUUIDCache().setAsync(name.toLowerCase(), uuid);
-            profileHandler.getUuidToNameCache().setAsync(uuid, name);
+            profileHandler.getNameToUUIDCache().putAsync(name.toLowerCase(), uuid);
+            profileHandler.getUuidToNameCache().putAsync(uuid, name);
 
             // if he was seen the last 24 hours, we add him to the cache
             if (lastSeen > System.currentTimeMillis() - 86400000) {
@@ -82,6 +85,8 @@ public class VelocityEngine {
         this.registerListeners();
         this.registerCommands();
         this.registerPackets();
+
+        new NetworkUpdaterThread(this);
     }
 
     private void registerListeners() {
@@ -98,6 +103,10 @@ public class VelocityEngine {
     private void registerCommands() {
         commandHandler.registerCommandWithSubCommands(new RankCommand(this));
         commandHandler.registerCommandWithSubCommands(new GrantCommand(this));
+        commandHandler.registerCommandWithSubCommands(new FriendCommand(this));
+        commandHandler.registerCommandWithSubCommands(new IgnoreCommand(this));
+
+        commandHandler.registerCommands(new MessageCommand(this));
     }
 
     private void registerPackets() {

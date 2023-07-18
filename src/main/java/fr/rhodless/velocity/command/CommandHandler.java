@@ -1,5 +1,6 @@
 package fr.rhodless.velocity.command;
 
+import com.velocitypowered.api.command.SimpleCommand;
 import com.velocitypowered.api.proxy.Player;
 import fr.rhodless.shared.rank.Rank;
 import fr.rhodless.velocity.VelocityEngine;
@@ -14,8 +15,8 @@ import fr.rhodless.velocity.command.parameter.PType;
 import fr.rhodless.velocity.command.parameter.defaults.*;
 import fr.rhodless.velocity.util.CC;
 import lombok.Getter;
-import lombok.Setter;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
@@ -36,9 +37,9 @@ import java.util.List;
 public class CommandHandler {
     private final VelocityEngine plugin;
     private final HashMap<Class<?>, PType<?>> typesMap = new HashMap<>();
+    private final List<String> commands = new ArrayList<>();
 
-    @Setter
-    private Component permissionMessage = CC.error("Vous n'avez pas la permission d'exécuter cette commande.");
+    private final TextComponent.Builder permissionMessage = CC.error("Vous n'avez pas la permission d'exécuter cette commande.");
 
     public CommandHandler(VelocityEngine plugin) {
         this.plugin = plugin;
@@ -112,6 +113,7 @@ public class CommandHandler {
         }
 
         new VelocitySubCommand(this, object, mainCommandAnnotation, mainUsage, aliases, methodList.toArray(new Method[0]));
+        this.commands.add(mainCommandAnnotation.names()[0]);
     }
 
     /**
@@ -170,6 +172,7 @@ public class CommandHandler {
         }
 
         new VelocityCommand(this, method, instance, commandAnnotation, "§c" + usage, aliases);
+        this.commands.add(commandAnnotation.names()[0]);
     }
 
     /**

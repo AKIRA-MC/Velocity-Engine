@@ -14,6 +14,8 @@ import fr.rhodless.velocity.player.PlayerHandler;
 import fr.rhodless.velocity.util.CC;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 
 @RequiredArgsConstructor
 public class GlobalListener {
@@ -26,10 +28,16 @@ public class GlobalListener {
         Player player = event.getPlayer();
 
         if (profileHandler.hasProfile(player.getUniqueId())) {
-            profileHandler.loadProfile(player.getUniqueId()).whenLoaded(profile -> {
+            profileHandler.loadProfile(player.getUniqueId(), profile -> {
                 profileHandler.getOnlineProfilesMap().put(profile.getUniqueId(), profile);
 
                 velocityEngine.getLogger().info("Loaded profile " + player.getUsername() + " with success.");
+
+                profile.setLastSeen(System.currentTimeMillis());
+                if (!profile.getName().equals(player.getUsername())) {
+                    profile.setName(player.getUsername());
+                }
+                profileHandler.saveProfile(profile);
             });
         } else {
             System.out.println("Creating profile for " + player.getUsername());
@@ -44,13 +52,45 @@ public class GlobalListener {
         Player player = event.getPlayer();
 
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.translate(" §6§l✦ §e§lAKIRA §7§l┃ §fBienvenue §7" + player.getUsername() + " §f!"));
+        player.sendMessage(CC.fromLegacy(" §6§l✦ §e§lAKIRA §7§l┃ §fBienvenue §7" + player.getUsername() + " §f!"));
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.translate("  §9§l┃ §fDiscord : §9discord.gg/akiramc"));
-        player.sendMessage(CC.translate("  §b§l┃ §fTwitter : §b@AkiraServ"));
+        player.sendMessage(CC.fromLegacy("  §9§l┃ §fDiscord : §9discord.gg/akiramc"));
+        player.sendMessage(CC.fromLegacy("  §b§l┃ §fTwitter : §b@AkiraServ"));
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.translate("  §e§l┃ §fCommandes & informations : §6/§eaide"));
+        player.sendMessage(CC.fromLegacy("  §e§l┃ §fCommandes & informations : §6/§eaide"));
         player.sendMessage(Component.empty());
+
+        Profile profile = velocityEngine.getClient().getProfileHandler().getOnlineProfilesMap().get(player.getUniqueId());
+        if (!profile.getFriends().getFriendRequests().isEmpty()) {
+            player.sendMessage(CC.prefix()
+                    .append(Component.text("Vous avez un total de ", NamedTextColor.WHITE))
+                    .append(Component.text(profile.getFriends().getFriendRequests().size(), NamedTextColor.RED))
+                    .append(Component.text(" demande(s) d'ami.", NamedTextColor.WHITE))
+                    .build());
+        }
+
+        int onlinePlayers = (int) profile.getFriends().getFriends().stream()
+                .filter(friend -> {
+                    boolean online = velocityEngine.getClient().getServerHandler().isPlayerOnline(friend.getUniqueId());
+                    if (online) {
+                        velocityEngine.getServer().getPlayer(friend.getUniqueId()).ifPresent(friendPlayer ->
+                                friendPlayer.sendMessage(CC.prefix(NamedTextColor.DARK_PURPLE)
+                                        .append(Component.text("Ami ", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD))
+                                        .append(Component.text("» ", NamedTextColor.GRAY))
+                                        .append(Component.text(player.getUsername(), NamedTextColor.LIGHT_PURPLE))
+                                        .append(Component.text(" vient de se connecter.", NamedTextColor.WHITE))));
+                    }
+
+                    return online;
+                })
+                .count();
+        if (onlinePlayers > 0) {
+            player.sendMessage(CC.prefix()
+                    .append(Component.text("Vous avez un total de ", NamedTextColor.WHITE))
+                    .append(Component.text(onlinePlayers, NamedTextColor.GREEN))
+                    .append(Component.text(" ami(s) en ligne.", NamedTextColor.WHITE))
+                    .build());
+        }
     }
 
     @Subscribe
@@ -59,7 +99,15 @@ public class GlobalListener {
 
         ClientAPI client = velocityEngine.getClient();
         ClientProfileHandler profileHandler = client.getProfileHandler();
-        profileHandler.getOnlineProfilesMap().remove(player.getUniqueId());
+
+        ClientProfile profile = (ClientProfile) profileHandler.getProfile(player.getUniqueId());
+        profile.setPlayTime(profile.getPlayTime() + (System.currentTimeMillis() - profile.getLastSeen()));
+        profile.setLastSeen(System.currentTimeMillis());
+        profileHandler.saveProfile(profile);
+
+        velocityEngine.getClient().getMongoHandler().getProfileCollection().saveProfile(profile).subscribe();
+
+        profileHandler.getOnlineProfilesMap().remove(profile.getUniqueId());
 
         PlayerHandler playerHandler = velocityEngine.getPlayerHandler();
         playerHandler.unregisterPlayer(player);

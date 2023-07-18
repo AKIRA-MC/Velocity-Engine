@@ -24,13 +24,11 @@ public @interface SubCommand {
      */
     String[] names();
 
-    /**
-     * Définir la permission de la sous-commande permet d'empêcher l'exécution de la sous-commande si le joueur n'a pas la permission.
-     * Si la permission est "none", la sous-commande ne sera pas protégée par une permission.
-     *
-     * @return la permission de la sous-commande
-     */
-    String permission() default "none";
+    int weight() default 0;
+
+    boolean onlyAdmin() default false;
+
+    boolean onlyMod() default false;
 
     /**
      * Définir la sous-commande asynchrone permet d'exécuter la sous-commande dans un thread séparé.

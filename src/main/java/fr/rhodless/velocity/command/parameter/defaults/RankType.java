@@ -7,7 +7,6 @@ import fr.rhodless.shared.rank.RankHandler;
 import fr.rhodless.velocity.VelocityEngine;
 import fr.rhodless.velocity.command.parameter.PType;
 import fr.rhodless.velocity.util.CC;
-import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,7 +31,7 @@ public class RankType implements PType<Rank> {
 
         RankHandler rankHandler = VelocityEngine.getInstance().getClient().getRankHandler();
         for (Rank rank : rankHandler.getRanks()) {
-            if (StringUtils.startsWithIgnoreCase(rank.getId(), string)) {
+            if (rank.getId().toLowerCase().startsWith(string.toLowerCase())) {
                 toReturn.add(rank.getId());
             }
         }

@@ -6,7 +6,6 @@ import com.velocitypowered.api.proxy.Player;
 import fr.rhodless.velocity.VelocityEngine;
 import fr.rhodless.velocity.command.parameter.PType;
 import fr.rhodless.velocity.util.CC;
-import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,7 +46,7 @@ public class PlayerType implements PType<Player> {
         List<String> completions = new ArrayList<>();
 
         for (Player player : VelocityEngine.getInstance().getServer().getAllPlayers()) {
-            if (StringUtils.startsWithIgnoreCase(player.getUsername(), source)) {
+            if (player.getUsername().toLowerCase().startsWith(source.toLowerCase())) {
                 completions.add(player.getUsername());
             }
         }

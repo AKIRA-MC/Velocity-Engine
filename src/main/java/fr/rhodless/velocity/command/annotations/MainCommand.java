@@ -34,6 +34,12 @@ public @interface MainCommand {
      */
     String helpCommand();
 
+    int weight() default 0;
+
+    boolean onlyAdmin() default false;
+
+    boolean onlyMod() default false;
+
     /**
      * Définir la permission de la commande permet d'empêcher l'exécution de la commande si le joueur n'a pas la permission.
      * Si la permission est "none", la commande ne sera pas protégée par une permission.
