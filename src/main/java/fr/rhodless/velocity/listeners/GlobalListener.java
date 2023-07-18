@@ -29,16 +29,16 @@ public class GlobalListener {
 
         client.getAntiVPNHandler().checkIp(ip, result -> {
             if (result.isVPN()) {
-                event.setResult(PreLoginEvent.PreLoginComponentResult.denied(
-                        Component.text("Les VPNs et Proxys ne sont pas autorisés sur le serveur.", NamedTextColor.RED)
-                                .append(Component.newline())
-                                .append(Component.text("Veuillez désactiver votre VPN ou Proxy et réessayer.", NamedTextColor.GRAY))
-                                .append(Component.newline())
-                                .append(Component.newline())
-                                .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur https://discord.akiramc.fr.", NamedTextColor.GRAY))
-                        ));
-            }
-        });
+                velocityEngine.getServer().getPlayer(event.getUsername()).ifPresent(player -> {
+                    player.disconnect(Component.text("Les VPNs et Proxys ne sont pas autorisés sur le serveur.", NamedTextColor.RED)
+                            .append(Component.newline())
+                            .append(Component.text("Veuillez désactiver votre VPN ou Proxy et réessayer.", NamedTextColor.GRAY))
+                            .append(Component.newline())
+                            .append(Component.newline())
+                            .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur https://discord.akiramc.fr.", NamedTextColor.GRAY)));
+                });
+        	}
+    	});
     }
 
     @Subscribe
