@@ -31,10 +31,10 @@ public class GlobalListener {
             if (result.isVPN()) {
                 event.setResult(PreLoginEvent.PreLoginComponentResult.denied(
                         Component.text("Les VPNs et Proxys ne sont pas autorisés sur le serveur.", NamedTextColor.RED)
-                                .appendNewline()
+                                .append(Component.newline())
                                 .append(Component.text("Veuillez désactiver votre VPN ou Proxy et réessayer.", NamedTextColor.GRAY))
-                                .appendNewline()
-                                .appendNewline()
+                                .append(Component.newline())
+                                .append(Component.newline())
                                 .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur https://discord.akiramc.fr.", NamedTextColor.GRAY))
                         ));
             }
@@ -80,7 +80,11 @@ public class GlobalListener {
         player.sendMessage(CC.fromLegacy("  §e§l┃ §fCommandes & informations : §6/§eaide"));
         player.sendMessage(Component.empty());
 
-        Profile profile = velocityEngine.getClient().getProfileHandler().getOnlineProfilesMap().get(player.getUniqueId());
+        Profile profile = velocityEngine.getClient().getProfileHandler().getProfile(player.getUniqueId());
+        if (profile == null) {
+            return;
+        }
+
         if (!profile.getFriends().getFriendRequests().isEmpty()) {
             player.sendMessage(CC.prefix()
                     .append(Component.text("Vous avez un total de ", NamedTextColor.WHITE))
