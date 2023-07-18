@@ -4,6 +4,7 @@ import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.LoginEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
+import com.velocitypowered.api.event.connection.PreLoginEvent;
 import com.velocitypowered.api.proxy.Player;
 import fr.rhodless.shared.ClientAPI;
 import fr.rhodless.shared.profile.ClientProfile;
@@ -20,6 +21,25 @@ import net.kyori.adventure.text.format.TextDecoration;
 @RequiredArgsConstructor
 public class GlobalListener {
     private final VelocityEngine velocityEngine;
+
+    @Subscribe
+    public void onPreLogin(PreLoginEvent event) {
+        String ip = event.getConnection().getRemoteAddress().getAddress().getHostAddress();
+        ClientAPI client = velocityEngine.getClient();
+
+        client.getAntiVPNHandler().checkIp(ip, result -> {
+            if (result.isVPN()) {
+                event.setResult(PreLoginEvent.PreLoginComponentResult.denied(
+                        Component.text("Les VPNs et Proxys ne sont pas autorisés sur le serveur.", NamedTextColor.RED)
+                                .appendNewline()
+                                .append(Component.text("Veuillez désactiver votre VPN ou Proxy et réessayer.", NamedTextColor.GRAY))
+                                .appendNewline()
+                                .appendNewline()
+                                .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur https://discord.akiramc.fr.", NamedTextColor.GRAY))
+                        ));
+            }
+        });
+    }
 
     @Subscribe
     public void onLogin(LoginEvent event) {
