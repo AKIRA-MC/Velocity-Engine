@@ -29,16 +29,16 @@ public class GlobalListener {
 
         client.getAntiVPNHandler().checkIp(ip, result -> {
             if (result.isVPN()) {
-                velocityEngine.getServer().getPlayer(event.getUsername()).ifPresent(player -> {
-                    player.disconnect(Component.text("Les VPNs et Proxys ne sont pas autorisés sur le serveur.", NamedTextColor.RED)
-                            .append(Component.newline())
-                            .append(Component.text("Veuillez désactiver votre VPN ou Proxy et réessayer.", NamedTextColor.GRAY))
-                            .append(Component.newline())
-                            .append(Component.newline())
-                            .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur https://discord.akiramc.fr.", NamedTextColor.GRAY)));
-                });
-        	}
-    	});
+                event.setResult(PreLoginEvent.PreLoginComponentResult.denied(
+                        Component.text("Les VPNs et Proxys ne sont pas autorisés sur le serveur.", NamedTextColor.RED)
+                                .append(Component.newline())
+                                .append(Component.text("Veuillez désactiver votre VPN ou Proxy et réessayer.", NamedTextColor.GRAY))
+                                .append(Component.newline())
+                                .append(Component.newline())
+                                .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur https://discord.akiramc.fr.", NamedTextColor.GRAY))
+                        ));
+            }
+        });
     }
 
     @Subscribe
@@ -48,17 +48,16 @@ public class GlobalListener {
         Player player = event.getPlayer();
 
         if (profileHandler.hasProfile(player.getUniqueId())) {
-            profileHandler.loadProfile(player.getUniqueId(), profile -> {
-                profileHandler.getOnlineProfilesMap().put(profile.getUniqueId(), profile);
+            Profile profile = profileHandler.loadProfileSync(player.getUniqueId())
+            profileHandler.getOnlineProfilesMap().put(profile.getUniqueId(), profile);
 
-                velocityEngine.getLogger().info("Loaded profile " + player.getUsername() + " with success.");
+            velocityEngine.getLogger().info("Loaded profile " + player.getUsername() + " with success.");
 
-                profile.setLastSeen(System.currentTimeMillis());
-                if (!profile.getName().equals(player.getUsername())) {
-                    profile.setName(player.getUsername());
-                }
-                profileHandler.saveProfile(profile);
-            });
+            profile.setLastSeen(System.currentTimeMillis());
+            if (!profile.getName().equals(player.getUsername())) {
+                profile.setName(player.getUsername());
+            }
+            profileHandler.saveProfile(profile);
         } else {
             System.out.println("Creating profile for " + player.getUsername());
             Profile profile = profileHandler.createProfile(player.getUniqueId(), player.getUsername(), true);
