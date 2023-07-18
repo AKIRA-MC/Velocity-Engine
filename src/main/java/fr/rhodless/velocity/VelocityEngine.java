@@ -11,6 +11,8 @@ import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.proxy.ProxyServer;
 import fr.rhodless.shared.API;
 import fr.rhodless.shared.ClientAPI;
+import fr.rhodless.shared.guild.ClientGuild;
+import fr.rhodless.shared.guild.ClientGuildHandler;
 import fr.rhodless.shared.mongo.MongoHandler;
 import fr.rhodless.shared.profile.ClientProfile;
 import fr.rhodless.shared.profile.ClientProfileHandler;
@@ -57,6 +59,7 @@ public class VelocityEngine {
         this.commandHandler = new CommandHandler(this);
 
         this.loadProfiles();
+        this.loadGuilds();
     }
 
     private void loadProfiles() {
@@ -77,6 +80,15 @@ public class VelocityEngine {
                 profileHandler.getPlayersCache().put(uuid, profile);
             }
         });
+    }
+
+    private void loadGuilds() {
+        ClientAPI clientAPI = this.getClient();
+        ClientGuildHandler guildHandler = clientAPI.getGuildHandler();
+        MongoHandler mongoHandler = clientAPI.getMongoHandler();
+
+        mongoHandler.getGuildCollection().findAll(ClientGuild.class).subscribe(clientGuild ->
+                guildHandler.getGuilds().put(clientGuild.getId(), clientGuild));
     }
 
 
