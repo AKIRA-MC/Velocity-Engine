@@ -48,7 +48,7 @@ public class GlobalListener {
         Player player = event.getPlayer();
 
         if (profileHandler.hasProfile(player.getUniqueId())) {
-            Profile profile = profileHandler.loadProfileSync(player.getUniqueId())
+            Profile profile = profileHandler.loadProfileSync(player.getUniqueId());
             profileHandler.getOnlineProfilesMap().put(profile.getUniqueId(), profile);
 
             velocityEngine.getLogger().info("Loaded profile " + player.getUsername() + " with success.");
