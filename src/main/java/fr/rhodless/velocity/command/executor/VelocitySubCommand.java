@@ -55,10 +55,7 @@ public class VelocitySubCommand implements SimpleCommand {
             if (subCommand == null) continue;
 
             String description = subCommand.description();
-
-            if (!description.equalsIgnoreCase("")) {
-                subCommands.put(subCommand, method);
-            }
+            subCommands.put(subCommand, method);
         }
 
         this.registerCommand(command.names()[0], aliases);
@@ -89,23 +86,10 @@ public class VelocitySubCommand implements SimpleCommand {
 
         if (commandSource instanceof Player player) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-            Rank rank = profile.getRanks().getActiveGrant().getRank();
 
-            if (!rank.isAdministrator()) {
-                if (mainCommand.onlyMod() && !rank.isMod()) {
-                    player.sendMessage(handler.getPermissionMessage());
-                    return;
-                }
-
-                if (mainCommand.onlyAdmin()) {
-                    player.sendMessage(handler.getPermissionMessage());
-                    return;
-                }
-
-                if (mainCommand.weight() > rank.getWeight()) {
-                    player.sendMessage(handler.getPermissionMessage());
-                    return;
-                }
+            if (!profile.getRanks().hasPermission(mainCommand.weight())) {
+                player.sendMessage(handler.getPermissionMessage());
+                return;
             }
         }
 
@@ -168,23 +152,10 @@ public class VelocitySubCommand implements SimpleCommand {
 
         if (commandSource instanceof Player player) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-            Rank rank = profile.getRanks().getActiveGrant().getRank();
 
-            if (!rank.isAdministrator()) {
-                if (subCommand.onlyMod() && !rank.isMod()) {
-                    commandSource.sendMessage(handler.getPermissionMessage());
-                    return;
-                }
-
-                if (subCommand.onlyAdmin()) {
-                    commandSource.sendMessage(handler.getPermissionMessage());
-                    return;
-                }
-
-                if (subCommand.weight() > rank.getWeight()) {
-                    commandSource.sendMessage(handler.getPermissionMessage());
-                    return;
-                }
+            if (!profile.getRanks().hasPermission(subCommand.weight())) {
+                commandSource.sendMessage(handler.getPermissionMessage());
+                return;
             }
         }
 

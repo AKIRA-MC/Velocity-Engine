@@ -39,7 +39,12 @@ public class HelpCommand {
         for (SubCommand subCommand : subCommands) {
             Method method = this.subCommands.get(subCommand);
 
-            player.sendMessage(CC.fromLegacy(" §f▪ §6/§e" + command + " " + subCommand.names()[0] + "§7" + getParameters(method) + " §8- §f" + subCommand.description()));
+            Component component = CC.fromLegacy(" §f▪ §6/§e" + command + " " + subCommand.names()[0] + "§7" + getParameters(method));
+            if (!subCommand.description().equals("")) {
+                component.append(CC.fromLegacy(" §8- §f" + subCommand.description()));
+            }
+
+            player.sendMessage(component);
         }
 
         player.sendMessage(CC.fromLegacy(" "));

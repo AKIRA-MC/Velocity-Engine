@@ -84,23 +84,10 @@ public class VelocityCommand implements SimpleCommand {
 
         if (commandSource instanceof Player player) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-            Rank rank = profile.getRanks().getActiveGrant().getRank();
 
-            if (!rank.isAdministrator()) {
-                if (command.onlyMod() && !rank.isMod()) {
-                    commandSource.sendMessage(handler.getPermissionMessage());
-                    return;
-                }
-
-                if (command.onlyAdmin()) {
-                    commandSource.sendMessage(handler.getPermissionMessage());
-                    return;
-                }
-
-                if (command.weight() > rank.getWeight()) {
-                    commandSource.sendMessage(handler.getPermissionMessage());
-                    return;
-                }
+            if (!profile.getRanks().hasPermission(command.weight())) {
+                player.sendMessage(handler.getPermissionMessage());
+                return;
             }
         }
 

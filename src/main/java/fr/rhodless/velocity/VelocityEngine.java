@@ -6,11 +6,13 @@ import com.google.inject.Inject;
 import com.velocitypowered.api.event.EventManager;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
+import com.velocitypowered.api.event.proxy.ProxyShutdownEvent;
 import com.velocitypowered.api.plugin.Dependency;
 import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.proxy.ProxyServer;
 import fr.rhodless.shared.API;
 import fr.rhodless.shared.ClientAPI;
+import fr.rhodless.shared.antivpn.ClientAntiVPNHandler;
 import fr.rhodless.shared.guild.ClientGuild;
 import fr.rhodless.shared.guild.ClientGuildHandler;
 import fr.rhodless.shared.mongo.MongoHandler;
@@ -60,6 +62,7 @@ public class VelocityEngine {
 
         this.loadProfiles();
         this.loadGuilds();
+        this.loadWhitelistedIPs();
     }
 
     private void loadProfiles() {
@@ -87,10 +90,23 @@ public class VelocityEngine {
         ClientGuildHandler guildHandler = clientAPI.getGuildHandler();
         MongoHandler mongoHandler = clientAPI.getMongoHandler();
 
-        mongoHandler.getGuildCollection().findAll(ClientGuild.class).subscribe(clientGuild ->
-                guildHandler.getGuilds().put(clientGuild.getId(), clientGuild));
+        mongoHandler.getGuildCollection().findAll(ClientGuild.class).subscribe(clientGuild -> {
+            guildHandler.getGuilds().put(clientGuild.getId(), clientGuild);
+            guildHandler.getNameToId().put(clientGuild.getName().toLowerCase(), clientGuild.getId());
+        });
     }
 
+    private void loadWhitelistedIPs() {
+        ClientAPI clientAPI = this.getClient();
+        ClientAntiVPNHandler antiVPNHandler = clientAPI.getAntiVPNHandler();
+        MongoHandler mongoHandler = clientAPI.getMongoHandler();
+
+        mongoHandler.getWhitelistedIPsCollection().findAll().map(document -> document.get("_id")).subscribe(o -> {
+            String id = (String) o;
+
+            antiVPNHandler.getWhitelistedIps().add(id);
+        });
+    }
 
     @Subscribe
     public void onProxyInitialization(ProxyInitializeEvent event) {
@@ -117,6 +133,10 @@ public class VelocityEngine {
         commandHandler.registerCommandWithSubCommands(new GrantCommand(this));
         commandHandler.registerCommandWithSubCommands(new FriendCommand(this));
         commandHandler.registerCommandWithSubCommands(new IgnoreCommand(this));
+        commandHandler.registerCommandWithSubCommands(new AntiVPNCommand(this));
+        commandHandler.registerCommandWithSubCommands(new GuildCommand(this));
+        commandHandler.registerCommandWithSubCommands(new RankCommand(this));
+        commandHandler.registerCommandWithSubCommands(new CoinsCommand(this));
 
         commandHandler.registerCommands(new MessageCommand(this));
     }
