@@ -60,8 +60,9 @@ public class GuildCommand {
         ClientGuild guild = new ClientGuild(sender.getUniqueId(), name);
         profile.setGuildId(guild.getId());
 
-        guildHandler.saveGuild(guild);
         velocityEngine.getClient().getProfileHandler().saveProfile(profile);
+        guildHandler.createGuild(guild);
+        guildHandler.getLoadedGuildsMap().put(guild.getId(), guild);
 
         // fireworks sound
         sender.sendMessage(Component.empty());
@@ -73,7 +74,7 @@ public class GuildCommand {
                 .append(Component.text("o", NamedTextColor.YELLOW, TextDecoration.OBFUSCATED)));
         sender.sendMessage(CC.prefix()
                 .append(Component.text("Utilisez ", NamedTextColor.WHITE))
-                .append(Component.text("/ ", NamedTextColor.GOLD))
+                .append(Component.text("/", NamedTextColor.GOLD))
                 .append(Component.text("guild invite ", NamedTextColor.YELLOW))
                 .append(Component.text("<joueur> ", NamedTextColor.GRAY))
                 .append(Component.text("pour inviter un joueur.", NamedTextColor.WHITE)));
