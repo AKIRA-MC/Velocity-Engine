@@ -1,4 +1,4 @@
-package fr.rhodless.velocity.command.impl;
+package fr.rhodless.velocity.command.impl.subcommands;
 
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.proxy.Player;

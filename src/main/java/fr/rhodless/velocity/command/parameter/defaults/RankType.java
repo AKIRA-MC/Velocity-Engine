@@ -14,7 +14,7 @@ import java.util.List;
 public class RankType implements PType<Rank> {
     @Override
     public Rank transform(CommandSource sender, String string) {
-        RankHandler rankHandler = VelocityEngine.getInstance().getClient().getRankHandler();
+        RankHandler rankHandler = VelocityEngine.getInstance().getClientAPI().getRankHandler();
 
         Rank rank = rankHandler.getRank(string);
         if (rank == null) {
@@ -29,7 +29,7 @@ public class RankType implements PType<Rank> {
     public List<String> complete(Player sender, String string) {
         List<String> toReturn = new ArrayList<>();
 
-        RankHandler rankHandler = VelocityEngine.getInstance().getClient().getRankHandler();
+        RankHandler rankHandler = VelocityEngine.getInstance().getClientAPI().getRankHandler();
         for (Rank rank : rankHandler.getRanks()) {
             if (rank.getId().toLowerCase().startsWith(string.toLowerCase())) {
                 toReturn.add(rank.getId());

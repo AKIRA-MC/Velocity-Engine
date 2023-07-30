@@ -1,4 +1,4 @@
-package fr.rhodless.velocity.command.impl;
+package fr.rhodless.velocity.command.impl.subcommands;
 
 import com.velocitypowered.api.command.CommandSource;
 import fr.rhodless.shared.antivpn.AntiVPNHandler;
@@ -19,7 +19,7 @@ public class AntiVPNCommand {
 
     @SubCommand(names = "add", weight = RankWeight.ADMIN)
     public void addWhitelist(CommandSource source, @Param(name = "ip") String ip) {
-        AntiVPNHandler vpnHandler = velocityEngine.getClient().getAntiVPNHandler();
+        AntiVPNHandler vpnHandler = velocityEngine.getClientAPI().getAntiVPNHandler();
 
         if (vpnHandler.isWhitelisted(ip)) {
             source.sendMessage(CC.error("Cette adresse IP est déjà whitelist."));
@@ -35,7 +35,7 @@ public class AntiVPNCommand {
 
     @SubCommand(names = "remove", weight = RankWeight.ADMIN)
     public void removeWhitelist(CommandSource source, @Param(name = "ip") String ip) {
-        AntiVPNHandler vpnHandler = velocityEngine.getClient().getAntiVPNHandler();
+        AntiVPNHandler vpnHandler = velocityEngine.getClientAPI().getAntiVPNHandler();
 
         if (!vpnHandler.isWhitelisted(ip)) {
             source.sendMessage(CC.error("Cette adresse IP n'est pas whitelist."));

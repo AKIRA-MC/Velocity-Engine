@@ -8,7 +8,6 @@ import com.velocitypowered.api.proxy.ConsoleCommandSource;
 import com.velocitypowered.api.proxy.Player;
 import fr.rhodless.shared.API;
 import fr.rhodless.shared.profile.Profile;
-import fr.rhodless.shared.rank.Rank;
 import fr.rhodless.velocity.VelocityEngine;
 import fr.rhodless.velocity.command.CommandHandler;
 import fr.rhodless.velocity.command.annotations.MainCommand;
@@ -24,7 +23,9 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.ForkJoinPool;
 
 /*
@@ -42,24 +43,35 @@ public class VelocitySubCommand implements SimpleCommand {
     private final Method[] methods;
     private final Object instance;
 
-
-    public VelocitySubCommand(CommandHandler handler, Object instance, MainCommand command, String usage, List<String> aliases, Method... methods) {
+    public VelocitySubCommand(CommandHandler handler, Object instance, MainCommand command, List<String> aliases, Method... methods) {
         this.handler = handler;
         this.mainCommand = command;
         this.methods = methods;
         this.instance = instance;
 
-        Map<SubCommand, Method> subCommands = new HashMap<>();
-        for (Method method : methods) {
-            SubCommand subCommand = method.getAnnotation(SubCommand.class);
-            if (subCommand == null) continue;
+        List<HelpData> helpData = new ArrayList<>();
+        if (mainCommand.helpElements().length == 0) {
+            for (Method method : methods) {
+                SubCommand subCommand = method.getAnnotation(SubCommand.class);
+                if (subCommand == null) continue;
 
-            String description = subCommand.description();
-            subCommands.put(subCommand, method);
+                helpData.add(new HelpData(subCommand, method));
+            }
+        } else {
+            for (String name : mainCommand.helpElements()) {
+                for (Method method : methods) {
+                    SubCommand subCommand = method.getAnnotation(SubCommand.class);
+                    if (subCommand == null) continue;
+
+                    if (subCommand.names()[0].equals(name)) {
+                        helpData.add(new HelpData(subCommand, method));
+                    }
+                }
+            }
         }
 
         this.registerCommand(command.names()[0], aliases);
-        this.helpCommand = new HelpCommand(command, subCommands);
+        this.helpCommand = new HelpCommand(command, helpData);
     }
 
     private void registerCommand(String name, List<String> aliases) {
@@ -244,7 +256,11 @@ public class VelocitySubCommand implements SimpleCommand {
                         StringBuilder sb = new StringBuilder();
 
                         for (int arg = index - 1; arg < args.length; arg++) {
-                            sb.append(args[arg]).append(" ");
+                            if (!sb.isEmpty()) {
+                                sb.append(" ");
+                            }
+
+                            sb.append(args[arg]);
                         }
 
                         parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index]).transform(commandSource, sb.toString()));
@@ -369,7 +385,11 @@ public class VelocitySubCommand implements SimpleCommand {
             StringBuilder sb = new StringBuilder();
 
             for (int arg = index; arg < args.length - 1; arg++) {
-                sb.append(args[arg]).append(" ");
+                if (!sb.isEmpty()) {
+                    sb.append(" ");
+                }
+
+                sb.append(args[arg]);
             }
 
             return (pType.complete(player, sb.toString()));

@@ -24,7 +24,7 @@ public class NetworkUpdaterThread extends Thread {
             for (Player allPlayer : velocityEngine.getServer().getAllPlayers()) {
                 allPlayer.getCurrentServer().ifPresent(conn -> networkPlayers.put(allPlayer.getUniqueId(), conn.getServerInfo().getName()));
             }
-            velocityEngine.getClient().getProtocolHandler().sendPacket(new NetworkUpdatePacket(networkPlayers));
+            velocityEngine.getClientAPI().getProtocolHandler().sendPacket(new NetworkUpdatePacket(networkPlayers));
 
             try {
                 Thread.sleep(500L);

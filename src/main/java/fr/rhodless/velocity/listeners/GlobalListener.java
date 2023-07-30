@@ -1,17 +1,23 @@
 package fr.rhodless.velocity.listeners;
 
+import com.velocitypowered.api.event.PostOrder;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.LoginEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
 import com.velocitypowered.api.event.connection.PreLoginEvent;
+import com.velocitypowered.api.event.player.PlayerChatEvent;
 import com.velocitypowered.api.proxy.Player;
 import fr.rhodless.shared.ClientAPI;
+import fr.rhodless.shared.guild.ClientGuildHandler;
+import fr.rhodless.shared.guild.Guild;
 import fr.rhodless.shared.profile.ClientProfile;
 import fr.rhodless.shared.profile.ClientProfileHandler;
 import fr.rhodless.shared.profile.Profile;
+import fr.rhodless.shared.util.TimeUtil;
 import fr.rhodless.velocity.VelocityEngine;
 import fr.rhodless.velocity.player.PlayerHandler;
+import fr.rhodless.velocity.player.VelocityPlayer;
 import fr.rhodless.velocity.util.CC;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
@@ -25,7 +31,7 @@ public class GlobalListener {
     @Subscribe
     public void onPreLogin(PreLoginEvent event) {
         String ip = event.getConnection().getRemoteAddress().getAddress().getHostAddress();
-        ClientAPI client = velocityEngine.getClient();
+        ClientAPI client = velocityEngine.getClientAPI();
 
         client.getAntiVPNHandler().checkIp(ip, result -> {
             if (result.isVPN()) {
@@ -36,19 +42,48 @@ public class GlobalListener {
                                 .append(Component.newline())
                                 .append(Component.newline())
                                 .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur https://discord.akiramc.fr.", NamedTextColor.GRAY))
-                        ));
+                ));
             }
         });
     }
 
     @Subscribe
+    public void onChat(PlayerChatEvent event) {
+        Player player = event.getPlayer();
+        VelocityPlayer velocityPlayer = velocityEngine.getPlayerHandler().getPlayer(player);
+
+        long muteExpirationDate = velocityPlayer.getExpirationDate();
+        String reason = velocityPlayer.getReason();
+        if (reason != null && muteExpirationDate != -1L) {
+            if (System.currentTimeMillis() >= muteExpirationDate) {
+                velocityPlayer.setReason(null);
+                velocityPlayer.setExpirationDate(-1L);
+                return;
+            }
+
+            event.setResult(PlayerChatEvent.ChatResult.denied());
+            player.sendMessage(CC.prefix()
+                    .append(Component.text("Vous êtes actuellement mute pour ", NamedTextColor.WHITE))
+                    .append(Component.text(reason, NamedTextColor.RED))
+                    .append(Component.text(" pendant ", NamedTextColor.WHITE))
+                    .append(Component.text(TimeUtil.getReallyNiceTime3(muteExpirationDate - System.currentTimeMillis()), NamedTextColor.RED))
+                    .append(Component.text(".", NamedTextColor.WHITE))
+                    .build());
+        }
+    }
+
+    @Subscribe(order = PostOrder.LATE)
     public void onLogin(LoginEvent event) {
-        ClientAPI client = velocityEngine.getClient();
+        ClientAPI client = velocityEngine.getClientAPI();
         ClientProfileHandler profileHandler = client.getProfileHandler();
         Player player = event.getPlayer();
 
+        if (!event.getResult().isAllowed()) {
+            return;
+        }
+
         if (profileHandler.hasProfile(player.getUniqueId())) {
-            Profile profile = profileHandler.loadProfileSync(player.getUniqueId());
+            Profile profile = profileHandler.loadProfile(player.getUniqueId());
             profileHandler.getOnlineProfilesMap().put(profile.getUniqueId(), profile);
 
             velocityEngine.getLogger().info("Loaded profile " + player.getUsername() + " with success.");
@@ -58,6 +93,24 @@ public class GlobalListener {
                 profile.setName(player.getUsername());
             }
             profileHandler.saveProfile(profile);
+
+            // load guild
+            ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
+
+            if (profile.getGuildId() != null) {
+                if (guildHandler.getLoadedGuilds().stream().noneMatch(guild -> guild.getId().equals(profile.getGuildId()))) {
+                    guildHandler.loadGuild(profile.getGuildId(), guild -> {
+                        if (guild == null) {
+                            profile.setGuildId(null);
+                            profileHandler.saveProfile(profile);
+                            return;
+                        }
+
+                        velocityEngine.getLogger().info("Loaded guild " + guild.getName() + " with unique id " + guild.getId().toString() + ".");
+                        guildHandler.getLoadedGuildsMap().put(guild.getId(), guild);
+                    });
+                }
+            }
         } else {
             System.out.println("Creating profile for " + player.getUsername());
             Profile profile = profileHandler.createProfile(player.getUniqueId(), player.getUsername(), true);
@@ -79,7 +132,7 @@ public class GlobalListener {
         player.sendMessage(CC.fromLegacy("  §e§l┃ §fCommandes & informations : §6/§eaide"));
         player.sendMessage(Component.empty());
 
-        Profile profile = velocityEngine.getClient().getProfileHandler().getProfile(player.getUniqueId());
+        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
         if (profile == null) {
             return;
         }
@@ -94,7 +147,7 @@ public class GlobalListener {
 
         int onlinePlayers = (int) profile.getFriends().getFriends().stream()
                 .filter(friend -> {
-                    boolean online = velocityEngine.getClient().getServerHandler().isPlayerOnline(friend.getUniqueId());
+                    boolean online = velocityEngine.getClientAPI().getServerHandler().isPlayerOnline(friend.getUniqueId());
                     if (online) {
                         velocityEngine.getServer().getPlayer(friend.getUniqueId()).ifPresent(friendPlayer ->
                                 friendPlayer.sendMessage(CC.prefix(NamedTextColor.DARK_PURPLE)
@@ -120,19 +173,32 @@ public class GlobalListener {
     public void onQuit(DisconnectEvent event) {
         Player player = event.getPlayer();
 
-        ClientAPI client = velocityEngine.getClient();
+        ClientAPI client = velocityEngine.getClientAPI();
         ClientProfileHandler profileHandler = client.getProfileHandler();
 
         ClientProfile profile = (ClientProfile) profileHandler.getProfile(player.getUniqueId());
+        if (profile == null) {
+            return;
+        }
+
         profile.setPlayTime(profile.getPlayTime() + (System.currentTimeMillis() - profile.getLastSeen()));
         profile.setLastSeen(System.currentTimeMillis());
         profileHandler.saveProfile(profile);
 
-        velocityEngine.getClient().getMongoHandler().getProfileCollection().saveProfile(profile).subscribe();
+        velocityEngine.getClientAPI().getMongoHandler().getProfileCollection().saveProfile(profile).subscribe();
 
         profileHandler.getOnlineProfilesMap().remove(profile.getUniqueId());
 
         PlayerHandler playerHandler = velocityEngine.getPlayerHandler();
         playerHandler.unregisterPlayer(player);
+
+        Guild guild = profile.getGuild();
+        if (guild != null) {
+            if (guild.getMembers().stream().filter(member -> !member.getUniqueId().equals(player.getUniqueId()))
+                    .noneMatch(member -> velocityEngine.getServer().getPlayer(member.getUniqueId()).isPresent())) {
+                velocityEngine.getLogger().info("Unloaded guild " + guild.getName() + " with unique id " + guild.getId().toString() + ".");
+                velocityEngine.getClientAPI().getGuildHandler().getLoadedGuildsMap().remove(guild.getId());
+            }
+        }
     }
 }

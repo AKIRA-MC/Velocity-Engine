@@ -5,6 +5,7 @@ import com.velocitypowered.api.proxy.Player;
 import fr.rhodless.velocity.command.annotations.MainCommand;
 import fr.rhodless.velocity.command.annotations.Param;
 import fr.rhodless.velocity.command.annotations.SubCommand;
+import fr.rhodless.velocity.command.executor.HelpData;
 import fr.rhodless.velocity.util.CC;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
@@ -16,30 +17,30 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 @RequiredArgsConstructor
 public class HelpCommand {
     public static final int ELEMENTS_PER_PAGE = 5;
 
     private final MainCommand mainCommand;
-    private final Map<SubCommand, Method> subCommands;
+    private final List<HelpData> helpData;
 
     public int getTotalPages() {
-        return (int) Math.ceil((double) subCommands.size() / ELEMENTS_PER_PAGE);
+        return (int) Math.ceil((double) helpData.size() / ELEMENTS_PER_PAGE);
     }
 
     public void display(Player player, String command, int page) {
-        List<SubCommand> subCommands = new ArrayList<>(this.subCommands.keySet()).subList((page - 1) * ELEMENTS_PER_PAGE, Math.min(page * ELEMENTS_PER_PAGE, this.subCommands.size()));
+        List<HelpData> subCommands = new ArrayList<>(this.helpData).subList((page - 1) * ELEMENTS_PER_PAGE, Math.min(page * ELEMENTS_PER_PAGE, this.helpData.size()));
 
         player.sendMessage(CC.fromLegacy(" "));
         player.sendMessage(CC.fromLegacy(" §6§l┃§e §lAide§7 » §f" + mainCommand.displayName()));
         player.sendMessage(CC.fromLegacy(" "));
 
-        for (SubCommand subCommand : subCommands) {
-            Method method = this.subCommands.get(subCommand);
+        for (HelpData helpData : subCommands) {
+            Method method = helpData.getMethod();
+            SubCommand subCommand = helpData.getSubCommand();
 
-            Component component = CC.fromLegacy(" §f▪ §6/§e" + command + " " + subCommand.names()[0] + "§7" + getParameters(method));
+            TextComponent.Builder component = Component.text().append(CC.fromLegacy(" §f▪ §6/§e" + command + " " + subCommand.names()[0] + "§7" + getParameters(method)));
             if (!subCommand.description().equals("")) {
                 component.append(CC.fromLegacy(" §8- §f" + subCommand.description()));
             }

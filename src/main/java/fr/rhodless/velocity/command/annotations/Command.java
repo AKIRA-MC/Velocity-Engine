@@ -29,10 +29,6 @@ public @interface Command {
 
     int weight() default 0;
 
-    boolean onlyAdmin() default false;
-
-    boolean onlyMod() default false;
-
     /**
      * Définir la commande asynchrone permet d'exécuter la commande dans un thread séparé.
      * Si la commande est asynchrone, le thread principal ne sera pas bloqué pendant l'exécution de la commande.

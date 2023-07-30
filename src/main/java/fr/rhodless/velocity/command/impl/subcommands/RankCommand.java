@@ -1,4 +1,4 @@
-package fr.rhodless.velocity.command.impl;
+package fr.rhodless.velocity.command.impl.subcommands;
 
 import com.velocitypowered.api.command.CommandSource;
 import fr.rhodless.shared.rank.ClientRank;
@@ -22,7 +22,7 @@ public class RankCommand {
 
     @SubCommand(names = "list", weight = RankWeight.ADMIN)
     public void list(CommandSource commandSource) {
-        RankHandler rankHandler = velocityEngine.getClient().getRankHandler();
+        RankHandler rankHandler = velocityEngine.getClientAPI().getRankHandler();
 
         if (rankHandler.getRanks().isEmpty()) {
             commandSource.sendMessage(CC.error("Il n'y a aucun grade sur le serveur."));
@@ -44,7 +44,7 @@ public class RankCommand {
                     "§7Prefix: §f" + rank.getPrefix() + "\n" +
                     " " + "\n" +
                     "§7Administrateur: " + (rank.isAdministrator() ? "§aOui" : "§cNon") + "\n" +
-                    "§7Modérateur: " + (rank.isMod() ? "§aOui" : "§cNon") + "\n" +
+                    "§7Modérateur: " + (rank.isModerator() ? "§aOui" : "§cNon") + "\n" +
                     " " + "\n" +
                     "§7Hosts illimités: " + (rank.isUnlimitedHosts() ? "§aOui" : "§cNon")
             )));
@@ -56,7 +56,7 @@ public class RankCommand {
 
     @SubCommand(names = "create", weight = RankWeight.ADMIN)
     public void create(CommandSource commandSource, @Param(name = "id") String id, @Param(name = "name") String name) {
-        RankHandler rankHandler = velocityEngine.getClient().getRankHandler();
+        RankHandler rankHandler = velocityEngine.getClientAPI().getRankHandler();
 
         if (rankHandler.getRank(id) != null) {
             commandSource.sendMessage(CC.error("Le grade §4" + id + " §cexiste déjà."));
@@ -71,7 +71,7 @@ public class RankCommand {
 
     @SubCommand(names = "delete", weight = RankWeight.ADMIN)
     public void delete(CommandSource commandSource, @Param(name = "grade") Rank rank) {
-        RankHandler rankHandler = velocityEngine.getClient().getRankHandler();
+        RankHandler rankHandler = velocityEngine.getClientAPI().getRankHandler();
 
         rankHandler.removeRank(rank);
 
@@ -80,7 +80,7 @@ public class RankCommand {
 
     @SubCommand(names = "refresh", weight = RankWeight.ADMIN)
     public void refresh(CommandSource commandSource) {
-        RankHandler rankHandler = velocityEngine.getClient().getRankHandler();
+        RankHandler rankHandler = velocityEngine.getClientAPI().getRankHandler();
 
         rankHandler.refreshRanks();
 
@@ -89,7 +89,7 @@ public class RankCommand {
 
     @SubCommand(names = "toggleadmin", weight = RankWeight.ADMIN)
     public void setAdmin(CommandSource commandSource, @Param(name = "grade") Rank rank) {
-        RankHandler rankHandler = velocityEngine.getClient().getRankHandler();
+        RankHandler rankHandler = velocityEngine.getClientAPI().getRankHandler();
 
         rank.setAdministrator(!rank.isAdministrator());
         rankHandler.updateRank(rank);
@@ -99,17 +99,17 @@ public class RankCommand {
 
     @SubCommand(names = "togglemod", weight = RankWeight.ADMIN)
     public void setMod(CommandSource commandSource, @Param(name = "grade") Rank rank) {
-        RankHandler rankHandler = velocityEngine.getClient().getRankHandler();
+        RankHandler rankHandler = velocityEngine.getClientAPI().getRankHandler();
 
-        rank.setMod(!rank.isMod());
+        rank.setModerator(!rank.isModerator());
         rankHandler.updateRank(rank);
 
-        commandSource.sendMessage(CC.fromLegacyPrefix("Le grade §e" + rank.getId() + " §fa été défini comme " + (rank.isMod() ? "§amodérateur" : "§cnon modérateur§f") + "."));
+        commandSource.sendMessage(CC.fromLegacyPrefix("Le grade §e" + rank.getId() + " §fa été défini comme " + (rank.isModerator() ? "§amodérateur" : "§cnon modérateur§f") + "."));
     }
 
     @SubCommand(names = "toggleunlimitedhosts", weight = RankWeight.ADMIN)
     public void setUnlimitedHost(CommandSource commandSource, @Param(name = "grade") Rank rank) {
-        RankHandler rankHandler = velocityEngine.getClient().getRankHandler();
+        RankHandler rankHandler = velocityEngine.getClientAPI().getRankHandler();
 
         rank.setUnlimitedHosts(!rank.isUnlimitedHosts());
         rankHandler.updateRank(rank);
@@ -119,7 +119,7 @@ public class RankCommand {
 
     @SubCommand(names = "toggleinvisibility", weight = RankWeight.ADMIN)
     public void toggleInvisibility(CommandSource commandSource, @Param(name = "grade") Rank rank) {
-        RankHandler rankHandler = velocityEngine.getClient().getRankHandler();
+        RankHandler rankHandler = velocityEngine.getClientAPI().getRankHandler();
 
         rank.setInvisible(!rank.isInvisible());
         rankHandler.updateRank(rank);
@@ -139,7 +139,7 @@ public class RankCommand {
             return;
         }
 
-        RankHandler rankHandler = velocityEngine.getClient().getRankHandler();
+        RankHandler rankHandler = velocityEngine.getClientAPI().getRankHandler();
 
         rank.setWeight(weight);
         rankHandler.updateRank(rank);
@@ -149,7 +149,7 @@ public class RankCommand {
 
     @SubCommand(names = "setname", weight = RankWeight.ADMIN)
     public void setName(CommandSource commandSource, @Param(name = "grade") Rank rank, @Param(name = "name") String name) {
-        RankHandler rankHandler = velocityEngine.getClient().getRankHandler();
+        RankHandler rankHandler = velocityEngine.getClientAPI().getRankHandler();
 
         rank.setName(CC.translateAlternateColorCodes(name));
         rankHandler.updateRank(rank);
@@ -159,7 +159,7 @@ public class RankCommand {
 
     @SubCommand(names = "setprefix", weight = RankWeight.ADMIN)
     public void setPrefix(CommandSource commandSource, @Param(name = "grade") Rank rank, @Param(name = "prefix") String name) {
-        RankHandler rankHandler = velocityEngine.getClient().getRankHandler();
+        RankHandler rankHandler = velocityEngine.getClientAPI().getRankHandler();
 
         rank.setPrefix(CC.translateAlternateColorCodes(name));
         rankHandler.updateRank(rank);

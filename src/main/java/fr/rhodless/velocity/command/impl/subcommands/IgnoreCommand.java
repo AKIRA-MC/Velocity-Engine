@@ -1,7 +1,6 @@
-package fr.rhodless.velocity.command.impl;
+package fr.rhodless.velocity.command.impl.subcommands;
 
 import com.velocitypowered.api.proxy.Player;
-import fr.rhodless.shared.API;
 import fr.rhodless.shared.profile.Profile;
 import fr.rhodless.shared.protocol.impl.IgnoreListMenuPacket;
 import fr.rhodless.velocity.VelocityEngine;
@@ -14,18 +13,22 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 @RequiredArgsConstructor
-@MainCommand(names = {"i", "ignore"}, displayName = "Ignorer", helpCommand = "help")
+@MainCommand(names = {"i", "ignore"}, displayName = "Ignorer", helpCommand = "help", helpElements = {
+        "list",
+        "add",
+        "remove"
+})
 public class IgnoreCommand {
     private final VelocityEngine velocityEngine;
 
     @SubCommand(names = "list", description = "Liste des joueurs ignorés")
     public void ignoreList(Player player) {
-        API.getProtocolHandler().sendPacket(new IgnoreListMenuPacket(player.getUniqueId()));
+        velocityEngine.getClientAPI().getProtocolHandler().sendPacket(new IgnoreListMenuPacket(player.getUniqueId()));
     }
 
     @SubCommand(names = "add", description = "Bloquer un joueur")
     public void ignoreAdd(Player player, @Param(name = "joueur") Player target) {
-        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
         if (profile == null) {
             return;
         }
@@ -35,14 +38,14 @@ public class IgnoreCommand {
             return;
         }
 
-        Profile targetProfile = API.getProfileHandler().getProfile(target.getUniqueId());
+        Profile targetProfile = velocityEngine.getClientAPI().getProfileHandler().getProfile(target.getUniqueId());
         if (targetProfile == null) {
             player.sendMessage(CC.error("Ce joueur n'est pas connecté."));
             return;
         }
 
         profile.getBlocks().addIgnored(target.getUsername());
-        API.getProfileHandler().saveProfile(profile);
+        velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
 
         player.sendMessage(CC.prefix()
                 .append(Component.text("Vous ignorez désormais ", NamedTextColor.WHITE))
@@ -52,7 +55,7 @@ public class IgnoreCommand {
 
     @SubCommand(names = "remove", description = "Débloquer un joueur")
     public void ignoreRemove(Player player, @Param(name = "joueur") String target) {
-        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
         if (profile == null) {
             return;
         }
@@ -63,7 +66,7 @@ public class IgnoreCommand {
         }
 
         profile.getBlocks().removeIgnored(target);
-        API.getProfileHandler().saveProfile(profile);
+        velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
 
         player.sendMessage(CC.prefix()
                 .append(Component.text("Vous n'ignorez plus ", NamedTextColor.WHITE))

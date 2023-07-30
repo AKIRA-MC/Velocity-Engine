@@ -2,11 +2,13 @@ package fr.rhodless.velocity.player;
 
 import com.velocitypowered.api.proxy.Player;
 import fr.rhodless.velocity.VelocityEngine;
+import lombok.Getter;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+@Getter
 public class PlayerHandler {
     private final VelocityEngine velocityEngine;
     private final Map<UUID, VelocityPlayer> players = new HashMap<>();

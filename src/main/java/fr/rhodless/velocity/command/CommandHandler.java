@@ -1,6 +1,5 @@
 package fr.rhodless.velocity.command;
 
-import com.velocitypowered.api.command.SimpleCommand;
 import com.velocitypowered.api.proxy.Player;
 import fr.rhodless.shared.rank.Rank;
 import fr.rhodless.velocity.VelocityEngine;
@@ -15,7 +14,6 @@ import fr.rhodless.velocity.command.parameter.PType;
 import fr.rhodless.velocity.command.parameter.defaults.*;
 import fr.rhodless.velocity.util.CC;
 import lombok.Getter;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 
 import java.lang.annotation.Annotation;
@@ -112,7 +110,7 @@ public class CommandHandler {
             aliases.add(alias);
         }
 
-        new VelocitySubCommand(this, object, mainCommandAnnotation, mainUsage, aliases, methodList.toArray(new Method[0]));
+        new VelocitySubCommand(this, object, mainCommandAnnotation, aliases, methodList.toArray(new Method[0]));
         this.commands.add(mainCommandAnnotation.names()[0]);
     }
 

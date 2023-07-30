@@ -1,4 +1,4 @@
-package fr.rhodless.velocity.command.impl;
+package fr.rhodless.velocity.command.impl.subcommands;
 
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.proxy.Player;
@@ -18,28 +18,28 @@ public class CoinsCommand {
 
     @SubCommand(names = "add", weight = RankWeight.RESP)
     public void addCoins(CommandSource commandSource, @Param(name = "player") Player target, @Param(name = "amount") int amount) {
-        Profile profile = velocityEngine.getClient().getProfileHandler().getProfile(target.getUniqueId());
+        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(target.getUniqueId());
 
         if (profile == null) {
             return;
         }
 
         profile.setCoins(profile.getCoins() + amount);
-        velocityEngine.getClient().getProfileHandler().saveProfile(profile);
+        velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
 
         commandSource.sendMessage(CC.fromLegacyPrefix("Vous avez ajouté §a" + amount + "§f coins à §a" + target.getUsername() + "§a."));
     }
 
     @SubCommand(names = "remove", weight = RankWeight.RESP)
     public void removeCoins(CommandSource commandSource, @Param(name = "player") Player target, @Param(name = "amount") int amount) {
-        Profile profile = velocityEngine.getClient().getProfileHandler().getProfile(target.getUniqueId());
+        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(target.getUniqueId());
 
         if (profile == null) {
             return;
         }
 
         profile.setCoins(profile.getCoins() - amount);
-        velocityEngine.getClient().getProfileHandler().saveProfile(profile);
+        velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
 
         commandSource.sendMessage(CC.fromLegacyPrefix("Vous avez retiré §a" + amount + "§f coins à §a" + target.getUsername() + "§a."));
     }

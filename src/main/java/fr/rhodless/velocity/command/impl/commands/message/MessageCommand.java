@@ -1,10 +1,12 @@
-package fr.rhodless.velocity.command.impl;
+package fr.rhodless.velocity.command.impl.commands.message;
 
+import com.velocitypowered.api.event.player.PlayerChatEvent;
 import com.velocitypowered.api.proxy.Player;
 import fr.rhodless.shared.API;
 import fr.rhodless.shared.profile.Profile;
 import fr.rhodless.shared.profile.modules.settings.MessagesSettings;
 import fr.rhodless.shared.rank.Rank;
+import fr.rhodless.shared.util.TimeUtil;
 import fr.rhodless.velocity.VelocityEngine;
 import fr.rhodless.velocity.command.annotations.Command;
 import fr.rhodless.velocity.command.annotations.Param;
@@ -23,8 +25,8 @@ public class MessageCommand {
 
     @Command(names = "msg", description = "Envoyer un message privé")
     public void messageCommand(Player player, @Param(name = "joueur") Player target, @Param(name = "message", wildcard = true) String message) {
-        Profile playerProfile = velocityEngine.getClient().getProfileHandler().getProfile(player.getUniqueId());
-        Profile targetProfile = velocityEngine.getClient().getProfileHandler().getProfile(target.getUniqueId());
+        Profile playerProfile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
+        Profile targetProfile = velocityEngine.getClientAPI().getProfileHandler().getProfile(target.getUniqueId());
 
         if (playerProfile == null || targetProfile == null) {
             return;
@@ -42,7 +44,7 @@ public class MessageCommand {
 
     @Command(names = {"r", "reply"}, description = "Répondre à un message privé")
     public void replyCommand(Player player, @Param(name = "message", wildcard = true) String message) {
-        Profile playerProfile = velocityEngine.getClient().getProfileHandler().getProfile(player.getUniqueId());
+        Profile playerProfile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
         if (playerProfile == null) {
             return;
         }
@@ -59,12 +61,14 @@ public class MessageCommand {
             return;
         }
 
-        Profile targetProfile = velocityEngine.getClient().getProfileHandler().getProfile(target.getUniqueId());
+        Profile targetProfile = velocityEngine.getClientAPI().getProfileHandler().getProfile(target.getUniqueId());
         if (targetProfile == null) {
             return;
         }
 
-        if (isMessageBlocked(player, playerProfile, targetProfile)) return;
+        if (isMessageBlocked(player, playerProfile, targetProfile)) {
+            return;
+        }
 
         sendMessage(playerProfile, player, targetProfile, target, message);
     }
@@ -102,6 +106,29 @@ public class MessageCommand {
             return true;
         }
 
+        if (!playerProfile.getFriends().isFriend(targetProfile.getUniqueId())) {
+            VelocityPlayer velocityPlayer = velocityEngine.getPlayerHandler().getPlayer(player);
+
+            long muteExpirationDate = velocityPlayer.getExpirationDate();
+            String reason = velocityPlayer.getReason();
+            if (reason != null && muteExpirationDate != -1L) {
+                if (System.currentTimeMillis() >= muteExpirationDate) {
+                    velocityPlayer.setReason(null);
+                    velocityPlayer.setExpirationDate(-1L);
+                    return false;
+                }
+
+                player.sendMessage(CC.prefix()
+                        .append(Component.text("Vous êtes actuellement mute pour ", NamedTextColor.WHITE))
+                        .append(Component.text(reason, NamedTextColor.RED))
+                        .append(Component.text(" pendant ", NamedTextColor.WHITE))
+                        .append(Component.text(TimeUtil.getReallyNiceTime3(muteExpirationDate - System.currentTimeMillis()), NamedTextColor.RED))
+                        .append(Component.text(".", NamedTextColor.WHITE))
+                        .build());
+                return true;
+            }
+        }
+
         return false;
     }
 
@@ -127,13 +154,13 @@ public class MessageCommand {
                         .build()));
 
         player.sendMessage(CC.prefix()
-                .append(Component.text("Envoyé à ", NamedTextColor.WHITE))
+                .append(Component.text("Envoyé à ", NamedTextColor.GRAY))
                 .append(targetComponent.build())
                 .append(Component.text(" » ", NamedTextColor.DARK_GRAY))
                 .append(Component.text(message, NamedTextColor.WHITE)));
 
         target.sendMessage(CC.prefix()
-                .append(Component.text("Reçu de ", NamedTextColor.WHITE))
+                .append(Component.text("Reçu de ", NamedTextColor.GRAY))
                 .append(playerComponent.build())
                 .append(Component.text(" » ", NamedTextColor.DARK_GRAY))
                 .append(Component.text(message, NamedTextColor.WHITE)));
@@ -141,7 +168,7 @@ public class MessageCommand {
 
     @Command(names = "msgoff", description = "Désactiver les messages privés")
     public void disableMessagesCommand(Player player) {
-        Profile playerProfile = velocityEngine.getClient().getProfileHandler().getProfile(player.getUniqueId());
+        Profile playerProfile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
         if (playerProfile == null) {
             return;
         }
@@ -156,7 +183,7 @@ public class MessageCommand {
 
     @Command(names = "msgon", description = "Activer les messages privés")
     public void enableMessagesCommand(Player player) {
-        Profile playerProfile = velocityEngine.getClient().getProfileHandler().getProfile(player.getUniqueId());
+        Profile playerProfile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
         if (playerProfile == null) {
             return;
         }
@@ -172,7 +199,7 @@ public class MessageCommand {
 
     @Command(names = "msgfriends", description = "Activer les messages privés")
     public void friendsMessagesCommand(Player player) {
-        Profile playerProfile = velocityEngine.getClient().getProfileHandler().getProfile(player.getUniqueId());
+        Profile playerProfile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
         if (playerProfile == null) {
             return;
         }

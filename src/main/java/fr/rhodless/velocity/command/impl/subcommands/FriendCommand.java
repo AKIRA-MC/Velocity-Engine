@@ -1,4 +1,4 @@
-package fr.rhodless.velocity.command.impl;
+package fr.rhodless.velocity.command.impl.subcommands;
 
 import com.velocitypowered.api.proxy.Player;
 import fr.rhodless.shared.API;
@@ -19,7 +19,14 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import java.util.UUID;
 
 @RequiredArgsConstructor
-@MainCommand(names = {"a", "ami", "amis", "friend", "f", "friends"}, displayName = "Amis", helpCommand = "help")
+@MainCommand(names = {"a", "ami", "amis", "friend", "f", "friends"}, displayName = "Amis", helpCommand = "help", helpElements = {
+        "add",
+        "list",
+        "requests",
+        "remove",
+        "accept",
+        "deny"
+})
 public class FriendCommand {
     private final VelocityEngine velocityEngine;
 
@@ -116,7 +123,7 @@ public class FriendCommand {
             return;
         }
 
-        UUID uuid = velocityEngine.getClient().getProfileHandler().getNameToUUIDCache().get(pseudo.toLowerCase());
+        UUID uuid = velocityEngine.getClientAPI().getProfileHandler().getNameToUUIDCache().get(pseudo.toLowerCase());
         if (uuid == null) {
             player.sendMessage(CC.error("Ce joueur n'existe pas."));
             return;
@@ -151,7 +158,7 @@ public class FriendCommand {
             return;
         }
 
-        UUID uuid = velocityEngine.getClient().getProfileHandler().getNameToUUIDCache().get(pseudo.toLowerCase());
+        UUID uuid = velocityEngine.getClientAPI().getProfileHandler().getNameToUUIDCache().get(pseudo.toLowerCase());
         if (uuid == null) {
             player.sendMessage(CC.error("Ce joueur n'existe pas."));
             return;
@@ -202,7 +209,7 @@ public class FriendCommand {
             return;
         }
 
-        UUID uuid = velocityEngine.getClient().getProfileHandler().getNameToUUIDCache().get(pseudo.toLowerCase());
+        UUID uuid = velocityEngine.getClientAPI().getProfileHandler().getNameToUUIDCache().get(pseudo.toLowerCase());
         if (uuid == null) {
             sender.sendMessage(CC.error("Ce joueur n'existe pas."));
             return;

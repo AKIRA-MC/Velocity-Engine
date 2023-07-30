@@ -6,7 +6,6 @@ import com.google.inject.Inject;
 import com.velocitypowered.api.event.EventManager;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
-import com.velocitypowered.api.event.proxy.ProxyShutdownEvent;
 import com.velocitypowered.api.plugin.Dependency;
 import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.proxy.ProxyServer;
@@ -18,16 +17,25 @@ import fr.rhodless.shared.guild.ClientGuildHandler;
 import fr.rhodless.shared.mongo.MongoHandler;
 import fr.rhodless.shared.profile.ClientProfile;
 import fr.rhodless.shared.profile.ClientProfileHandler;
+import fr.rhodless.shared.punishment.ClientPunishment;
+import fr.rhodless.shared.punishment.ClientPunishmentHandler;
 import fr.rhodless.shared.server.protocol.send.SendPlayerPacket;
 import fr.rhodless.velocity.command.CommandHandler;
-import fr.rhodless.velocity.command.impl.*;
+import fr.rhodless.velocity.command.impl.commands.message.MessageCommand;
+import fr.rhodless.velocity.command.impl.subcommands.*;
+import fr.rhodless.velocity.command.impl.commands.punishment.PunishmentCommand;
 import fr.rhodless.velocity.listeners.GlobalListener;
+import fr.rhodless.velocity.listeners.PunishmentListener;
 import fr.rhodless.velocity.player.PlayerHandler;
 import fr.rhodless.velocity.protocol.send.SendPlayerListener;
+import fr.rhodless.velocity.staff.StaffHandler;
+import fr.rhodless.velocity.updater.MuteUpdaterThread;
 import fr.rhodless.velocity.updater.NetworkUpdaterThread;
 import fr.rhodless.velocity.util.concurrent.CombinedExecutor;
 import lombok.Getter;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import java.util.logging.Logger;
 
@@ -39,9 +47,10 @@ public class VelocityEngine {
     @Getter
     private static VelocityEngine instance;
 
-    private final ClientAPI client;
+    private final ClientAPI clientAPI;
     private final ProxyServer server;
     private final Logger logger;
+    private final StaffHandler staffHandler;
 
     private final ListeningScheduledExecutorService executorService;
     private final PlayerHandler playerHandler;
@@ -51,7 +60,7 @@ public class VelocityEngine {
     public VelocityEngine(ProxyServer server, Logger logger) {
         instance = this;
 
-        API.setImplementation(this.client = new ClientAPI(logger));
+        API.setImplementation(this.clientAPI = new ClientAPI(logger));
 
         this.server = server;
         this.logger = logger;
@@ -59,14 +68,16 @@ public class VelocityEngine {
         this.executorService = MoreExecutors.listeningDecorator(new CombinedExecutor("Bukkit-Engine"));
         this.playerHandler = new PlayerHandler(this);
         this.commandHandler = new CommandHandler(this);
+        this.staffHandler = new StaffHandler(this);
 
         this.loadProfiles();
         this.loadGuilds();
         this.loadWhitelistedIPs();
+        this.loadPunishments();
     }
 
     private void loadProfiles() {
-        ClientAPI clientAPI = this.getClient();
+        ClientAPI clientAPI = this.getClientAPI();
         ClientProfileHandler profileHandler = clientAPI.getProfileHandler();
         MongoHandler mongoHandler = clientAPI.getMongoHandler();
 
@@ -86,7 +97,7 @@ public class VelocityEngine {
     }
 
     private void loadGuilds() {
-        ClientAPI clientAPI = this.getClient();
+        ClientAPI clientAPI = this.getClientAPI();
         ClientGuildHandler guildHandler = clientAPI.getGuildHandler();
         MongoHandler mongoHandler = clientAPI.getMongoHandler();
 
@@ -97,7 +108,6 @@ public class VelocityEngine {
     }
 
     private void loadWhitelistedIPs() {
-        ClientAPI clientAPI = this.getClient();
         ClientAntiVPNHandler antiVPNHandler = clientAPI.getAntiVPNHandler();
         MongoHandler mongoHandler = clientAPI.getMongoHandler();
 
@@ -108,6 +118,22 @@ public class VelocityEngine {
         });
     }
 
+    private void loadPunishments() {
+        ClientPunishmentHandler punishmentHandler = clientAPI.getPunishmentHandler();
+        MongoHandler mongoHandler = clientAPI.getMongoHandler();
+
+        mongoHandler.getPunishmentsCollection().findAll(ClientPunishment.class).subscribe(punishment -> {
+            UUID player = punishment.getPlayer();
+            List<ClientPunishment> playerPunishments = punishmentHandler.getPunishments().get(player);
+            if (playerPunishments == null) {
+                playerPunishments = new ArrayList<>();
+            }
+
+            playerPunishments.add(punishment);
+            punishmentHandler.getPunishments().put(player, playerPunishments);
+        });
+    }
+
     @Subscribe
     public void onProxyInitialization(ProxyInitializeEvent event) {
         this.registerListeners();
@@ -115,6 +141,7 @@ public class VelocityEngine {
         this.registerPackets();
 
         new NetworkUpdaterThread(this);
+        new MuteUpdaterThread(this);
     }
 
     private void registerListeners() {
@@ -126,6 +153,7 @@ public class VelocityEngine {
         server.getCommandManager().unregister("shutdown");
 
         eventManager.register(this, new GlobalListener(this));
+        eventManager.register(this, new PunishmentListener(this));
     }
 
     private void registerCommands() {
@@ -139,9 +167,10 @@ public class VelocityEngine {
         commandHandler.registerCommandWithSubCommands(new CoinsCommand(this));
 
         commandHandler.registerCommands(new MessageCommand(this));
+        commandHandler.registerCommands(new PunishmentCommand(this));
     }
 
     private void registerPackets() {
-        client.getProtocolHandler().registerAdapter(SendPlayerPacket.class, new SendPlayerListener(this));
+        clientAPI.getProtocolHandler().registerAdapter(SendPlayerPacket.class, new SendPlayerListener(this));
     }
 }

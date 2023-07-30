@@ -8,7 +8,6 @@ import com.velocitypowered.api.proxy.ConsoleCommandSource;
 import com.velocitypowered.api.proxy.Player;
 import fr.rhodless.shared.API;
 import fr.rhodless.shared.profile.Profile;
-import fr.rhodless.shared.rank.Rank;
 import fr.rhodless.velocity.command.CommandHandler;
 import fr.rhodless.velocity.command.annotations.Command;
 import fr.rhodless.velocity.command.annotations.Param;
@@ -116,10 +115,8 @@ public class VelocityCommand implements SimpleCommand {
                             if (annotation instanceof Param) {
                                 param = (Param) annotation;
                                 if (param.baseValue().equalsIgnoreCase("")) {
-                                    System.out.println("Debug -1");
                                     bool = true;
                                 } else {
-                                    System.out.println("Debug 0");
                                     parameters.add(handler.getTypesMap().get(method.getParameterTypes()[i]).transform(commandSource, param.baseValue()));
                                 }
                             }
@@ -128,7 +125,6 @@ public class VelocityCommand implements SimpleCommand {
                     }
 
                     if (bool) {
-                        System.out.println("Debug 1");
                         StringBuilder usage = new StringBuilder();
                         for (Annotation[] annotations : method.getParameterAnnotations()) {
                             for (Annotation annotation : annotations) {
@@ -144,7 +140,7 @@ public class VelocityCommand implements SimpleCommand {
                                     .append(Component.text("Merci d'utiliser ", NamedTextColor.WHITE))
                                     .append(Component.text("/", NamedTextColor.GOLD))
                                     .append(Component.text(alias, NamedTextColor.YELLOW))
-                                    .append(Component.text(" " + usage  , NamedTextColor.GRAY)));
+                                    .append(Component.text(" " + usage, NamedTextColor.GRAY)));
                         }
                         return;
                     }
@@ -161,7 +157,7 @@ public class VelocityCommand implements SimpleCommand {
                                 }
                             }
 
-                            if (commandSource instanceof Player && parameters.isEmpty()) {
+                            if (commandSource instanceof Player) {
                                 commandSource.sendMessage(CC.prefix()
                                         .append(Component.text("Merci d'utiliser ", NamedTextColor.WHITE))
                                         .append(Component.text("/", NamedTextColor.GOLD))
@@ -181,7 +177,11 @@ public class VelocityCommand implements SimpleCommand {
                         StringBuilder sb = new StringBuilder();
 
                         for (int arg = index - 1; arg < args.length; arg++) {
-                            sb.append(args[arg]).append(" ");
+                            if (!sb.isEmpty()) {
+                                sb.append(" ");
+                            }
+
+                            sb.append(args[arg]);
                         }
 
                         parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index]).transform(commandSource, sb.toString()));
@@ -222,7 +222,7 @@ public class VelocityCommand implements SimpleCommand {
 
         int index = args.length - 1;
         if (args.length == 0 || args.length > (method.getParameterCount() - 1)) {
-            return (new ArrayList<>());
+            return handler.getPlugin().getServer().getAllPlayers().stream().map(Player::getUsername).toList();
         }
         for (Annotation annotation : method.getParameters()[args.length].getAnnotations()) {
             if (annotation instanceof Param) {
@@ -231,22 +231,44 @@ public class VelocityCommand implements SimpleCommand {
             }
         }
 
-        if (param == null) return (new ArrayList<>());
-        if (!Arrays.equals(param.tabCompleteFlags(), new String[]{""}))
-            return (Arrays.asList(param.tabCompleteFlags()));
+        if (param == null) {
+            return new ArrayList<>();
+        }
+
+        if (!Arrays.equals(param.tabCompleteFlags(), new String[]{""})) {
+            return Arrays.asList(param.tabCompleteFlags());
+        }
         PType<?> pType = handler.getTypesMap().get(method.getParameterTypes()[args.length]);
-        if (pType == null) return (new ArrayList<>());
+        if (pType == null) {
+            return new ArrayList<>();
+        }
+
+        if (param.shouldTabCompletePlayers()) {
+            List<String> players = new ArrayList<>();
+            for (Player allPlayer : handler.getPlugin().getServer().getAllPlayers()) {
+                if (allPlayer.getUsername().toLowerCase().startsWith(args[index].toLowerCase())) {
+                    players.add(allPlayer.getUsername());
+                }
+            }
+
+            return players;
+        }
 
         if (param.wildcard()) {
-
             StringBuilder sb = new StringBuilder();
 
             for (int arg = index; arg < args.length - 1; arg++) {
-                sb.append(args[arg]).append(" ");
+                if (!sb.isEmpty()) {
+                    sb.append(" ");
+                }
+
+                sb.append(args[arg]);
             }
 
             return (pType.complete(player, sb.toString()));
 
-        } else return (pType.complete(player, args[index]));
+        } else {
+            return (pType.complete(player, args[index]));
+        }
     }
 }
