@@ -1,6 +1,5 @@
 package fr.rhodless.velocity.command.impl.commands.message;
 
-import com.velocitypowered.api.event.player.PlayerChatEvent;
 import com.velocitypowered.api.proxy.Player;
 import fr.rhodless.shared.API;
 import fr.rhodless.shared.profile.Profile;
@@ -122,7 +121,7 @@ public class MessageCommand {
                         .append(Component.text("Vous êtes actuellement mute pour ", NamedTextColor.WHITE))
                         .append(Component.text(reason, NamedTextColor.RED))
                         .append(Component.text(" pendant ", NamedTextColor.WHITE))
-                        .append(Component.text(TimeUtil.getReallyNiceTime3(muteExpirationDate - System.currentTimeMillis()), NamedTextColor.RED))
+                        .append(Component.text(TimeUtil.compactedDuration(muteExpirationDate - System.currentTimeMillis()), NamedTextColor.RED))
                         .append(Component.text(".", NamedTextColor.WHITE))
                         .build());
                 return true;

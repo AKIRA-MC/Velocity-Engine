@@ -1,7 +1,6 @@
 package fr.rhodless.velocity.command.impl.commands.punishment.list;
 
 import com.velocitypowered.api.command.CommandSource;
-import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.proxy.Player;
 import fr.rhodless.shared.API;
 import fr.rhodless.shared.profile.Profile;
@@ -79,7 +78,7 @@ public class MuteCommand {
                 .append(Component.text("!", NamedTextColor.DARK_AQUA))
                 .append(Component.text(") ", NamedTextColor.WHITE))
                 .append(Component.text("Cette sanction a une durée de ", NamedTextColor.WHITE))
-                .append(Component.text(TimeUtil.getReallyNiceTime3(punishment.getDuration()), NamedTextColor.DARK_AQUA))
+                .append(Component.text(TimeUtil.compactedDuration(punishment.getDuration()), NamedTextColor.DARK_AQUA))
                 .append(Component.text(" (", NamedTextColor.GRAY))
                 .append(Component.text(punishment.getReason(), NamedTextColor.DARK_AQUA))
                 .append(Component.text(")", NamedTextColor.GRAY)));

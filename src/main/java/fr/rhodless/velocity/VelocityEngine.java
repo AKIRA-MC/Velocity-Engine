@@ -147,7 +147,7 @@ public class VelocityEngine {
     private void registerListeners() {
         EventManager eventManager = this.server.getEventManager();
 
-        server.getCommandManager().unregister("server");
+        //server.getCommandManager().unregister("server");
         server.getCommandManager().unregister("velocity");
         server.getCommandManager().unregister("glist");
         server.getCommandManager().unregister("shutdown");

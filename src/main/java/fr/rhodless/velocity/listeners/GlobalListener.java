@@ -66,7 +66,7 @@ public class GlobalListener {
                     .append(Component.text("Vous êtes actuellement mute pour ", NamedTextColor.WHITE))
                     .append(Component.text(reason, NamedTextColor.RED))
                     .append(Component.text(" pendant ", NamedTextColor.WHITE))
-                    .append(Component.text(TimeUtil.getReallyNiceTime3(muteExpirationDate - System.currentTimeMillis()), NamedTextColor.RED))
+                    .append(Component.text(TimeUtil.compactedDuration(muteExpirationDate - System.currentTimeMillis()), NamedTextColor.RED))
                     .append(Component.text(".", NamedTextColor.WHITE))
                     .build());
         }

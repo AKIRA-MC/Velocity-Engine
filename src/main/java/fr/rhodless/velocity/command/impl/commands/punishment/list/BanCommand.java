@@ -71,7 +71,7 @@ public class BanCommand {
                 .append(Component.text("!", NamedTextColor.RED))
                 .append(Component.text(") ", NamedTextColor.WHITE))
                 .append(Component.text("Cette sanction a une durée de ", NamedTextColor.WHITE))
-                .append(Component.text(TimeUtil.getReallyNiceTime3(punishment.getDuration()), NamedTextColor.RED))
+                .append(Component.text(TimeUtil.compactedDuration(punishment.getDuration()), NamedTextColor.RED))
                 .append(Component.text(" (", NamedTextColor.GRAY))
                 .append(Component.text(punishment.getReason(), NamedTextColor.RED))
                 .append(Component.text(")", NamedTextColor.GRAY)));
