@@ -21,6 +21,7 @@ import fr.rhodless.shared.punishment.ClientPunishment;
 import fr.rhodless.shared.punishment.ClientPunishmentHandler;
 import fr.rhodless.shared.server.protocol.send.SendPlayerPacket;
 import fr.rhodless.velocity.command.CommandHandler;
+import fr.rhodless.velocity.command.impl.commands.link.LinkCommand;
 import fr.rhodless.velocity.command.impl.commands.message.MessageCommand;
 import fr.rhodless.velocity.command.impl.subcommands.*;
 import fr.rhodless.velocity.command.impl.commands.punishment.PunishmentCommand;
@@ -88,6 +89,9 @@ public class VelocityEngine {
 
             profileHandler.getNameToUUIDCache().putAsync(name.toLowerCase(), uuid);
             profileHandler.getUuidToNameCache().putAsync(uuid, name);
+            if (profile.getDiscordId() != null) {
+                profileHandler.getDiscordToUUIDCache().putAsync(profile.getDiscordId(), uuid);
+            }
 
             // if he was seen the last 24 hours, we add him to the cache
             if (lastSeen > System.currentTimeMillis() - 86400000) {
@@ -168,6 +172,7 @@ public class VelocityEngine {
 
         commandHandler.registerCommands(new MessageCommand(this));
         commandHandler.registerCommands(new PunishmentCommand(this));
+        commandHandler.registerCommands(new LinkCommand(this));
     }
 
     private void registerPackets() {
