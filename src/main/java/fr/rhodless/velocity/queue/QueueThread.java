@@ -2,7 +2,9 @@ package fr.rhodless.velocity.queue;
 
 import fr.rhodless.shared.ClientAPI;
 import fr.rhodless.shared.server.ServerHandler;
+import fr.rhodless.shared.server.bukkit.impl.game.GameServerData;
 import fr.rhodless.shared.server.bukkit.impl.game.MiniGameGameMode;
+import fr.rhodless.shared.server.bukkit.impl.game.MiniGameGameState;
 import fr.rhodless.shared.server.bukkit.impl.uhc.UHCServerData;
 import fr.rhodless.shared.server.bukkit.queue.QueueHandler;
 import fr.rhodless.shared.server.bukkit.queue.QueuePlayer;
@@ -34,7 +36,7 @@ public class QueueThread extends Thread {
         this.serverHandler = api.getServerHandler();
 
         for (MiniGameGameMode gameMode : MiniGameGameMode.values()) {
-            queueHandler.getQueues().add(new ClientGameServerQueue(gameMode.getServiceName()));
+            queueHandler.addQueue(new ClientGameServerQueue(gameMode.getServiceName()));
         }
 
         this.setDaemon(true);
@@ -48,6 +50,17 @@ public class QueueThread extends Thread {
     @Override
     public void run() {
         while (!isInterrupted()) {
+            for (QueuePlayer player : queueHandler.getQueues().stream().map(ServerQueue::getPlayers).flatMap(Collection::stream).toList()) {
+                Component actionBar = getPlayerActionBar(player.getUuid());
+
+                if (actionBar == null) {
+                    continue;
+                }
+
+                VelocityEngine.getInstance().getServer().getPlayer(player.getUuid())
+                        .ifPresent(velocityPlayer -> velocityPlayer.sendActionBar(actionBar));
+            }
+
             for (GameServerQueue queue : queueHandler.getGameQueues()) {
                 if (queue.shouldCreateServer()) {
                     ClientGameServerQueue clientQueue = (ClientGameServerQueue) queue;
@@ -65,6 +78,30 @@ public class QueueThread extends Thread {
                                 .run();
                     });
                 }
+
+                String sendTo = null;
+                for (GameServerData server : queue.getServers()) {
+                    if (server.getGameState() != MiniGameGameState.WAITING && server.getGameState() != MiniGameGameState.STARTING) {
+                        continue;
+                    }
+
+                    if (server.getOnlinePlayers() >= server.getMaxPlayers()) {
+                        continue;
+                    }
+
+                    if (queue.getPlayers().isEmpty()) {
+                        continue;
+                    }
+
+                    sendTo = server.getId();
+                    break;
+                }
+
+                QueuePlayer player = queue.getPlayers().poll();
+
+                if (player != null && sendTo != null) {
+                    serverHandler.sendPlayer(player.getUuid(), sendTo);
+                }
             }
 
             for (UHCServerQueue queue : queueHandler.getUHCQueues()) {
@@ -80,6 +117,7 @@ public class QueueThread extends Thread {
                         if (!server.getWhitelist().contains(player.getName())) {
                             continue;
                         }
+
 
                         serverHandler.sendPlayer(player.getUuid(), server.getId());
                         queue.removePlayer(player.getUuid());
@@ -101,17 +139,6 @@ public class QueueThread extends Thread {
                 if (player != null) {
                     serverHandler.sendPlayer(player.getUuid(), server.getId());
                 }
-            }
-
-            for (QueuePlayer player : queueHandler.getQueues().stream().map(ServerQueue::getPlayers).flatMap(Collection::stream).toList()) {
-                Component actionBar = getPlayerActionBar(player.getUuid());
-
-                if (actionBar == null) {
-                    continue;
-                }
-
-                VelocityEngine.getInstance().getServer().getPlayer(player.getUuid())
-                        .ifPresent(velocityPlayer -> velocityPlayer.sendActionBar(actionBar));
             }
 
             List<ClientGameServerQueue> gameQueues = queueHandler.getGameQueues().stream().map(queue -> (ClientGameServerQueue) queue).toList();
