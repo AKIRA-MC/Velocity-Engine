@@ -2,6 +2,7 @@ package fr.rhodless.velocity.queue;
 
 import fr.rhodless.shared.ClientAPI;
 import fr.rhodless.shared.server.ServerHandler;
+import fr.rhodless.shared.server.bukkit.impl.game.MiniGameGameMode;
 import fr.rhodless.shared.server.bukkit.impl.uhc.UHCServerData;
 import fr.rhodless.shared.server.bukkit.queue.QueueHandler;
 import fr.rhodless.shared.server.bukkit.queue.QueuePlayer;
@@ -31,6 +32,10 @@ public class QueueThread extends Thread {
         this.api = api;
         this.queueHandler = api.getQueueHandler();
         this.serverHandler = api.getServerHandler();
+
+        for (MiniGameGameMode gameMode : MiniGameGameMode.values()) {
+            queueHandler.getQueues().add(new ClientGameServerQueue(gameMode.getServiceName()));
+        }
 
         this.setDaemon(true);
         this.start();
@@ -121,6 +126,34 @@ public class QueueThread extends Thread {
     }
 
     private Component getPlayerActionBar(UUID uuid) { // TODO: Rendre mieux
+        switch (queueHandler.getQueues(uuid).size()) {
+            case 0 -> {
+                return null;
+            }
+            case 1 -> {
+                ServerQueue queue = queueHandler.getQueues(uuid).get(0);
+
+                if (queue instanceof GameServerQueue gameQueue) {
+                    String group = gameQueue.getId();
+                    MiniGameGameMode gameMode = MiniGameGameMode.getGameMode(group);
+                    return Component.text("§6Queue §8» §7Mini-jeu §e" + gameMode.getCustomName() + " §7- §e" + queue.getPosition(uuid) + "§7/§8" + queue.getSize());
+                } else if (queue instanceof UHCServerQueue uhcQueue) {
+                    return Component.text("§6Queue §8» §7" + uhcQueue.getId() + " §7- §e" + queue.getPosition(uuid) + "§7/§8" + queue.getSize());
+                } else {
+                    return null;
+                }
+            }
+            case 2 -> {
+                UHCServerQueue uhcQueue = queueHandler.getUHCQueue(uuid);
+                GameServerQueue gameQueue = queueHandler.getGameQueue(uuid);
+
+                String group = gameQueue.getId();
+                MiniGameGameMode gameMode  = MiniGameGameMode.getGameMode(group);
+                return Component.text("§6Queue §8» §7" + uhcQueue.getId() + " §7- §e" + uhcQueue.getPosition(uuid) + "§7/§8" + uhcQueue.getSize() +
+                        " §8| §7Mini-jeu §e" + gameMode.getCustomName() + " §7- §e" + gameQueue.getPosition(uuid) + "§7/§8" + gameQueue.getSize());
+            }
+        }
+
         return null;
     }
 }

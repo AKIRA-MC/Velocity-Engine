@@ -21,6 +21,8 @@ import fr.rhodless.shared.punishment.ClientPunishment;
 import fr.rhodless.shared.punishment.ClientPunishmentHandler;
 import fr.rhodless.shared.server.protocol.queue.AddPlayerGameQueuePacket;
 import fr.rhodless.shared.server.protocol.queue.AddPlayerUHCQueuePacket;
+import fr.rhodless.shared.server.protocol.queue.QueueCreatePacket;
+import fr.rhodless.shared.server.protocol.queue.QueueUpdatePacket;
 import fr.rhodless.velocity.listeners.QueueListener;
 import fr.rhodless.velocity.queue.QueueProtocolListener;
 import fr.rhodless.velocity.queue.QueueThread;
@@ -61,8 +63,8 @@ public class VelocityEngine {
     private final ListeningScheduledExecutorService executorService;
     private final PlayerHandler playerHandler;
     private final CommandHandler commandHandler;
-    private final EngineSchedulerHandler schedulerHandler;
 
+    private EngineSchedulerHandler schedulerHandler;
     private QueueThread queueThread;
 
     @Inject
@@ -78,7 +80,6 @@ public class VelocityEngine {
         this.playerHandler = new PlayerHandler(this);
         this.commandHandler = new CommandHandler(this);
         this.staffHandler = new StaffHandler(this);
-        this.schedulerHandler = new EngineSchedulerHandler(this);
 
         this.loadProfiles();
         this.loadGuilds();
@@ -152,6 +153,8 @@ public class VelocityEngine {
 
         new NetworkUpdaterThread(this);
         new MuteUpdaterThread(this);
+
+        this.schedulerHandler = new EngineSchedulerHandler(this);
         this.queueThread = new QueueThread(clientAPI);
     }
 
@@ -187,5 +190,6 @@ public class VelocityEngine {
         QueueProtocolListener queueProtocolListener = new QueueProtocolListener(clientAPI.getQueueHandler());
         clientAPI.getProtocolHandler().registerAdapter(AddPlayerGameQueuePacket.class, queueProtocolListener);
         clientAPI.getProtocolHandler().registerAdapter(AddPlayerUHCQueuePacket.class, queueProtocolListener);
+        clientAPI.getProtocolHandler().registerAdapter(QueueCreatePacket.class, queueProtocolListener);
     }
 }
