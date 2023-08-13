@@ -1,0 +1,170 @@
+package fr.rhodless.velocity.queue;
+
+import fr.rhodless.shared.ClientAPI;
+import fr.rhodless.shared.server.ServerHandler;
+import fr.rhodless.shared.server.bukkit.impl.game.GameServerData;
+import fr.rhodless.shared.server.bukkit.impl.game.MiniGameGameMode;
+import fr.rhodless.shared.server.bukkit.impl.game.MiniGameGameState;
+import fr.rhodless.shared.server.bukkit.impl.uhc.UHCServerData;
+import fr.rhodless.shared.server.bukkit.queue.QueueHandler;
+import fr.rhodless.shared.server.bukkit.queue.QueuePlayer;
+import fr.rhodless.shared.server.bukkit.queue.ServerQueue;
+import fr.rhodless.shared.server.bukkit.queue.impl.ClientGameServerQueue;
+import fr.rhodless.shared.server.bukkit.queue.impl.ClientUHCServerQueue;
+import fr.rhodless.shared.server.bukkit.queue.impl.GameServerQueue;
+import fr.rhodless.shared.server.bukkit.queue.impl.UHCServerQueue;
+import fr.rhodless.shared.server.protocol.queue.QueueUpdatePacket;
+import fr.rhodless.velocity.VelocityEngine;
+import fr.rhodless.velocity.util.CC;
+import fr.rhodless.velocity.util.scheduler.Scheduler;
+import net.kyori.adventure.text.Component;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.UUID;
+
+public class QueueThread extends Thread {
+
+    private final ClientAPI api;
+    private final QueueHandler queueHandler;
+    private final ServerHandler serverHandler;
+
+    public QueueThread(ClientAPI api) {
+        super("Akira - Queue Thread");
+
+        this.api = api;
+        this.queueHandler = api.getQueueHandler();
+        this.serverHandler = api.getServerHandler();
+
+        for (MiniGameGameMode gameMode : MiniGameGameMode.values()) {
+            queueHandler.addQueue(new ClientGameServerQueue(gameMode.getServiceName()));
+        }
+
+        this.start();
+    }
+
+    @Override
+    public void run() {
+        while (!isInterrupted()) {
+            for (QueuePlayer player : queueHandler.getQueues().stream().map(ServerQueue::getPlayers).flatMap(Collection::stream).toList()) {
+                Component actionBar = getPlayerActionBar(player.getUuid());
+
+                if (actionBar == null) {
+                    continue;
+                }
+
+                VelocityEngine.getInstance().getServer().getPlayer(player.getUuid())
+                        .ifPresent(velocityPlayer -> velocityPlayer.sendActionBar(actionBar));
+            }
+
+            for (GameServerQueue queue : queueHandler.getGameQueues()) {
+                if (queue.shouldCreateServer()) {
+                    ClientGameServerQueue clientQueue = (ClientGameServerQueue) queue;
+
+                    if (clientQueue.isServerInCreation()) {
+                        continue;
+                    }
+
+                    clientQueue.setServerInCreation(true);
+
+                    api.getServerHandler().createServer(clientQueue.getId(), (port, serverName) -> {
+                        new Scheduler.Builder()
+                                .asTimerTask(20L)
+                                .addSupplierCanceller(() -> serverHandler.getServer(port) != null, () -> clientQueue.setServerInCreation(false))
+                                .run();
+                    });
+                }
+
+                String sendTo = null;
+                for (GameServerData server : queue.getServers()) {
+                    if (server.getGameState() != MiniGameGameState.WAITING && server.getGameState() != MiniGameGameState.STARTING) {
+                        continue;
+                    }
+
+                    if (server.getOnlinePlayers() >= server.getMaxPlayers()) {
+                        continue;
+                    }
+
+                    if (queue.getPlayers().isEmpty()) {
+                        continue;
+                    }
+
+                    sendTo = server.getId();
+                    break;
+                }
+
+                QueuePlayer player = queue.getPlayers().poll();
+
+                if (player != null && sendTo != null) {
+                    serverHandler.sendPlayer(player.getUuid(), sendTo);
+                }
+            }
+
+            for (UHCServerQueue queue : queueHandler.getUHCQueues()) {
+                UHCServerData server = queue.getServerData();
+
+                if (server == null) {
+                    queueHandler.removeQueue(queue.getId());
+                    continue;
+                }
+
+                if (server.isWhitelisted()) {
+                    for (QueuePlayer player : queue.getPlayers()) {
+                        if (!server.getHostUniqueId().equals(player.getUuid()) && !server.getWhitelist().contains(player.getName())) {
+                            continue;
+                        }
+
+                        serverHandler.sendPlayer(player.getUuid(), server.getId());
+                        queue.removePlayer(player.getUuid());
+                    }
+
+                    continue;
+                }
+
+                if (server.getOnlinePlayers() >= server.getMaxPlayers()) {
+                    continue;
+                }
+
+                if (queue.getPlayers().isEmpty()) {
+                    continue;
+                }
+
+                QueuePlayer player = queue.getPlayers().poll();
+
+                if (player != null) {
+                    serverHandler.sendPlayer(player.getUuid(), server.getId());
+                }
+            }
+
+            List<ClientGameServerQueue> gameQueues = queueHandler.getGameQueues().stream().map(queue -> (ClientGameServerQueue) queue).toList();
+            List<ClientUHCServerQueue> uhcQueues = queueHandler.getUHCQueues().stream().map(queue -> (ClientUHCServerQueue) queue).toList();
+
+            api.getProtocolHandler().sendPacket(new QueueUpdatePacket(gameQueues, uhcQueues));
+
+            try {
+                sleep(10 * 50L);
+            } catch (InterruptedException ignored) {}
+        }
+    }
+
+    private Component getPlayerActionBar(UUID uuid) {
+        StringBuilder text = new StringBuilder();
+        for (ServerQueue queue : queueHandler.getQueues(uuid)) {
+            String group = queue.getId();
+            if (queue instanceof GameServerQueue) {
+                group = MiniGameGameMode.getGameMode(group).getCustomName();
+            }
+
+            int position = queue.getPosition(uuid);
+            int size = queue.getSize();
+
+            if (!text.isEmpty()) {
+                text.append(" §8§l┃ ");
+            }
+
+            text.append("§6File d'Attente §7» §f").append(group).append("§7 - §a").append(position).append("§7/§a").append(size);
+        }
+
+        return text.isEmpty() ? null : Component.text(text.toString());
+    }
+}

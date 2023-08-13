@@ -19,6 +19,14 @@ import fr.rhodless.shared.profile.ClientProfile;
 import fr.rhodless.shared.profile.ClientProfileHandler;
 import fr.rhodless.shared.punishment.ClientPunishment;
 import fr.rhodless.shared.punishment.ClientPunishmentHandler;
+import fr.rhodless.shared.server.protocol.queue.AddPlayerGameQueuePacket;
+import fr.rhodless.shared.server.protocol.queue.AddPlayerUHCQueuePacket;
+import fr.rhodless.shared.server.protocol.queue.QueueCreatePacket;
+import fr.rhodless.shared.server.protocol.queue.QueueUpdatePacket;
+import fr.rhodless.velocity.command.impl.commands.queue.QueueCommands;
+import fr.rhodless.velocity.listeners.QueueListener;
+import fr.rhodless.velocity.queue.QueueProtocolListener;
+import fr.rhodless.velocity.queue.QueueThread;
 import fr.rhodless.shared.server.protocol.send.SendPlayerPacket;
 import fr.rhodless.velocity.command.CommandHandler;
 import fr.rhodless.velocity.command.impl.commands.link.LinkCommand;
@@ -33,6 +41,7 @@ import fr.rhodless.velocity.staff.StaffHandler;
 import fr.rhodless.velocity.updater.MuteUpdaterThread;
 import fr.rhodless.velocity.updater.NetworkUpdaterThread;
 import fr.rhodless.velocity.util.concurrent.CombinedExecutor;
+import fr.rhodless.velocity.util.scheduler.EngineSchedulerHandler;
 import lombok.Getter;
 
 import java.util.ArrayList;
@@ -56,6 +65,9 @@ public class VelocityEngine {
     private final ListeningScheduledExecutorService executorService;
     private final PlayerHandler playerHandler;
     private final CommandHandler commandHandler;
+
+    private EngineSchedulerHandler schedulerHandler;
+    private QueueThread queueThread;
 
     @Inject
     public VelocityEngine(ProxyServer server, Logger logger) {
@@ -146,6 +158,9 @@ public class VelocityEngine {
 
         new NetworkUpdaterThread(this);
         new MuteUpdaterThread(this);
+
+        this.schedulerHandler = new EngineSchedulerHandler(this);
+        this.queueThread = new QueueThread(clientAPI);
     }
 
     private void registerListeners() {
@@ -158,6 +173,7 @@ public class VelocityEngine {
 
         eventManager.register(this, new GlobalListener(this));
         eventManager.register(this, new PunishmentListener(this));
+        eventManager.register(this, new QueueListener(clientAPI.getQueueHandler()));
     }
 
     private void registerCommands() {
@@ -173,9 +189,14 @@ public class VelocityEngine {
         commandHandler.registerCommands(new MessageCommand(this));
         commandHandler.registerCommands(new PunishmentCommand(this));
         commandHandler.registerCommands(new LinkCommand(this));
+        commandHandler.registerCommands(new QueueCommands(this));
     }
 
     private void registerPackets() {
         clientAPI.getProtocolHandler().registerAdapter(SendPlayerPacket.class, new SendPlayerListener(this));
+        QueueProtocolListener queueProtocolListener = new QueueProtocolListener(clientAPI.getQueueHandler());
+        clientAPI.getProtocolHandler().registerAdapter(AddPlayerGameQueuePacket.class, queueProtocolListener);
+        clientAPI.getProtocolHandler().registerAdapter(AddPlayerUHCQueuePacket.class, queueProtocolListener);
+        clientAPI.getProtocolHandler().registerAdapter(QueueCreatePacket.class, queueProtocolListener);
     }
 }

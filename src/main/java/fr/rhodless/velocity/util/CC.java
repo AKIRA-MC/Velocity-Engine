@@ -33,7 +33,7 @@ public class CC {
     }
 
     public static Component fromLegacyPrefix(String text) {
-        return LegacyComponentSerializer.legacyAmpersand().deserialize(text);
+        return LegacyComponentSerializer.legacyAmpersand().deserialize("§7§l┃ §r" + text);
     }
 
     public static String translateAlternateColorCodes(String textToTranslate) {
