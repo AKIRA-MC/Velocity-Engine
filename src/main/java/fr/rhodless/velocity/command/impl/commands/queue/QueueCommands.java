@@ -26,7 +26,7 @@ public class QueueCommands {
         }
 
         uhcServerQueue.removePlayer(player.getUniqueId());
-        player.sendMessage(CC.prefix().append(Component.text("Vous avez quitté votre queue UHC")));
+        player.sendMessage(CC.error("Vous avez quitté votre queue UHC"));
     }
 
     @Command(names = "leavegamequeue", description = "Quittez votre queue de Mini-Jeu")
@@ -39,6 +39,6 @@ public class QueueCommands {
         }
 
         gameServerQueue.removePlayer(player.getUniqueId());
-        player.sendMessage(CC.prefix().append(Component.text("Vous avez quitté votre queue de Mini-Jeu.")));
+        player.sendMessage(CC.error("Vous avez quitté votre queue de Mini-Jeu."));
     }
 }

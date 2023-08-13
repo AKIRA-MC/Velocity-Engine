@@ -15,6 +15,7 @@ import fr.rhodless.shared.server.bukkit.queue.impl.GameServerQueue;
 import fr.rhodless.shared.server.bukkit.queue.impl.UHCServerQueue;
 import fr.rhodless.shared.server.protocol.queue.QueueUpdatePacket;
 import fr.rhodless.velocity.VelocityEngine;
+import fr.rhodless.velocity.util.CC;
 import fr.rhodless.velocity.util.scheduler.Scheduler;
 import net.kyori.adventure.text.Component;
 
@@ -39,12 +40,7 @@ public class QueueThread extends Thread {
             queueHandler.addQueue(new ClientGameServerQueue(gameMode.getServiceName()));
         }
 
-        this.setDaemon(true);
         this.start();
-    }
-
-    public void stopThread() {
-        this.interrupt();
     }
 
     @Override
@@ -108,16 +104,15 @@ public class QueueThread extends Thread {
                 UHCServerData server = queue.getServerData();
 
                 if (server == null) {
-                    queueHandler.getQueues().remove(queue);
+                    queueHandler.removeQueue(queue.getId());
                     continue;
                 }
 
                 if (server.isWhitelisted()) {
                     for (QueuePlayer player : queue.getPlayers()) {
-                        if (!server.getWhitelist().contains(player.getName())) {
+                        if (!server.getHostUniqueId().equals(player.getUuid()) && !server.getWhitelist().contains(player.getName())) {
                             continue;
                         }
-
 
                         serverHandler.sendPlayer(player.getUuid(), server.getId());
                         queue.removePlayer(player.getUuid());
@@ -152,35 +147,24 @@ public class QueueThread extends Thread {
         }
     }
 
-    private Component getPlayerActionBar(UUID uuid) { // TODO: Rendre mieux
-        switch (queueHandler.getQueues(uuid).size()) {
-            case 0 -> {
-                return null;
+    private Component getPlayerActionBar(UUID uuid) {
+        StringBuilder text = new StringBuilder();
+        for (ServerQueue queue : queueHandler.getQueues(uuid)) {
+            String group = queue.getId();
+            if (queue instanceof GameServerQueue) {
+                group = MiniGameGameMode.getGameMode(group).getCustomName();
             }
-            case 1 -> {
-                ServerQueue queue = queueHandler.getQueues(uuid).get(0);
 
-                if (queue instanceof GameServerQueue gameQueue) {
-                    String group = gameQueue.getId();
-                    MiniGameGameMode gameMode = MiniGameGameMode.getGameMode(group);
-                    return Component.text("§6Queue §8» §7Mini-jeu §e" + gameMode.getCustomName() + " §7- §e" + queue.getPosition(uuid) + "§7/§8" + queue.getSize());
-                } else if (queue instanceof UHCServerQueue uhcQueue) {
-                    return Component.text("§6Queue §8» §7" + uhcQueue.getId() + " §7- §e" + queue.getPosition(uuid) + "§7/§8" + queue.getSize());
-                } else {
-                    return null;
-                }
-            }
-            case 2 -> {
-                UHCServerQueue uhcQueue = queueHandler.getUHCQueue(uuid);
-                GameServerQueue gameQueue = queueHandler.getGameQueue(uuid);
+            int position = queue.getPosition(uuid);
+            int size = queue.getSize();
 
-                String group = gameQueue.getId();
-                MiniGameGameMode gameMode  = MiniGameGameMode.getGameMode(group);
-                return Component.text("§6Queue §8» §7" + uhcQueue.getId() + " §7- §e" + uhcQueue.getPosition(uuid) + "§7/§8" + uhcQueue.getSize() +
-                        " §8| §7Mini-jeu §e" + gameMode.getCustomName() + " §7- §e" + gameQueue.getPosition(uuid) + "§7/§8" + gameQueue.getSize());
+            if (!text.isEmpty()) {
+                text.append(" §8§l┃ ");
             }
+
+            text.append("§6File d'Attente §7» §f").append(group).append("§7 - §a").append(position).append("§7/§a").append(size);
         }
 
-        return null;
+        return text.isEmpty() ? null : Component.text(text.toString());
     }
 }
