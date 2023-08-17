@@ -22,7 +22,6 @@ import fr.rhodless.shared.punishment.ClientPunishmentHandler;
 import fr.rhodless.shared.server.protocol.queue.AddPlayerGameQueuePacket;
 import fr.rhodless.shared.server.protocol.queue.AddPlayerUHCQueuePacket;
 import fr.rhodless.shared.server.protocol.queue.QueueCreatePacket;
-import fr.rhodless.shared.server.protocol.queue.QueueUpdatePacket;
 import fr.rhodless.velocity.command.impl.commands.queue.QueueCommands;
 import fr.rhodless.velocity.listeners.QueueListener;
 import fr.rhodless.velocity.queue.QueueProtocolListener;
@@ -30,9 +29,9 @@ import fr.rhodless.velocity.queue.QueueThread;
 import fr.rhodless.shared.server.protocol.send.SendPlayerPacket;
 import fr.rhodless.velocity.command.CommandHandler;
 import fr.rhodless.velocity.command.impl.commands.link.LinkCommand;
-import fr.rhodless.velocity.command.impl.commands.message.MessageCommand;
+import fr.rhodless.velocity.command.impl.commands.message.MessageCommands;
 import fr.rhodless.velocity.command.impl.subcommands.*;
-import fr.rhodless.velocity.command.impl.commands.punishment.PunishmentCommand;
+import fr.rhodless.velocity.command.impl.commands.punishment.PunishmentCommands;
 import fr.rhodless.velocity.listeners.GlobalListener;
 import fr.rhodless.velocity.listeners.PunishmentListener;
 import fr.rhodless.velocity.player.PlayerHandler;
@@ -186,8 +185,8 @@ public class VelocityEngine {
         commandHandler.registerCommandWithSubCommands(new RankCommand(this));
         commandHandler.registerCommandWithSubCommands(new CoinsCommand(this));
 
-        commandHandler.registerCommands(new MessageCommand(this));
-        commandHandler.registerCommands(new PunishmentCommand(this));
+        commandHandler.registerCommands(new MessageCommands(this));
+        commandHandler.registerCommands(new PunishmentCommands(this));
         commandHandler.registerCommands(new LinkCommand(this));
         commandHandler.registerCommands(new QueueCommands(this));
     }

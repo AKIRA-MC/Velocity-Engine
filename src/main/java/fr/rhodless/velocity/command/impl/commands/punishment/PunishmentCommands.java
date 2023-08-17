@@ -7,8 +7,8 @@ import fr.rhodless.velocity.command.impl.commands.punishment.list.KickCommand;
 import fr.rhodless.velocity.command.impl.commands.punishment.list.MuteCommand;
 import fr.rhodless.velocity.command.impl.commands.punishment.list.WarnCommand;
 
-public class PunishmentCommand {
-    public PunishmentCommand(VelocityEngine velocityEngine) {
+public class PunishmentCommands {
+    public PunishmentCommands(VelocityEngine velocityEngine) {
         CommandHandler commandHandler = velocityEngine.getCommandHandler();
 
         commandHandler.registerCommands(new BanCommand(velocityEngine));

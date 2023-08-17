@@ -19,7 +19,7 @@ import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 @RequiredArgsConstructor
-public class MessageCommand {
+public class MessageCommands {
     private final VelocityEngine velocityEngine;
 
     @Command(names = "msg", description = "Envoyer un message privé")
