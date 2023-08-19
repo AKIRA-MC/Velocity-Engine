@@ -15,7 +15,6 @@ import fr.rhodless.shared.server.bukkit.queue.impl.GameServerQueue;
 import fr.rhodless.shared.server.bukkit.queue.impl.UHCServerQueue;
 import fr.rhodless.shared.server.protocol.queue.QueueUpdatePacket;
 import fr.rhodless.velocity.VelocityEngine;
-import fr.rhodless.velocity.util.CC;
 import fr.rhodless.velocity.util.scheduler.Scheduler;
 import net.kyori.adventure.text.Component;
 
@@ -67,12 +66,11 @@ public class QueueThread extends Thread {
 
                     clientQueue.setServerInCreation(true);
 
-                    api.getServerHandler().createServer(clientQueue.getId(), (port, serverName) -> {
-                        new Scheduler.Builder()
-                                .asTimerTask(20L)
-                                .addSupplierCanceller(() -> serverHandler.getServer(port) != null, () -> clientQueue.setServerInCreation(false))
-                                .run();
-                    });
+                    api.getServerHandler().createServer(clientQueue.getId(), (port, serverName) ->
+                            new Scheduler.Builder()
+                                    .asTimerTask(20L)
+                                    .addSupplierCanceller(() -> serverHandler.getServer(port) != null, () -> clientQueue.setServerInCreation(false))
+                                    .run());
                 }
 
                 String sendTo = null;
@@ -93,7 +91,7 @@ public class QueueThread extends Thread {
                     break;
                 }
 
-                QueuePlayer player = queue.getPlayers().poll();
+                QueuePlayer player = queue.pollPlayer();
 
                 if (player != null && sendTo != null) {
                     serverHandler.sendPlayer(player.getUuid(), sendTo);
@@ -129,7 +127,7 @@ public class QueueThread extends Thread {
                     continue;
                 }
 
-                QueuePlayer player = queue.getPlayers().poll();
+                QueuePlayer player = queue.pollPlayer();
 
                 if (player != null) {
                     serverHandler.sendPlayer(player.getUuid(), server.getId());
@@ -143,7 +141,8 @@ public class QueueThread extends Thread {
 
             try {
                 sleep(10 * 50L);
-            } catch (InterruptedException ignored) {}
+            } catch (InterruptedException ignored) {
+            }
         }
     }
 
@@ -162,7 +161,7 @@ public class QueueThread extends Thread {
                 text.append(" §8§l┃ ");
             }
 
-            text.append("§6File d'Attente §7» §f").append(group).append("§7 - §a").append(position).append("§7/§a").append(size);
+            text.append("§e§l").append(group).append(" §8» §fPosition §a").append(position).append("§f/§a").append(size);
         }
 
         return text.isEmpty() ? null : Component.text(text.toString());

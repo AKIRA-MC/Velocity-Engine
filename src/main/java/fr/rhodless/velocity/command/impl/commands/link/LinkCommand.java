@@ -32,7 +32,7 @@ public class LinkCommand {
             return;
         }
 
-        int code = (int) (Math.random() * 10000);
+        int code = (int) (Math.random() * 1000000);
         velocityEngine.getClientAPI().getProfileHandler().getDiscordCodeToUUIDCache().putAsync(code, profile.getUniqueId());
 
         ClickEvent clickEvent = ClickEvent.clickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/link " + code);

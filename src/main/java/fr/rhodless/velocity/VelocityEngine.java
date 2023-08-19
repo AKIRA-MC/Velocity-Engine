@@ -22,6 +22,7 @@ import fr.rhodless.shared.punishment.ClientPunishmentHandler;
 import fr.rhodless.shared.server.protocol.queue.AddPlayerGameQueuePacket;
 import fr.rhodless.shared.server.protocol.queue.AddPlayerUHCQueuePacket;
 import fr.rhodless.shared.server.protocol.queue.QueueCreatePacket;
+import fr.rhodless.shared.server.protocol.queue.RemovePlayerQueuePacket;
 import fr.rhodless.velocity.command.impl.commands.queue.QueueCommands;
 import fr.rhodless.velocity.listeners.QueueListener;
 import fr.rhodless.velocity.queue.QueueProtocolListener;
@@ -197,5 +198,6 @@ public class VelocityEngine {
         clientAPI.getProtocolHandler().registerAdapter(AddPlayerGameQueuePacket.class, queueProtocolListener);
         clientAPI.getProtocolHandler().registerAdapter(AddPlayerUHCQueuePacket.class, queueProtocolListener);
         clientAPI.getProtocolHandler().registerAdapter(QueueCreatePacket.class, queueProtocolListener);
+        clientAPI.getProtocolHandler().registerAdapter(RemovePlayerQueuePacket.class, queueProtocolListener);
     }
 }

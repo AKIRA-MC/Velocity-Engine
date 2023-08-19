@@ -185,6 +185,10 @@ public class GlobalListener {
         profile.setLastSeen(System.currentTimeMillis());
         profileHandler.saveProfile(profile);
 
+        if (profile.getDiscordId() != null) {
+            // the map is <Integer, UUID> so remove the entry with the player unique id
+            profileHandler.getDiscordCodeToUUIDCache().entrySet().removeIf(entry -> entry.getValue().equals(player.getUniqueId()));
+        }
         velocityEngine.getClientAPI().getMongoHandler().getProfileCollection().saveProfile(profile).subscribe();
 
         profileHandler.getOnlineProfilesMap().remove(profile.getUniqueId());
