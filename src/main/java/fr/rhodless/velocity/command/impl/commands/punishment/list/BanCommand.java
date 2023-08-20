@@ -39,6 +39,11 @@ public class BanCommand {
         long duration = TimeUtil.getDuration(durationString);
         PunishmentHandler punishmentHandler = API.getPunishmentHandler();
 
+        if (duration == 0) {
+            source.sendMessage(CC.error("Veuillez rentrer une durée valide."));
+            return;
+        }
+
         Profile profile = API.getProfileHandler().loadProfile(playerName);
         if (profile == null) {
             source.sendMessage(CC.error("Ce joueur n'existe pas."));
