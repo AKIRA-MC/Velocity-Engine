@@ -73,6 +73,10 @@ public class QueueThread extends Thread {
                                     .run());
                 }
 
+                if (queue.getPlayers().isEmpty()) {
+                    continue;
+                }
+
                 String sendTo = null;
                 for (GameServerData server : queue.getServers()) {
                     if (server.getGameState() != MiniGameGameState.WAITING && server.getGameState() != MiniGameGameState.STARTING) {
@@ -83,17 +87,17 @@ public class QueueThread extends Thread {
                         continue;
                     }
 
-                    if (queue.getPlayers().isEmpty()) {
-                        continue;
-                    }
-
                     sendTo = server.getId();
                     break;
                 }
 
+                if (sendTo == null) {
+                    continue;
+                }
+
                 QueuePlayer player = queue.pollPlayer();
 
-                if (player != null && sendTo != null) {
+                if (player != null) {
                     serverHandler.sendPlayer(player.getUuid(), sendTo);
                 }
             }
