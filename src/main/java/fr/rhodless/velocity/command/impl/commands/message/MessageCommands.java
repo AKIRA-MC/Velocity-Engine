@@ -69,6 +69,11 @@ public class MessageCommands {
             return;
         }
 
+        VelocityPlayer velocityTarget = velocityEngine.getPlayerHandler().getPlayer(target);
+
+        velocityTarget.setReply(player.getUniqueId());
+        velocityPlayer.setReply(target.getUniqueId());
+
         sendMessage(playerProfile, player, targetProfile, target, message);
     }
 
