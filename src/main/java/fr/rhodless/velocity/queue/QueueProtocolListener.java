@@ -13,9 +13,6 @@ import fr.rhodless.velocity.VelocityEngine;
 import fr.rhodless.velocity.util.CC;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-
-import javax.swing.*;
 
 @RequiredArgsConstructor
 public class QueueProtocolListener implements PacketListener {
