@@ -16,14 +16,22 @@
 
     <repositories>
         <repository>
-            <id>papermc</id>
-            <url>https://repo.papermc.io/repository/maven-public/</url>
+            <id>mincats-repo-mirrors</id>
+            <name>Mincats Repositories</name>
+            <url>https://repo.mincats.eu/mirrors</url>
         </repository>
         <repository>
-            <id>jitpack.io</id>
-            <url>https://jitpack.io</url>
+            <id>akira-repos-releases</id>
+            <url>https://repo.akiramc.fr/repository/akira-releases/</url>
         </repository>
     </repositories>
+
+    <distributionManagement>
+        <repository>
+            <id>akira-repos-releases</id>
+            <url>https://repo.akiramc.fr/repository/akira-releases/</url>
+        </repository>
+    </distributionManagement>
 
     <dependencies>
         <dependency>
