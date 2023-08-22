@@ -3,14 +3,6 @@ package fr.rhodless.velocity.util.scheduler.list;
 import fr.rhodless.velocity.util.scheduler.AbstractScheduler;
 import fr.rhodless.velocity.util.scheduler.Scheduler;
 
-/*
- * This file is part of UHC.
- *
- * Copyright © 2023, Rhodless. All rights reserved.
- *
- * Unauthorized using, copying, modifying and/or distributing of this file,
- * via any medium is strictly prohibited. This code is confidential.
- */
 public class TimeScheduler extends AbstractScheduler {
     private long ticks = 0;
 
