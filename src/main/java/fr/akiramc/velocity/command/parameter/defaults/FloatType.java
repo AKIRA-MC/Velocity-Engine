@@ -1,0 +1,41 @@
+package fr.akiramc.velocity.command.parameter.defaults;
+
+
+import com.velocitypowered.api.command.CommandSource;
+import com.velocitypowered.api.proxy.Player;
+import fr.akiramc.velocity.command.parameter.PType;
+import fr.akiramc.velocity.util.CC;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class FloatType implements PType<Float> {
+
+    @Override
+    public Float transform(CommandSource sender, String source) {
+        if (source.toLowerCase().contains("e")) {
+            sender.sendMessage(CC.error("Ce nombre n'est pas valide."));
+            return (null);
+        }
+
+        try {
+            float parsed = Float.parseFloat(source);
+
+            if (Float.isNaN(parsed) || !Float.isFinite(parsed)) {
+                sender.sendMessage(CC.error("Ce nombre n'est pas valide."));
+                return (null);
+            }
+
+            return (parsed);
+        } catch (NumberFormatException exception) {
+            sender.sendMessage(CC.error("Ce nombre n'est pas valide."));
+            return (null);
+        }
+    }
+
+    @Override
+    public List<String> complete(Player sender, String source) {
+        return (new ArrayList<>());
+    }
+
+}
