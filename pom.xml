@@ -24,6 +24,10 @@
             <id>akira-repos-releases</id>
             <url>https://repo.akiramc.fr/repository/akira-releases/</url>
         </repository>
+        <repository>
+            <id>akira-repos-api</id>
+            <url>https://repo.akiramc.fr/repository/akira-api/</url>
+        </repository>
     </repositories>
 
     <distributionManagement>
