@@ -23,6 +23,7 @@ import fr.akiramc.shared.server.protocol.queue.AddPlayerGameQueuePacket;
 import fr.akiramc.shared.server.protocol.queue.AddPlayerUHCQueuePacket;
 import fr.akiramc.shared.server.protocol.queue.QueueCreatePacket;
 import fr.akiramc.shared.server.protocol.queue.RemovePlayerQueuePacket;
+import fr.akiramc.velocity.command.impl.commands.ip.IpsCommand;
 import fr.akiramc.velocity.command.impl.subcommands.*;
 import fr.akiramc.velocity.protocol.send.SendPlayerListener;
 import fr.akiramc.velocity.command.impl.commands.queue.QueueCommands;
@@ -186,11 +187,13 @@ public class VelocityEngine {
         commandHandler.registerCommandWithSubCommands(new GuildCommand(this));
         commandHandler.registerCommandWithSubCommands(new RankCommand(this));
         commandHandler.registerCommandWithSubCommands(new CoinsCommand(this));
+        commandHandler.registerCommandWithSubCommands(new AltsCommand(this));
 
         commandHandler.registerCommands(new MessageCommands(this));
         commandHandler.registerCommands(new PunishmentCommands(this));
         commandHandler.registerCommands(new LinkCommand(this));
         commandHandler.registerCommands(new QueueCommands(this));
+        commandHandler.registerCommands(new IpsCommand(this));
     }
 
     private void registerPackets() {

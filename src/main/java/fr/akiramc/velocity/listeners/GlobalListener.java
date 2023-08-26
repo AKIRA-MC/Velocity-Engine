@@ -1,5 +1,6 @@
 package fr.akiramc.velocity.listeners;
 
+import com.velocitypowered.api.event.Continuation;
 import com.velocitypowered.api.event.PostOrder;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
@@ -8,6 +9,7 @@ import com.velocitypowered.api.event.connection.PostLoginEvent;
 import com.velocitypowered.api.event.connection.PreLoginEvent;
 import com.velocitypowered.api.event.player.PlayerChatEvent;
 import com.velocitypowered.api.proxy.Player;
+import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.guild.ClientGuildHandler;
 import fr.akiramc.shared.guild.Guild;
@@ -24,26 +26,31 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
+import java.util.concurrent.CompletableFuture;
+
 @RequiredArgsConstructor
 public class GlobalListener {
     private final VelocityEngine velocityEngine;
 
     @Subscribe
-    public void onPreLogin(PreLoginEvent event) {
+    public void onPreLogin(PreLoginEvent event, Continuation continuation) {
         String ip = event.getConnection().getRemoteAddress().getAddress().getHostAddress();
         ClientAPI client = velocityEngine.getClientAPI();
 
-        client.getAntiVPNHandler().checkIp(ip, result -> {
-            if (result.isVPN()) {
-                event.setResult(PreLoginEvent.PreLoginComponentResult.denied(
-                        Component.text("Les VPNs et Proxys ne sont pas autorisés sur le serveur.", NamedTextColor.RED)
-                                .append(Component.newline())
-                                .append(Component.text("Veuillez désactiver votre VPN ou Proxy et réessayer.", NamedTextColor.GRAY))
-                                .append(Component.newline())
-                                .append(Component.newline())
-                                .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur https://discord.akiramc.fr.", NamedTextColor.GRAY))
-                ));
-            }
+        API.getExecutorService().execute(() -> {
+            client.getAntiVPNHandler().checkIp(ip, result -> {
+                if (result.isVPN()) {
+                    event.setResult(PreLoginEvent.PreLoginComponentResult.denied(
+                            Component.text("Les VPNs et Proxys ne sont pas autorisés sur le serveur.", NamedTextColor.RED)
+                                    .append(Component.newline())
+                                    .append(Component.text("Veuillez désactiver votre VPN ou Proxy et réessayer.", NamedTextColor.GRAY))
+                                    .append(Component.newline())
+                                    .append(Component.newline())
+                                    .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur https://discord.akiramc.fr.", NamedTextColor.GRAY))
+                    ));
+                }
+            });
+            continuation.resume();
         });
     }
 
@@ -72,8 +79,8 @@ public class GlobalListener {
         }
     }
 
-    @Subscribe(order = PostOrder.LATE)
-    public void onLogin(LoginEvent event) {
+    @Subscribe(order = PostOrder.NORMAL)
+    public void onLogin(LoginEvent event, Continuation continuation) {
         ClientAPI client = velocityEngine.getClientAPI();
         ClientProfileHandler profileHandler = client.getProfileHandler();
         Player player = event.getPlayer();
@@ -82,45 +89,50 @@ public class GlobalListener {
             return;
         }
 
-        if (profileHandler.hasProfile(player.getUniqueId())) {
-            Profile profile = profileHandler.loadProfile(player.getUniqueId());
-            profileHandler.getOnlineProfilesMap().put(profile.getUniqueId(), profile);
+        API.getExecutorService().execute(() -> {
+            if (profileHandler.hasProfile(player.getUniqueId())) {
+                Profile profile = profileHandler.loadProfile(player.getUniqueId());
+                profileHandler.getOnlineProfilesMap().put(profile.getUniqueId(), profile);
 
-            velocityEngine.getLogger().info("Loaded profile " + player.getUsername() + " with success.");
+                velocityEngine.getLogger().info("Loaded profile " + player.getUsername() + " with success.");
 
-            profile.setLastSeen(System.currentTimeMillis());
-            if (!profile.getName().equals(player.getUsername())) {
-                profile.setName(player.getUsername());
-            }
-            profileHandler.saveProfile(profile);
-
-            // load guild
-            ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
-
-            if (profile.getGuildId() != null) {
-                if (guildHandler.getLoadedGuilds().stream().noneMatch(guild -> guild.getId().equals(profile.getGuildId()))) {
-                    guildHandler.loadGuild(profile.getGuildId(), guild -> {
-                        if (guild == null) {
-                            profile.setGuildId(null);
-                            profileHandler.saveProfile(profile);
-                            return;
-                        }
-
-                        velocityEngine.getLogger().info("Loaded guild " + guild.getName() + " with unique id " + guild.getId().toString() + ".");
-                        guildHandler.getLoadedGuildsMap().put(guild.getId(), guild);
-                    });
+                profile.setLastSeen(System.currentTimeMillis());
+                if (!profile.getName().equals(player.getUsername())) {
+                    profile.setName(player.getUsername());
                 }
-            }
-        } else {
-            System.out.println("Creating profile for " + player.getUsername());
-            Profile profile = profileHandler.createProfile(player.getUniqueId(), player.getUsername(), true);
+                profile.setNewIp(player.getRemoteAddress().getAddress().getHostAddress());
+                profileHandler.saveProfile(profile);
 
-            velocityEngine.getLogger().info("Created profile " + profile.getName() + " with success.");
-        }
+                // load guild
+                ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
+
+                if (profile.getGuildId() != null) {
+                    if (guildHandler.getLoadedGuilds().stream().noneMatch(guild -> guild.getId().equals(profile.getGuildId()))) {
+                        guildHandler.loadGuild(profile.getGuildId(), guild -> {
+                            if (guild == null) {
+                                profile.setGuildId(null);
+                                profileHandler.saveProfile(profile);
+                                return;
+                            }
+
+                            velocityEngine.getLogger().info("Loaded guild " + guild.getName() + " with unique id " + guild.getId().toString() + ".");
+                            guildHandler.getLoadedGuildsMap().put(guild.getId(), guild);
+                        });
+                    }
+                }
+            } else {
+                System.out.println("Creating profile for " + player.getUsername());
+                Profile profile = profileHandler.createProfile(player.getUniqueId(), player.getUsername(), true, player.getRemoteAddress().getAddress().getHostAddress());
+
+                velocityEngine.getLogger().info("Created profile " + profile.getName() + " with success.");
+            }
+
+            continuation.resume();
+        });
     }
 
     @Subscribe
-    public void onPostLogin(PostLoginEvent event) {
+    public void onPostLogin(PostLoginEvent event, Continuation continuation) {
         Player player = event.getPlayer();
 
         player.sendMessage(Component.empty());
@@ -137,40 +149,43 @@ public class GlobalListener {
             return;
         }
 
-        if (!profile.getFriends().getFriendRequests().isEmpty()) {
-            player.sendMessage(CC.prefix()
-                    .append(Component.text("Vous avez un total de ", NamedTextColor.WHITE))
-                    .append(Component.text(profile.getFriends().getFriendRequests().size(), NamedTextColor.RED))
-                    .append(Component.text(" demande(s) d'ami.", NamedTextColor.WHITE))
-                    .build());
-        }
+        API.getExecutorService().execute(() -> {
+            if (!profile.getFriends().getFriendRequests().isEmpty()) {
+                player.sendMessage(CC.prefix()
+                        .append(Component.text("Vous avez un total de ", NamedTextColor.WHITE))
+                        .append(Component.text(profile.getFriends().getFriendRequests().size(), NamedTextColor.RED))
+                        .append(Component.text(" demande(s) d'ami.", NamedTextColor.WHITE))
+                        .build());
+            }
 
-        int onlinePlayers = (int) profile.getFriends().getFriends().stream()
-                .filter(friend -> {
-                    boolean online = velocityEngine.getClientAPI().getServerHandler().isPlayerOnline(friend.getUniqueId());
-                    if (online) {
-                        velocityEngine.getServer().getPlayer(friend.getUniqueId()).ifPresent(friendPlayer ->
-                                friendPlayer.sendMessage(CC.prefix(NamedTextColor.DARK_PURPLE)
-                                        .append(Component.text("Ami ", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD))
-                                        .append(Component.text("» ", NamedTextColor.GRAY))
-                                        .append(Component.text(player.getUsername(), NamedTextColor.LIGHT_PURPLE))
-                                        .append(Component.text(" vient de se connecter.", NamedTextColor.WHITE))));
-                    }
+            int onlinePlayers = (int) profile.getFriends().getFriends().stream()
+                    .filter(friend -> {
+                        boolean online = velocityEngine.getClientAPI().getServerHandler().isPlayerOnline(friend.getUniqueId());
+                        if (online) {
+                            velocityEngine.getServer().getPlayer(friend.getUniqueId()).ifPresent(friendPlayer ->
+                                    friendPlayer.sendMessage(CC.prefix(NamedTextColor.DARK_PURPLE)
+                                            .append(Component.text("Ami ", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD))
+                                            .append(Component.text("» ", NamedTextColor.GRAY))
+                                            .append(Component.text(player.getUsername(), NamedTextColor.LIGHT_PURPLE))
+                                            .append(Component.text(" vient de se connecter.", NamedTextColor.WHITE))));
+                        }
 
-                    return online;
-                })
-                .count();
-        if (onlinePlayers > 0) {
-            player.sendMessage(CC.prefix()
-                    .append(Component.text("Vous avez un total de ", NamedTextColor.WHITE))
-                    .append(Component.text(onlinePlayers, NamedTextColor.GREEN))
-                    .append(Component.text(" ami(s) en ligne.", NamedTextColor.WHITE))
-                    .build());
-        }
+                        return online;
+                    })
+                    .count();
+            if (onlinePlayers > 0) {
+                player.sendMessage(CC.prefix()
+                        .append(Component.text("Vous avez un total de ", NamedTextColor.WHITE))
+                        .append(Component.text(onlinePlayers, NamedTextColor.GREEN))
+                        .append(Component.text(" ami(s) en ligne.", NamedTextColor.WHITE))
+                        .build());
+            }
+            continuation.resume();
+        });
     }
 
     @Subscribe
-    public void onQuit(DisconnectEvent event) {
+    public void onQuit(DisconnectEvent event, Continuation continuation) {
         Player player = event.getPlayer();
 
         ClientAPI client = velocityEngine.getClientAPI();
@@ -181,28 +196,31 @@ public class GlobalListener {
             return;
         }
 
-        profile.setPlayTime(profile.getPlayTime() + (System.currentTimeMillis() - profile.getLastSeen()));
-        profile.setLastSeen(System.currentTimeMillis());
-        profileHandler.saveProfile(profile);
+        API.getExecutorService().execute(() -> {
+            profile.setPlayTime(profile.getPlayTime() + (System.currentTimeMillis() - profile.getLastSeen()));
+            profile.setLastSeen(System.currentTimeMillis());
+            profileHandler.saveProfile(profile);
 
-        if (profile.getDiscordId() != null) {
-            // the map is <Integer, UUID> so remove the entry with the player unique id
-            profileHandler.getDiscordCodeToUUIDCache().entrySet().removeIf(entry -> entry.getValue().equals(player.getUniqueId()));
-        }
-        velocityEngine.getClientAPI().getMongoHandler().getProfileCollection().saveProfile(profile).subscribe();
-
-        profileHandler.getOnlineProfilesMap().remove(profile.getUniqueId());
-
-        PlayerHandler playerHandler = velocityEngine.getPlayerHandler();
-        playerHandler.unregisterPlayer(player);
-
-        Guild guild = profile.getGuild();
-        if (guild != null) {
-            if (guild.getMembers().stream().filter(member -> !member.getUniqueId().equals(player.getUniqueId()))
-                    .noneMatch(member -> velocityEngine.getServer().getPlayer(member.getUniqueId()).isPresent())) {
-                velocityEngine.getLogger().info("Unloaded guild " + guild.getName() + " with unique id " + guild.getId().toString() + ".");
-                velocityEngine.getClientAPI().getGuildHandler().getLoadedGuildsMap().remove(guild.getId());
+            if (profile.getDiscordId() != null) {
+                // the map is <Integer, UUID> so remove the entry with the player unique id
+                profileHandler.getDiscordCodeToUUIDCache().entrySet().removeIf(entry -> entry.getValue().equals(player.getUniqueId()));
             }
-        }
+            velocityEngine.getClientAPI().getMongoHandler().getProfileCollection().saveProfile(profile).subscribe();
+
+            profileHandler.getOnlineProfilesMap().remove(profile.getUniqueId());
+
+            PlayerHandler playerHandler = velocityEngine.getPlayerHandler();
+            playerHandler.unregisterPlayer(player);
+
+            Guild guild = profile.getGuild();
+            if (guild != null) {
+                if (guild.getMembers().stream().filter(member -> !member.getUniqueId().equals(player.getUniqueId()))
+                        .noneMatch(member -> velocityEngine.getServer().getPlayer(member.getUniqueId()).isPresent())) {
+                    velocityEngine.getLogger().info("Unloaded guild " + guild.getName() + " with unique id " + guild.getId().toString() + ".");
+                    velocityEngine.getClientAPI().getGuildHandler().getLoadedGuildsMap().remove(guild.getId());
+                }
+            }
+            continuation.resume();
+        });
     }
 }

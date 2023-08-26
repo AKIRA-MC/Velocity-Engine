@@ -2,6 +2,7 @@ package fr.akiramc.velocity.command.impl.subcommands;
 
 import com.velocitypowered.api.command.CommandSource;
 import fr.akiramc.shared.antivpn.AntiVPNHandler;
+import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.MainCommand;
@@ -17,7 +18,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 public class AntiVPNCommand {
     private final VelocityEngine velocityEngine;
 
-    @SubCommand(names = "add", weight = RankWeight.ADMIN)
+    @SubCommand(names = "addIp", weight = RankWeight.ADMIN)
     public void addWhitelist(CommandSource source, @Param(name = "ip") String ip) {
         AntiVPNHandler vpnHandler = velocityEngine.getClientAPI().getAntiVPNHandler();
 
@@ -33,7 +34,7 @@ public class AntiVPNCommand {
                 .append(Component.text(" a été ajoutée à la whitelist.", NamedTextColor.WHITE)));
     }
 
-    @SubCommand(names = "remove", weight = RankWeight.ADMIN)
+    @SubCommand(names = "removeIp", weight = RankWeight.ADMIN)
     public void removeWhitelist(CommandSource source, @Param(name = "ip") String ip) {
         AntiVPNHandler vpnHandler = velocityEngine.getClientAPI().getAntiVPNHandler();
 
@@ -47,5 +48,28 @@ public class AntiVPNCommand {
                 .append(Component.text("L'adresse IP ", NamedTextColor.WHITE))
                 .append(Component.text(ip, NamedTextColor.GOLD))
                 .append(Component.text(" a été retirée de la whitelist.", NamedTextColor.WHITE)));
+    }
+
+    @SubCommand(names = "addPlayer", weight = RankWeight.ADMIN)
+    public void addWhitelistPlayer(CommandSource source, @Param(name = "player") String player) {
+        AntiVPNHandler vpnHandler = velocityEngine.getClientAPI().getAntiVPNHandler();
+
+        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player);
+
+        if (profile == null) {
+            source.sendMessage(CC.error("Ce joueur n'existe pas."));
+            return;
+        }
+
+        if (vpnHandler.isWhitelistedPlayer(profile.getUniqueId())) {
+            source.sendMessage(CC.error("Ce joueur est déjà whitelist."));
+            return;
+        }
+
+        vpnHandler.addWhitelistPlayer(profile.getUniqueId());
+        source.sendMessage(CC.prefix()
+                .append(Component.text("Le joueur ", NamedTextColor.WHITE))
+                .append(Component.text(profile.getName(), NamedTextColor.GOLD))
+                .append(Component.text(" a été ajouté à la whitelist.", NamedTextColor.WHITE)));
     }
 }
