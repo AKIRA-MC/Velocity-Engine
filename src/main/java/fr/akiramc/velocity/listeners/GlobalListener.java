@@ -2,6 +2,7 @@ package fr.akiramc.velocity.listeners;
 
 import com.velocitypowered.api.event.Continuation;
 import com.velocitypowered.api.event.PostOrder;
+import com.velocitypowered.api.event.ResultedEvent;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.LoginEvent;
@@ -32,15 +33,15 @@ import java.util.concurrent.CompletableFuture;
 public class GlobalListener {
     private final VelocityEngine velocityEngine;
 
-    @Subscribe
-    public void onPreLogin(PreLoginEvent event, Continuation continuation) {
-        String ip = event.getConnection().getRemoteAddress().getAddress().getHostAddress();
+    @Subscribe(order = PostOrder.LAST)
+    public void onPreLogin(LoginEvent event, Continuation continuation) {
+        String ip = event.getPlayer().getRemoteAddress().getAddress().getHostAddress();
         ClientAPI client = velocityEngine.getClientAPI();
 
         API.getExecutorService().execute(() -> {
-            client.getAntiVPNHandler().checkIp(ip, result -> {
+            client.getAntiVPNHandler().checkIp(event.getPlayer().getUniqueId(), ip, result -> {
                 if (result.isVPN()) {
-                    event.setResult(PreLoginEvent.PreLoginComponentResult.denied(
+                    event.setResult(ResultedEvent.ComponentResult.denied(
                             Component.text("Les VPNs et Proxys ne sont pas autorisés sur le serveur.", NamedTextColor.RED)
                                     .append(Component.newline())
                                     .append(Component.text("Veuillez désactiver votre VPN ou Proxy et réessayer.", NamedTextColor.GRAY))

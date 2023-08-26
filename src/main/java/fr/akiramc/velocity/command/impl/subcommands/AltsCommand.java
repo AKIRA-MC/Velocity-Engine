@@ -19,9 +19,9 @@ import net.kyori.adventure.text.format.NamedTextColor;
 public class AltsCommand {
     private final VelocityEngine velocityEngine;
 
-    @SubCommand(names = "list", weight = RankWeight.ADMIN)
-    public void list(CommandSource source, @Param(name = "joueur") String player) {
-        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player);
+    @SubCommand(names = "list", weight = RankWeight.ADMIN, async = true)
+    public void list(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String player) {
+        Profile profile = velocityEngine.getClientAPI().getProfileHandler().loadProfile(player);
 
         if (profile == null) {
             source.sendMessage(CC.error("Ce joueur n'existe pas."));
@@ -41,16 +41,16 @@ public class AltsCommand {
         }
     }
 
-    @SubCommand(names = "remove", weight = RankWeight.ADMIN)
-    public void removeWhitelist(CommandSource source, @Param(name = "joueur") String player, @Param(name = "alt") String altName) {
-        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player);
+    @SubCommand(names = "remove", weight = RankWeight.ADMIN, async = true)
+    public void removeWhitelist(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String player, @Param(name = "alt", shouldTabCompletePlayers = true) String altName) {
+        Profile profile = velocityEngine.getClientAPI().getProfileHandler().loadProfile(player);
 
         if (profile == null) {
             source.sendMessage(CC.error("Ce joueur n'existe pas."));
             return;
         }
 
-        Profile altProfile = velocityEngine.getClientAPI().getProfileHandler().getProfile(altName);
+        Profile altProfile = velocityEngine.getClientAPI().getProfileHandler().loadProfile(altName);
 
         if (altProfile == null) {
             source.sendMessage(CC.error("Ce joueur n'existe pas."));

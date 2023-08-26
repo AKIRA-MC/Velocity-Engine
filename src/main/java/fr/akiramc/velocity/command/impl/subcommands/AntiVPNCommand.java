@@ -18,7 +18,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 public class AntiVPNCommand {
     private final VelocityEngine velocityEngine;
 
-    @SubCommand(names = "addIp", weight = RankWeight.ADMIN)
+    @SubCommand(names = "add_ip", weight = RankWeight.ADMIN)
     public void addWhitelist(CommandSource source, @Param(name = "ip") String ip) {
         AntiVPNHandler vpnHandler = velocityEngine.getClientAPI().getAntiVPNHandler();
 
@@ -34,7 +34,7 @@ public class AntiVPNCommand {
                 .append(Component.text(" a été ajoutée à la whitelist.", NamedTextColor.WHITE)));
     }
 
-    @SubCommand(names = "removeIp", weight = RankWeight.ADMIN)
+    @SubCommand(names = "remove_ip", weight = RankWeight.ADMIN)
     public void removeWhitelist(CommandSource source, @Param(name = "ip") String ip) {
         AntiVPNHandler vpnHandler = velocityEngine.getClientAPI().getAntiVPNHandler();
 
@@ -50,11 +50,11 @@ public class AntiVPNCommand {
                 .append(Component.text(" a été retirée de la whitelist.", NamedTextColor.WHITE)));
     }
 
-    @SubCommand(names = "addPlayer", weight = RankWeight.ADMIN)
+    @SubCommand(names = "add_player", weight = RankWeight.ADMIN, async = true)
     public void addWhitelistPlayer(CommandSource source, @Param(name = "player") String player) {
         AntiVPNHandler vpnHandler = velocityEngine.getClientAPI().getAntiVPNHandler();
 
-        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player);
+        Profile profile = velocityEngine.getClientAPI().getProfileHandler().loadProfile(player);
 
         if (profile == null) {
             source.sendMessage(CC.error("Ce joueur n'existe pas."));
@@ -71,5 +71,28 @@ public class AntiVPNCommand {
                 .append(Component.text("Le joueur ", NamedTextColor.WHITE))
                 .append(Component.text(profile.getName(), NamedTextColor.GOLD))
                 .append(Component.text(" a été ajouté à la whitelist.", NamedTextColor.WHITE)));
+    }
+
+    @SubCommand(names = "remove_player", weight = RankWeight.ADMIN, async = true)
+    public void removeWhitelistPlayer(CommandSource source, @Param(name = "player") String player) {
+        AntiVPNHandler vpnHandler = velocityEngine.getClientAPI().getAntiVPNHandler();
+
+        Profile profile = velocityEngine.getClientAPI().getProfileHandler().loadProfile(player);
+
+        if (profile == null) {
+            source.sendMessage(CC.error("Ce joueur n'existe pas."));
+            return;
+        }
+
+        if (!vpnHandler.isWhitelistedPlayer(profile.getUniqueId())) {
+            source.sendMessage(CC.error("Ce joueur n'est pas whitelist."));
+            return;
+        }
+
+        vpnHandler.removeWhitelistPlayer(profile.getUniqueId());
+        source.sendMessage(CC.prefix()
+                .append(Component.text("Le joueur ", NamedTextColor.WHITE))
+                .append(Component.text(profile.getName(), NamedTextColor.GOLD))
+                .append(Component.text(" a été retiré de la whitelist.", NamedTextColor.WHITE)));
     }
 }

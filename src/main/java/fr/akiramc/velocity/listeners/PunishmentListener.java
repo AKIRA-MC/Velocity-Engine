@@ -13,7 +13,7 @@ import lombok.RequiredArgsConstructor;
 public class PunishmentListener {
     private final VelocityEngine velocityEngine;
 
-    @Subscribe(order = PostOrder.LAST)
+    @Subscribe(order = PostOrder.LATE)
     public void checkJoinBan(LoginEvent event) {
         Punishment punishment = velocityEngine.getClientAPI().getPunishmentHandler().getActivePunishment(event.getPlayer().getUniqueId(), PunishmentType.BAN);
         if (punishment != null) {
