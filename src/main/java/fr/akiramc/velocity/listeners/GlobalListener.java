@@ -30,51 +30,26 @@ import net.kyori.adventure.text.format.TextDecoration;
 public class GlobalListener {
     private final VelocityEngine velocityEngine;
 
-    @Subscribe(order = PostOrder.LAST)
-    public void onPreLogin(LoginEvent event, Continuation continuation) {
-        String ip = event.getPlayer().getRemoteAddress().getAddress().getHostAddress();
-        ClientAPI client = velocityEngine.getClientAPI();
-
-
-        client.getAntiVPNHandler().checkIp(event.getPlayer().getUniqueId(), ip, result -> {
-            if (result.isVPN()) {
-                event.setResult(ResultedEvent.ComponentResult.denied(
-                        Component.text("Les VPNs et Proxys ne sont pas autorisés sur le serveur.", NamedTextColor.RED)
-                                .append(Component.newline())
-                                .append(Component.text("Veuillez désactiver votre VPN ou Proxy et réessayer.", NamedTextColor.GRAY))
-                                .append(Component.newline())
-                                .append(Component.newline())
-                                .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur https://discord.akiramc.fr.", NamedTextColor.GRAY))
-                ));
-            }
-        });
-        continuation.resume();
-    }
-
-    @Subscribe
-    public void onChat(PlayerChatEvent event) {
-        Player player = event.getPlayer();
-        VelocityPlayer velocityPlayer = velocityEngine.getPlayerHandler().getPlayer(player);
-
-        long muteExpirationDate = velocityPlayer.getExpirationDate();
-        String reason = velocityPlayer.getReason();
-        if (reason != null && muteExpirationDate != -1L) {
-            if (System.currentTimeMillis() >= muteExpirationDate) {
-                velocityPlayer.setReason(null);
-                velocityPlayer.setExpirationDate(-1L);
-                return;
-            }
-
-            event.setResult(PlayerChatEvent.ChatResult.denied());
-            player.sendMessage(CC.prefix()
-                    .append(Component.text("Vous êtes actuellement mute pour ", NamedTextColor.WHITE))
-                    .append(Component.text(reason, NamedTextColor.RED))
-                    .append(Component.text(" pendant ", NamedTextColor.WHITE))
-                    .append(Component.text(TimeUtil.compactedDuration(muteExpirationDate - System.currentTimeMillis()), NamedTextColor.RED))
-                    .append(Component.text(".", NamedTextColor.WHITE))
-                    .build());
-        }
-    }
+//    @Subscribe(order = PostOrder.LAST)
+//    public void onPreLogin(LoginEvent event, Continuation continuation) {
+//        String ip = event.getPlayer().getRemoteAddress().getAddress().getHostAddress();
+//        ClientAPI client = velocityEngine.getClientAPI();
+//
+//
+//        client.getAntiVPNHandler().checkIp(event.getPlayer().getUniqueId(), ip, result -> {
+//            if (result.isVPN()) {
+//                event.setResult(ResultedEvent.ComponentResult.denied(
+//                        Component.text("Les VPNs et Proxys ne sont pas autorisés sur le serveur.", NamedTextColor.RED)
+//                                .append(Component.newline())
+//                                .append(Component.text("Veuillez désactiver votre VPN ou Proxy et réessayer.", NamedTextColor.GRAY))
+//                                .append(Component.newline())
+//                                .append(Component.newline())
+//                                .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur https://discord.akiramc.fr.", NamedTextColor.GRAY))
+//                ));
+//            }
+//        });
+//        continuation.resume();
+//    }
 
     @Subscribe(order = PostOrder.NORMAL)
     public void onLogin(LoginEvent event, Continuation continuation) {
