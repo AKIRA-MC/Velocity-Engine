@@ -4,12 +4,11 @@ import com.velocitypowered.api.command.CommandSource;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.velocity.VelocityEngine;
-import fr.akiramc.velocity.command.annotations.Command;
 import fr.akiramc.velocity.command.annotations.MainCommand;
 import fr.akiramc.velocity.command.annotations.Param;
 import fr.akiramc.velocity.command.annotations.SubCommand;
 import fr.akiramc.velocity.maintenance.MaintenanceHandler;
-import fr.akiramc.velocity.maintenance.MaintenantType;
+import fr.akiramc.velocity.maintenance.MaintenanceType;
 import fr.akiramc.velocity.util.CC;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
@@ -24,9 +23,9 @@ public class MaintenanceCommand {
         MaintenanceHandler maintenanceHandler = velocityEngine.getMaintenanceHandler();
 
         sender.sendMessage(Component.empty());
-        sender.sendMessage(CC.fromLegacy(" §6§l┃§e §lAide§7 » §fCommandes du Serveur");
+        sender.sendMessage(CC.fromLegacy(" §6§l┃§e §lMaintenance§7 » §fStatus"));
         sender.sendMessage(Component.empty());
-        sender.sendMessage(CC.fromLegacyPrefix("§fSécurité : " + (maintenanceHandler.getMaintenantType() == MaintenantType.SECURITY ? "§aOui" : "§cNon")));
+        sender.sendMessage(CC.fromLegacyPrefix("§fSécurité : " + (maintenanceHandler.getMaintenanceType() == MaintenanceType.SECURITY ? "§aOui" : "§cNon")));
         sender.sendMessage(CC.fromLegacyPrefix("§fGrade : " + (maintenanceHandler.getRank().getName())));
         sender.sendMessage(Component.empty());
     }
@@ -47,15 +46,23 @@ public class MaintenanceCommand {
         maintenanceHandler.setRank(rank);
     }
 
+    @SubCommand(names = "setmaxplayers", description = "Définir le nombre de joueurs", weight = RankWeight.ADMIN)
+    public void setMaxPlayers(CommandSource source, @Param(name = "maxPlayers") int maxPlayers) {
+        MaintenanceHandler maintenanceHandler = velocityEngine.getMaintenanceHandler();
+
+        source.sendMessage(CC.fromLegacyPrefix("Le nombre maximum de joueurs a été défini à §a" + maxPlayers + "§f."));
+        maintenanceHandler.setMaxPlayers(maxPlayers);
+    }
+
     @SubCommand(names = "togglesecurity", description = "Toggle le mode sécurité", weight = RankWeight.ADMIN)
     public void toggleSecurity(CommandSource source) {
         MaintenanceHandler maintenanceHandler = velocityEngine.getMaintenanceHandler();
 
-        if (maintenanceHandler.getMaintenantType() == MaintenantType.SECURITY) {
-            maintenanceHandler.setMaintenantType(MaintenantType.RANK);
+        if (maintenanceHandler.getMaintenanceType() == MaintenanceType.SECURITY) {
+            maintenanceHandler.setMaintenanceType(MaintenanceType.RANK);
             source.sendMessage(CC.fromLegacyPrefix("§fLe mode §csécurité§f a été §cdésactivée§f."));
         } else {
-            maintenanceHandler.setMaintenantType(MaintenantType.SECURITY);
+            maintenanceHandler.setMaintenanceType(MaintenanceType.SECURITY);
             source.sendMessage(CC.fromLegacyPrefix("§fLe mode §csécurité§f a été §aactivé§f."));
 
             maintenanceHandler.updateOnlinePlayers();

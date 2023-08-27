@@ -2,7 +2,12 @@ package fr.akiramc.velocity.command.impl.commands.moderation;
 
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.proxy.Player;
+import com.velocitypowered.api.proxy.ServerConnection;
+import com.velocitypowered.api.proxy.server.RegisteredServer;
+import com.velocitypowered.api.proxy.server.ServerInfo;
+import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.Command;
@@ -10,9 +15,14 @@ import fr.akiramc.velocity.command.annotations.Param;
 import fr.akiramc.velocity.util.CC;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 public class ModerationCommands {
@@ -61,4 +71,112 @@ public class ModerationCommands {
         );
     }
 
+    @Command(names = "glist", weight = RankWeight.MOD)
+    public void serverList(CommandSource source) {
+        source.sendMessage(Component.empty().append(Component.text("-----------------------------------", NamedTextColor.GRAY, TextDecoration.STRIKETHROUGH)));
+        source.sendMessage(CC.fromLegacyPrefix("Il y un total de §a" + velocityEngine.getServer().getAllPlayers().size() + " §fjoueurs en ligne pour un total de §a" +
+                velocityEngine.getServer().getAllServers().size() + " §fserveurs."));
+        TextComponent.Builder servers = CC.prefix();
+
+        boolean first = true;
+        for (RegisteredServer allServer : velocityEngine.getServer().getAllServers()) {
+            if (!first) {
+                servers.append(Component.text(", ", NamedTextColor.DARK_GRAY));
+            } else {
+                first = false;
+            }
+
+            HoverEvent<Component> hoverEvent = HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.fromLegacyPrefix("§aCliquez pour vous connecter sur ce serveur"));
+            ClickEvent clickEvent = ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/server " + allServer.getServerInfo().getName());
+            servers.append(Component.text(allServer.getServerInfo().getName())
+                    .append(Component.text(" [", NamedTextColor.DARK_GRAY))
+                    .append(Component.text(allServer.getPlayersConnected().size(), NamedTextColor.YELLOW))
+                    .append(Component.text("]", NamedTextColor.DARK_GRAY))
+                    .hoverEvent(hoverEvent)
+                    .clickEvent(clickEvent));
+
+            source.sendMessage(servers.build());
+        }
+        source.sendMessage(Component.empty().append(Component.text("-----------------------------------", NamedTextColor.GRAY, TextDecoration.STRIKETHROUGH)));
+    }
+
+    @Command(names = "server", weight = RankWeight.MOD)
+    public void server(CommandSource source, @Param(name = "serveur") String serverName) {
+        Player sender = (Player) source;
+
+        Optional<RegisteredServer> server = velocityEngine.getServer().getServer(serverName);
+        if (server.isEmpty()) {
+            sender.sendMessage(CC.error("Ce serveur n'existe pas"));
+            return;
+        }
+
+        sender.createConnectionRequest(server.get()).fireAndForget();
+        sender.sendMessage(CC.prefix()
+                .append(Component.text("Vous avez été téléporté sur le serveur ", NamedTextColor.WHITE))
+                .append(Component.text(server.get().getServerInfo().getName(), NamedTextColor.YELLOW))
+                .append(Component.text(".", NamedTextColor.WHITE))
+        );
+    }
+
+    @Command(names = {"alert", "bc", "announce"}, weight = RankWeight.RESP)
+    public void broadcast(CommandSource source, @Param(name = "message", wildcard = true) String message) {
+        Profile profile = source instanceof Player player ? API.getProfileHandler().getProfile(player.getUniqueId()) : null;
+        Rank currentRank = profile == null ? null : profile.getRanks().getActiveGrant().getRank();
+        String prefixFormat = profile == null ? "§cConsole" : currentRank.getPrefix() + (currentRank.isSpaceAfterPrefix() ? " " : "") + profile.getName();
+
+        velocityEngine.getServer().sendMessage(Component.empty());
+        velocityEngine.getServer().sendMessage(CC.prefix()
+                .append(Component.text("Annonce ", NamedTextColor.RED, TextDecoration.BOLD))
+                .append(Component.text("(", NamedTextColor.GRAY))
+                .append(CC.fromLegacy(prefixFormat))
+                .append(Component.text(") ", NamedTextColor.GRAY))
+                .append(Component.text("» ", NamedTextColor.DARK_GRAY))
+                .append(Component.text(message, NamedTextColor.DARK_AQUA)));
+        velocityEngine.getServer().sendMessage(Component.empty());
+    }
+
+    @Command(names = {"stafflist", "sl"}, weight = RankWeight.MOD)
+    public void staffList(CommandSource source) {
+        Map<ServerInfo, List<Player>> staff = new HashMap<>();
+
+        for (Player allPlayer : velocityEngine.getServer().getAllPlayers()) {
+            Profile profile = API.getProfileHandler().getProfile(allPlayer.getUniqueId());
+
+            if (profile == null) {
+                continue;
+            }
+
+            ServerConnection serverConnection = allPlayer.getCurrentServer().orElse(null);
+            if (serverConnection == null || serverConnection.getServerInfo() == null) {
+                continue;
+            }
+
+            ServerInfo serverInfo = serverConnection.getServerInfo();
+            List<Player> players = staff.getOrDefault(serverInfo, new ArrayList<>());
+            players.add(allPlayer);
+
+            staff.put(serverInfo, players);
+        }
+
+        source.sendMessage(Component.empty().append(Component.text("-----------------------------------", NamedTextColor.GRAY, TextDecoration.STRIKETHROUGH)));
+        source.sendMessage(CC.fromLegacyPrefix("Il y a un total de §a" + staff.size() + " §fserveurs avec du staff en ligne."));
+        source.sendMessage(Component.empty());
+        for (Map.Entry<ServerInfo, List<Player>> entry : staff.entrySet()) {
+            TextComponent.Builder builder = CC.prefix();
+            builder.append(Component.text(entry.getKey().getName(), NamedTextColor.YELLOW))
+                    .append(Component.text(" [", NamedTextColor.DARK_GRAY))
+                    .append(Component.text(entry.getValue().size(), NamedTextColor.YELLOW))
+                    .append(Component.text("]", NamedTextColor.DARK_GRAY))
+                    .append(Component.text(" » ", NamedTextColor.DARK_GRAY));
+
+            HoverEvent<Component> hoverEvent = HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.fromLegacyPrefix("§aCliquez pour vous connecter sur ce serveur"));
+            ClickEvent clickEvent = ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/server " + entry.getKey().getName());
+            builder.hoverEvent(hoverEvent).clickEvent(clickEvent);
+
+            builder.append(CC.fromLegacy(entry.getValue().stream().map(Player::getUsername).collect(Collectors.joining("§7,§f "))));
+
+            source.sendMessage(builder.build());
+        }
+        source.sendMessage(Component.empty().append(Component.text("-----------------------------------", NamedTextColor.GRAY, TextDecoration.STRIKETHROUGH)));
+    }
 }

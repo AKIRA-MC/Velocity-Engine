@@ -17,6 +17,7 @@ import fr.akiramc.shared.guild.ClientGuildHandler;
 import fr.akiramc.shared.mongo.MongoHandler;
 import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
+import fr.akiramc.shared.protocol.impl.staff.StaffBroadcastPacket;
 import fr.akiramc.shared.punishment.ClientPunishment;
 import fr.akiramc.shared.punishment.ClientPunishmentHandler;
 import fr.akiramc.shared.server.protocol.queue.AddPlayerGameQueuePacket;
@@ -31,6 +32,7 @@ import fr.akiramc.velocity.maintenance.MaintenanceHandler;
 import fr.akiramc.velocity.protocol.send.SendPlayerListener;
 import fr.akiramc.velocity.command.impl.commands.queue.QueueCommands;
 import fr.akiramc.velocity.listeners.QueueListener;
+import fr.akiramc.velocity.protocol.staff.StaffBroadcastListener;
 import fr.akiramc.velocity.queue.QueueProtocolListener;
 import fr.akiramc.velocity.queue.QueueThread;
 import fr.akiramc.shared.server.protocol.send.SendPlayerPacket;
@@ -173,7 +175,7 @@ public class VelocityEngine {
     private void registerListeners() {
         EventManager eventManager = this.server.getEventManager();
 
-        //server.getCommandManager().unregister("server");
+        server.getCommandManager().unregister("server");
         server.getCommandManager().unregister("velocity");
         server.getCommandManager().unregister("glist");
         server.getCommandManager().unregister("shutdown");
@@ -194,6 +196,7 @@ public class VelocityEngine {
         commandHandler.registerCommandWithSubCommands(new RankCommand(this));
         commandHandler.registerCommandWithSubCommands(new CoinsCommand(this));
         commandHandler.registerCommandWithSubCommands(new AltsCommand(this));
+        commandHandler.registerCommandWithSubCommands(new MaintenanceCommand(this));
 
         commandHandler.registerCommands(new MessageCommands(this));
         commandHandler.registerCommands(new PunishmentCommands(this));
@@ -204,7 +207,9 @@ public class VelocityEngine {
     }
 
     private void registerPackets() {
+        clientAPI.getProtocolHandler().registerAdapter(StaffBroadcastPacket.class, new StaffBroadcastListener(this));
         clientAPI.getProtocolHandler().registerAdapter(SendPlayerPacket.class, new SendPlayerListener(this));
+
         QueueProtocolListener queueProtocolListener = new QueueProtocolListener(clientAPI.getQueueHandler());
         clientAPI.getProtocolHandler().registerAdapter(AddPlayerGameQueuePacket.class, queueProtocolListener);
         clientAPI.getProtocolHandler().registerAdapter(AddPlayerUHCQueuePacket.class, queueProtocolListener);

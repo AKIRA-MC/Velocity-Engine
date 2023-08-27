@@ -1,6 +1,5 @@
 package fr.akiramc.velocity.listeners;
 
-import com.velocitypowered.api.event.Continuation;
 import com.velocitypowered.api.event.PostOrder;
 import com.velocitypowered.api.event.ResultedEvent;
 import com.velocitypowered.api.event.Subscribe;
@@ -8,7 +7,10 @@ import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.LoginEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
 import com.velocitypowered.api.event.player.PlayerChatEvent;
+import com.velocitypowered.api.event.proxy.ProxyPingEvent;
+import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.proxy.Player;
+import com.velocitypowered.api.proxy.server.ServerPing;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.guild.ClientGuildHandler;
@@ -16,10 +18,11 @@ import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.util.TimeUtil;
+import fr.akiramc.shared.profile.modules.rank.ProfileRanks;
 import fr.akiramc.velocity.VelocityEngine;
+import fr.akiramc.velocity.maintenance.MaintenanceHandler;
+import fr.akiramc.velocity.maintenance.MaintenanceType;
 import fr.akiramc.velocity.player.PlayerHandler;
-import fr.akiramc.velocity.player.VelocityPlayer;
 import fr.akiramc.velocity.util.CC;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
@@ -30,6 +33,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 public class GlobalListener {
     private final VelocityEngine velocityEngine;
 
+    // urgent do not uncomment
 //    @Subscribe(order = PostOrder.LAST)
 //    public void onPreLogin(LoginEvent event, Continuation continuation) {
 //        String ip = event.getPlayer().getRemoteAddress().getAddress().getHostAddress();
@@ -52,7 +56,7 @@ public class GlobalListener {
 //    }
 
     @Subscribe(order = PostOrder.NORMAL)
-    public void onLogin(LoginEvent event, Continuation continuation) {
+    public void onLogin(LoginEvent event) {
         ClientAPI client = velocityEngine.getClientAPI();
         ClientProfileHandler profileHandler = client.getProfileHandler();
         Player player = event.getPlayer();
@@ -61,8 +65,9 @@ public class GlobalListener {
             return;
         }
 
+        Profile profile;
         if (profileHandler.hasProfile(player.getUniqueId())) {
-            Profile profile = profileHandler.loadProfile(player.getUniqueId());
+            profile = profileHandler.loadProfile(player.getUniqueId());
             profileHandler.getOnlineProfilesMap().put(profile.getUniqueId(), profile);
 
             velocityEngine.getLogger().info("Loaded profile " + player.getUsername() + " with success.");
@@ -93,16 +98,28 @@ public class GlobalListener {
             }
         } else {
             System.out.println("Creating profile for " + player.getUsername());
-            Profile profile = profileHandler.createProfile(player.getUniqueId(), player.getUsername(), true, player.getRemoteAddress().getAddress().getHostAddress());
+            profile = profileHandler.createProfile(player.getUniqueId(), player.getUsername(), true, player.getRemoteAddress().getAddress().getHostAddress());
 
             velocityEngine.getLogger().info("Created profile " + profile.getName() + " with success.");
         }
 
-        continuation.resume();
+        ProfileRanks ranks = profile.getRanks();
+        MaintenanceHandler maintenanceHandler = velocityEngine.getMaintenanceHandler();
+        if ((maintenanceHandler.getMaintenanceType() == MaintenanceType.SECURITY && !ranks.hasPermission(999)) ||
+                (maintenanceHandler.getMaintenanceType() == MaintenanceType.RANK && !ranks.hasPermission(maintenanceHandler.getRank().getWeight()))) {
+            event.setResult(ResultedEvent.ComponentResult.denied(
+                    Component.text("Le serveur est actuellement en maintenance.", NamedTextColor.RED)
+                            .append(Component.newline())
+                            .append(Component.text("Veuillez réessayer plus tard.", NamedTextColor.RED))
+                            .append(Component.newline())
+                            .append(Component.newline())
+                            .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur https://discord.gg/akiramc", NamedTextColor.RED))
+            ));
+        }
     }
 
     @Subscribe
-    public void onPostLogin(PostLoginEvent event, Continuation continuation) {
+    public void onPostLogin(PostLoginEvent event) {
         Player player = event.getPlayer();
 
         player.sendMessage(Component.empty());
@@ -150,7 +167,6 @@ public class GlobalListener {
                         .append(Component.text(" ami(s) en ligne.", NamedTextColor.WHITE))
                         .build());
             }
-            continuation.resume();
         });
     }
 
@@ -175,7 +191,7 @@ public class GlobalListener {
     }
 
     @Subscribe
-    public void onQuit(DisconnectEvent event, Continuation continuation) {
+    public void onQuit(DisconnectEvent event) {
         Player player = event.getPlayer();
 
         ClientAPI client = velocityEngine.getClientAPI();
@@ -210,7 +226,20 @@ public class GlobalListener {
                     velocityEngine.getClientAPI().getGuildHandler().getLoadedGuildsMap().remove(guild.getId());
                 }
             }
-            continuation.resume();
         });
+    }
+
+    @Subscribe
+    public void onPing(ProxyPingEvent event) {
+        MaintenanceHandler maintenanceHandler = velocityEngine.getMaintenanceHandler();
+
+        ServerPing serverPing = event.getPing();
+        ServerPing.Builder builder = serverPing.asBuilder()
+                .maximumPlayers(maintenanceHandler.getMaxPlayers());
+        if (maintenanceHandler.getMaintenanceType() == MaintenanceType.SECURITY || maintenanceHandler.getRank().getWeight() > 0) {
+            builder.version(new ServerPing.Version(ProtocolVersion.UNKNOWN.getProtocol(), "§cMaintenance"));
+        }
+
+        event.setPing(builder.build());
     }
 }

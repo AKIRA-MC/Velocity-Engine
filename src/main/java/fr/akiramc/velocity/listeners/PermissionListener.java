@@ -17,23 +17,19 @@ public class PermissionListener {
     private final VelocityEngine velocityEngine;
 
     @Subscribe
-    public void adminPermissions(PermissionsSetupEvent event, Continuation continuation) {
+    public void adminPermissions(PermissionsSetupEvent event) {
         if (!(event.getSubject() instanceof Player player)) {
-            continuation.resume();
             return;
         }
 
         velocityEngine.getClientAPI().getProfileHandler().loadProfile(player.getUniqueId(), profile -> {
             if (profile == null) {
-                continuation.resume();
                 return;
             }
 
             if (profile.getRanks().getActiveGrant().getRank().isAdministrator()) {
                 event.setProvider(new AdminPermissionProvider());
             }
-
-            continuation.resume();
         });
     }
 

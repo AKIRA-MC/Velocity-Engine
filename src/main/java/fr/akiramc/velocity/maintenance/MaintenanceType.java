@@ -1,8 +1,6 @@
 package fr.akiramc.velocity.maintenance;
 
-import java.util.Arrays;
-
-public enum MaintenantType {
+public enum MaintenanceType {
     RANK,
     SECURITY;
 

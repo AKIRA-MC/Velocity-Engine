@@ -82,8 +82,9 @@ public class MuteCommand {
                 .append(Component.text("(",  NamedTextColor.WHITE))
                 .append(Component.text("!", NamedTextColor.DARK_AQUA))
                 .append(Component.text(") ", NamedTextColor.WHITE))
-                .append(Component.text("Cette sanction a une durée de ", NamedTextColor.WHITE))
-                .append(Component.text(TimeUtil.compactedDuration(punishment.getDuration()), NamedTextColor.DARK_AQUA))
+                .append(Component.text("Cette sanction a une durée ", NamedTextColor.WHITE))
+                .append(Component.text(punishment.getDuration() == -1L ? "" : "de ", NamedTextColor.WHITE))
+                .append(Component.text(punishment.getDuration() == -1L ? "permanente" : TimeUtil.compactedDuration(punishment.getDuration()), NamedTextColor.DARK_AQUA))
                 .append(Component.text(" (", NamedTextColor.GRAY))
                 .append(Component.text(punishment.getReason(), NamedTextColor.DARK_AQUA))
                 .append(Component.text(")", NamedTextColor.GRAY)));
