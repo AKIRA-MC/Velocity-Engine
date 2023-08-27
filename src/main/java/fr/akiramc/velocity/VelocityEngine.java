@@ -27,6 +27,7 @@ import fr.akiramc.velocity.command.impl.commands.ip.IpsCommand;
 import fr.akiramc.velocity.command.impl.commands.moderation.ModerationCommands;
 import fr.akiramc.velocity.command.impl.subcommands.*;
 import fr.akiramc.velocity.listeners.PermissionListener;
+import fr.akiramc.velocity.maintenance.MaintenanceHandler;
 import fr.akiramc.velocity.protocol.send.SendPlayerListener;
 import fr.akiramc.velocity.command.impl.commands.queue.QueueCommands;
 import fr.akiramc.velocity.listeners.QueueListener;
@@ -69,6 +70,7 @@ public class VelocityEngine {
     private final ListeningScheduledExecutorService executorService;
     private final PlayerHandler playerHandler;
     private final CommandHandler commandHandler;
+    private final MaintenanceHandler maintenanceHandler;
 
     private EngineSchedulerHandler schedulerHandler;
     private QueueThread queueThread;
@@ -86,6 +88,7 @@ public class VelocityEngine {
         this.playerHandler = new PlayerHandler(this);
         this.commandHandler = new CommandHandler(this);
         this.staffHandler = new StaffHandler(this);
+        this.maintenanceHandler = new MaintenanceHandler(this);
 
         this.loadProfiles();
         this.loadGuilds();
