@@ -220,6 +220,10 @@ public class FriendCommand {
             return;
         }
 
+        sender.sendMessage(CC.prefix()
+                .append(Component.text("Vous avez refusé la demande d'amis de ", NamedTextColor.WHITE))
+                .append(Component.text(pseudo, NamedTextColor.RED))
+                .append(Component.text(".", NamedTextColor.WHITE)));
         playerProfile.getFriends().removeFriendRequest(uuid);
         API.getProfileHandler().saveProfile(playerProfile);
     }
