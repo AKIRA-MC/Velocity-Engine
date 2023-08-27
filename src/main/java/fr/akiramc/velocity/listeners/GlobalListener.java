@@ -154,6 +154,26 @@ public class GlobalListener {
         });
     }
 
+    @Subscribe(order = PostOrder.EARLY)
+    public void onStaffChat(PlayerChatEvent event) {
+        String message = event.getMessage();
+        Player player = event.getPlayer();
+
+        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
+
+        if (profile == null || !profile.getRanks().isModerator()) {
+            return;
+        }
+
+        if (!message.startsWith("@")) {
+            return;
+        }
+
+        velocityEngine.getStaffHandler().chat(player, message.replaceFirst("@", ""));
+
+        event.setResult(PlayerChatEvent.ChatResult.denied());
+    }
+
     @Subscribe
     public void onQuit(DisconnectEvent event, Continuation continuation) {
         Player player = event.getPlayer();

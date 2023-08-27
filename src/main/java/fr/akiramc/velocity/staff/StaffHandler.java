@@ -2,19 +2,64 @@ package fr.akiramc.velocity.staff;
 
 import com.velocitypowered.api.proxy.Player;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.rank.ProfileGrant;
 import fr.akiramc.shared.punishment.Punishment;
+import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.util.TimeUtil;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.util.CC;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+
+import java.util.Comparator;
 
 public class StaffHandler {
     private final VelocityEngine velocityEngine;
 
     public StaffHandler(VelocityEngine velocityEngine) {
         this.velocityEngine = velocityEngine;
+    }
+
+    public void chat(Player player, String message) {
+        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
+        Rank rank = profile.getRanks().getActiveGrant().getRank();
+
+        if (player.getCurrentServer().isEmpty()) return;
+
+        ClickEvent clickEvent = ClickEvent.clickEvent(ClickEvent.Action.SUGGEST_COMMAND, "@");
+        HoverEvent<Component> hoverEvent = HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, Component.text("Envoyer un nouveau message dans la modération.",
+                NamedTextColor.YELLOW));
+        HoverEvent<Component> userHoverEvent = HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, Component.text("Grade : ", NamedTextColor.GRAY)
+                .append(CC.fromLegacy(rank.getPrefix()))
+                .append(Component.newline())
+                .append(Component.text("Serveur : ", NamedTextColor.GRAY))
+                .append(Component.text(player.getCurrentServer().get().getServerInfo().getName(), NamedTextColor.YELLOW)));
+        Component preMessage = Component.text("┃ ", NamedTextColor.GOLD, TextDecoration.BOLD).hoverEvent(hoverEvent).clickEvent(clickEvent)
+                .append(Component.text("Mod", NamedTextColor.YELLOW, TextDecoration.BOLD).hoverEvent(hoverEvent).clickEvent(clickEvent))
+                .append(Component.text(" » ", NamedTextColor.GRAY).hoverEvent(hoverEvent).clickEvent(clickEvent));
+
+        Component userInfo = CC.fromLegacy(rank.getPrefix().substring(0, 2) + player.getUsername()).hoverEvent(userHoverEvent).clickEvent(clickEvent);
+
+        TextComponent.Builder endMessage1 = Component.text().append(Component.text(" » ", NamedTextColor.DARK_GRAY).hoverEvent(hoverEvent).clickEvent(clickEvent));
+        TextComponent.Builder endMessage2 = Component.text().append(Component.text(message.trim(), NamedTextColor.AQUA).hoverEvent(hoverEvent).clickEvent(clickEvent));
+        Component component = Component.empty()
+                .append(preMessage)
+                .append(userInfo)
+                .append(endMessage1)
+                .append(endMessage2);
+
+        for (Player allPlayer : velocityEngine.getServer().getAllPlayers()) {
+            Profile target = velocityEngine.getClientAPI().getProfileHandler().getProfile(allPlayer.getUniqueId());
+            if (target == null) continue;
+
+            if (target.getRanks().isModerator()) {
+                allPlayer.sendMessage(component);
+            }
+        }
     }
 
     public void broadcast(Component component) {

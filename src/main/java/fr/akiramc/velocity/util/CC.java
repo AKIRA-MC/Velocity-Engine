@@ -27,6 +27,12 @@ public class CC {
         return LegacyComponentSerializer.legacyAmpersand().deserialize("§7§l┃ §r" + text);
     }
 
+    public static TextComponent.Builder modPrefix() {
+        return Component.text().append(Component.text("┃ ", NamedTextColor.GOLD, TextDecoration.BOLD))
+                .append(Component.text("Mod", NamedTextColor.YELLOW, TextDecoration.BOLD))
+                .append(Component.text(" » ", NamedTextColor.GRAY));
+    }
+
     public static String translateAlternateColorCodes(String textToTranslate) {
         char[] b = textToTranslate.toCharArray();
 
