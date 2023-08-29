@@ -19,16 +19,13 @@ import net.kyori.adventure.text.TextComponent;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 @Getter
 public class CommandHandler {
     private final VelocityEngine plugin;
     private final HashMap<Class<?>, PType<?>> typesMap = new HashMap<>();
-    private final List<String> commands = new ArrayList<>();
+    private final Map<String, Integer> commands = new HashMap<>();
 
     private final TextComponent.Builder permissionMessage = CC.error("Vous n'avez pas la permission d'exécuter cette commande.");
 
@@ -104,7 +101,7 @@ public class CommandHandler {
         }
 
         new VelocitySubCommand(this, object, mainCommandAnnotation, aliases, methodList.toArray(new Method[0]));
-        this.commands.add(mainCommandAnnotation.names()[0]);
+        this.commands.put(mainCommandAnnotation.names()[0], mainCommandAnnotation.weight());
     }
 
     /**
@@ -163,7 +160,7 @@ public class CommandHandler {
         }
 
         new VelocityCommand(this, method, instance, commandAnnotation, "§c" + usage, aliases);
-        this.commands.add(commandAnnotation.names()[0]);
+        this.commands.put(commandAnnotation.names()[0], commandAnnotation.weight());
     }
 
     /**
