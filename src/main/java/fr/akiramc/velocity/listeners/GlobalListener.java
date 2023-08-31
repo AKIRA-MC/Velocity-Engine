@@ -21,6 +21,7 @@ import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.rank.ProfileRanks;
+import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.maintenance.MaintenanceHandler;
 import fr.akiramc.velocity.maintenance.MaintenanceType;
@@ -126,20 +127,22 @@ public class GlobalListener {
     @Subscribe
     public void onPostLogin(PostLoginEvent event) {
         Player player = event.getPlayer();
+        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
+
+        if (profile == null) {
+            return;
+        }
+
+        Rank rank = profile.getRanks().getActiveGrant().getRank();
 
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.fromLegacy(" §6§l✦ §e§lAKIRA §7§l┃ §fBienvenue §7" + player.getUsername() + " §f!"));
+        player.sendMessage(CC.fromLegacy(" §6§l✦ §e§lAKIRA §7§l┃ §fBienvenue §7" + rank.getPrefix() + (rank.isSpaceAfterPrefix() ? " " : "") + player.getUsername() + " §f!"));
         player.sendMessage(Component.empty());
         player.sendMessage(CC.fromLegacy("  §9§l┃ §fDiscord : §9discord.gg/akiramc"));
         player.sendMessage(CC.fromLegacy("  §b§l┃ §fTwitter : §b@AkiraServ"));
         player.sendMessage(Component.empty());
         player.sendMessage(CC.fromLegacy("  §e§l┃ §fCommandes & informations : §6/§eaide"));
         player.sendMessage(Component.empty());
-
-        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
-        if (profile == null) {
-            return;
-        }
 
         API.getExecutorService().execute(() -> {
             if (!profile.getFriends().getFriendRequests().isEmpty()) {
