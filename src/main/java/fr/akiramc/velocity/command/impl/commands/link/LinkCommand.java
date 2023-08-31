@@ -1,6 +1,7 @@
 package fr.akiramc.velocity.command.impl.commands.link;
 
 import com.velocitypowered.api.proxy.Player;
+import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.util.CC;
@@ -14,6 +15,28 @@ import net.kyori.adventure.text.format.NamedTextColor;
 @RequiredArgsConstructor
 public class LinkCommand {
     private final VelocityEngine velocityEngine;
+
+    @Command(names = "unlink")
+    public void unlink(Player player) {
+        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
+        if (profile == null) {
+            return;
+        }
+
+        if (profile.getDiscordId() == null) {
+            player.sendMessage(CC.error("Vous n'êtes pas lié à un compte Discord."));
+            return;
+        }
+
+        ClientProfileHandler profileHandler = velocityEngine.getClientAPI().getProfileHandler();
+
+        String discordId = profile.getDiscordId();
+        profile.setDiscordId(null);
+        profileHandler.getDiscordToUUIDCache().removeAsync(discordId);
+        profileHandler.saveProfile(profile);
+
+        player.disconnect(CC.prefix().append(Component.text("Vous avez bien été délié de votre compte Discord.", NamedTextColor.GREEN)).build());
+    }
 
     @Command(names = "link")
     public void link(Player player) {

@@ -4,6 +4,7 @@ import com.mojang.brigadier.tree.CommandNode;
 import com.velocitypowered.api.event.PostOrder;
 import com.velocitypowered.api.event.ResultedEvent;
 import com.velocitypowered.api.event.Subscribe;
+import com.velocitypowered.api.event.command.CommandExecuteEvent;
 import com.velocitypowered.api.event.command.PlayerAvailableCommandsEvent;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.LoginEvent;
@@ -22,6 +23,7 @@ import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.rank.ProfileRanks;
+import fr.akiramc.shared.profile.modules.twofactor.TwoFactorHandler;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.maintenance.MaintenanceHandler;
@@ -61,6 +63,21 @@ public class GlobalListener {
 //        });
 //        continuation.resume();
 //    }
+
+    @Subscribe
+    public void onCommand(CommandExecuteEvent event) {
+        if (!(event.getCommandSource() instanceof Player player)) {
+            return;
+        }
+
+        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
+        TwoFactorHandler twoFactorHandler = velocityEngine.getClientAPI().getTwoFactorHandler();
+        String playerAddress = player.getRemoteAddress().getAddress().getHostAddress();
+        if (!twoFactorHandler.isAuthenticated(profile.getUniqueId(), playerAddress)) {
+            player.sendMessage(CC.error("Vous devez vous authentifier avant d'utiliser cette commande."));
+            event.setResult(CommandExecuteEvent.CommandResult.denied());
+        }
+    }
 
     @Subscribe(order = PostOrder.NORMAL)
     public void onLogin(LoginEvent event) {

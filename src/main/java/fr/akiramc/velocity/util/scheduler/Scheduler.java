@@ -1,9 +1,9 @@
 package fr.akiramc.velocity.util.scheduler;
 
+import com.google.common.base.Preconditions;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.util.scheduler.list.SupplierScheduler;
 import fr.akiramc.velocity.util.scheduler.list.TimeScheduler;
-import org.apache.commons.lang3.Validate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -81,7 +81,7 @@ public interface Scheduler {
         }
 
         public Scheduler run() {
-            Validate.notNull(type, "Type cannot be null");
+            Preconditions.checkNotNull(type, "Type cannot be null");
 
             if (this.runnable == null) {
                 this.runnable = () -> {
@@ -89,7 +89,8 @@ public interface Scheduler {
             }
 
             return switch (type) {
-                case TIMER -> VelocityEngine.getInstance().getSchedulerHandler().runTaskTimer(runnable, period, time, schedulers.toArray(new AbstractScheduler[0]));
+                case TIMER ->
+                        VelocityEngine.getInstance().getSchedulerHandler().runTaskTimer(runnable, period, time, schedulers.toArray(new AbstractScheduler[0]));
                 case LATER -> VelocityEngine.getInstance().getSchedulerHandler().runTaskLater(runnable, time);
             };
         }
