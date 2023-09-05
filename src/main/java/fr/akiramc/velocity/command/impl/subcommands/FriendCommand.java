@@ -55,7 +55,7 @@ public class FriendCommand {
         }
 
         if (targetProfile.getFriends().hasFriendRequest(player.getUniqueId())) {
-            player.sendMessage(CC.error("Vous avez déjà envoyé une requête d'amis à ce joueur."));
+            player.sendMessage(CC.error("Vous avez déjà envoyé une requête d'ami à ce joueur."));
             return;
         }
 
@@ -79,7 +79,7 @@ public class FriendCommand {
         API.getProfileHandler().saveProfile(targetProfile);
 
         player.sendMessage(CC.prefix()
-                .append(Component.text("Vous avez envoyé une requête d'amis à ", NamedTextColor.WHITE))
+                .append(Component.text("Vous avez envoyé une requête d'ami à ", NamedTextColor.WHITE))
                 .append(Component.text(target.getUsername(), NamedTextColor.GREEN))
                 .append(Component.text(".", NamedTextColor.WHITE)));
 
@@ -106,7 +106,7 @@ public class FriendCommand {
                 .build();
 
         TextComponent message = CC.prefix()
-                .append(Component.text("Vous avez reçu une demande d'amis de ", NamedTextColor.WHITE))
+                .append(Component.text("Vous avez reçu une demande d'ami de ", NamedTextColor.WHITE))
                 .append(Component.text(playerProfile.getName(), NamedTextColor.GREEN))
                 .append(Component.text(".", NamedTextColor.WHITE))
                 .append(accept)
@@ -165,7 +165,7 @@ public class FriendCommand {
         }
 
         if (!playerProfile.getFriends().hasFriendRequest(uuid)) {
-            player.sendMessage(CC.error("Vous n'avez pas reçu de requête d'amis de ce joueur."));
+            player.sendMessage(CC.error("Vous n'avez pas reçu de requête d'ami de ce joueur."));
             return;
         }
 
@@ -216,12 +216,12 @@ public class FriendCommand {
         }
 
         if (!playerProfile.getFriends().hasFriendRequest(uuid)) {
-            sender.sendMessage(CC.error("Vous n'avez pas reçu de requête d'amis de ce joueur."));
+            sender.sendMessage(CC.error("Vous n'avez pas reçu de requête d'ami de ce joueur."));
             return;
         }
 
         sender.sendMessage(CC.prefix()
-                .append(Component.text("Vous avez refusé la demande d'amis de ", NamedTextColor.WHITE))
+                .append(Component.text("Vous avez refusé la demande d'ami de ", NamedTextColor.WHITE))
                 .append(Component.text(pseudo, NamedTextColor.RED))
                 .append(Component.text(".", NamedTextColor.WHITE)));
         playerProfile.getFriends().removeFriendRequest(uuid);

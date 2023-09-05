@@ -1,11 +1,13 @@
 package fr.akiramc.velocity.listeners;
 
-import com.mojang.brigadier.tree.CommandNode;
+import com.hazelcast.query.Predicate;
+import com.hazelcast.query.PredicateBuilder;
+import com.hazelcast.query.Predicates;
+import com.hazelcast.query.impl.PredicateBuilderImpl;
 import com.velocitypowered.api.event.PostOrder;
 import com.velocitypowered.api.event.ResultedEvent;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.command.CommandExecuteEvent;
-import com.velocitypowered.api.event.command.PlayerAvailableCommandsEvent;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.LoginEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
@@ -14,7 +16,6 @@ import com.velocitypowered.api.event.proxy.ProxyPingEvent;
 import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.server.ServerPing;
-import com.velocitypowered.api.util.Favicon;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.guild.ClientGuildHandler;
@@ -22,6 +23,7 @@ import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.friend.ProfileFriend;
 import fr.akiramc.shared.profile.modules.rank.ProfileRanks;
 import fr.akiramc.shared.profile.modules.twofactor.TwoFactorHandler;
 import fr.akiramc.shared.rank.Rank;
@@ -35,8 +37,9 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
-import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 
 @RequiredArgsConstructor
 public class GlobalListener {
@@ -73,6 +76,16 @@ public class GlobalListener {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
         TwoFactorHandler twoFactorHandler = velocityEngine.getClientAPI().getTwoFactorHandler();
         String playerAddress = player.getRemoteAddress().getAddress().getHostAddress();
+
+        if (!(event.getCommand().equals("link") || event.getCommand().startsWith("link ")) && profile.getDiscordId() == null) {
+            event.setResult(CommandExecuteEvent.CommandResult.denied());
+            return;
+        }
+
+        if (event.getCommand().equals("2fa") || (event.getCommand().startsWith("2fa ") && !event.getCommand().startsWith("2fa reset"))) {
+            return;
+        }
+
         if (!twoFactorHandler.isAuthenticated(profile.getUniqueId(), playerAddress)) {
             player.sendMessage(CC.error("Vous devez vous authentifier avant d'utiliser cette commande."));
             event.setResult(CommandExecuteEvent.CommandResult.denied());
@@ -180,7 +193,9 @@ public class GlobalListener {
                                             .append(Component.text("Ami ", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD))
                                             .append(Component.text("» ", NamedTextColor.GRAY))
                                             .append(Component.text(player.getUsername(), NamedTextColor.LIGHT_PURPLE))
-                                            .append(Component.text(" vient de se connecter.", NamedTextColor.WHITE))));
+                                            .append(Component.text(" vient de se ", NamedTextColor.WHITE))
+                                            .append(Component.text("connecter", NamedTextColor.GREEN))
+                                            .append(Component.text(".", NamedTextColor.WHITE))));
                         }
 
                         return online;
@@ -228,15 +243,33 @@ public class GlobalListener {
             return;
         }
 
+        for (ProfileFriend friend : profile.getFriends().getFriends()) {
+            boolean online = velocityEngine.getClientAPI().getServerHandler().isPlayerOnline(friend.getUniqueId());
+
+            if (online) {
+                velocityEngine.getServer().getPlayer(friend.getUniqueId()).ifPresent(friendPlayer ->
+                        friendPlayer.sendMessage(CC.prefix(NamedTextColor.DARK_PURPLE)
+                                .append(Component.text("Ami ", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD))
+                                .append(Component.text("» ", NamedTextColor.GRAY))
+                                .append(Component.text(player.getUsername(), NamedTextColor.LIGHT_PURPLE))
+                                .append(Component.text(" vient de se ", NamedTextColor.WHITE))
+                                .append(Component.text("déconnecter", NamedTextColor.RED))
+                                .append(Component.text(".", NamedTextColor.WHITE))));
+            }
+        }
+
         API.getExecutorService().execute(() -> {
             profile.setPlayTime(profile.getPlayTime() + (System.currentTimeMillis() - profile.getLastSeen()));
             profile.setLastSeen(System.currentTimeMillis());
             profileHandler.saveProfile(profile);
 
-            if (profile.getDiscordId() != null) {
-                // the map is <Integer, UUID> so remove the entry with the player unique id
-                profileHandler.getDiscordCodeToUUIDCache().entrySet().removeIf(entry -> entry.getValue().equals(player.getUniqueId()));
+            // the map is <Integer, UUID> so remove the entry with the player unique id
+            if (profileHandler.hasCode(player.getUniqueId())) {
+                profileHandler.getDiscordCodeToUUIDCache().entrySet().stream()
+                        .filter(entry -> entry.getValue().equals(player.getUniqueId()))
+                        .findFirst().ifPresent(codeEntry -> profileHandler.getDiscordCodeToUUIDCache().remove(codeEntry.getKey()));
             }
+
             velocityEngine.getClientAPI().getMongoHandler().getProfileCollection().saveProfile(profile).subscribe();
 
             profileHandler.getOnlineProfilesMap().remove(profile.getUniqueId());

@@ -94,9 +94,9 @@ public class ModerationCommands {
                     .append(Component.text("]", NamedTextColor.DARK_GRAY))
                     .hoverEvent(hoverEvent)
                     .clickEvent(clickEvent));
-
-            source.sendMessage(servers.build());
         }
+
+        source.sendMessage(servers.build());
         source.sendMessage(Component.empty().append(Component.text("-----------------------------------", NamedTextColor.GRAY, TextDecoration.STRIKETHROUGH)));
     }
 

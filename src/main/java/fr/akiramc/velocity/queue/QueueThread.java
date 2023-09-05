@@ -112,7 +112,11 @@ public class QueueThread extends Thread {
 
                 if (server.isWhitelisted()) {
                     for (QueuePlayer player : queue.getPlayers()) {
-                        if (!server.getHostUniqueId().equals(player.getUuid()) && !server.getWhitelist().contains(player.getName())) {
+                        if (server.getHostUniqueId() == null) {
+                            continue;
+                        }
+
+                        if (!server.getHostUniqueId().equals(player.getUuid()) && !containsIgnoreCase(server.getWhitelist(), player.getName())) {
                             continue;
                         }
 
@@ -169,5 +173,9 @@ public class QueueThread extends Thread {
         }
 
         return text.isEmpty() ? null : Component.text(text.toString());
+    }
+
+    private boolean containsIgnoreCase(List<String> list, String string) {
+        return list.stream().anyMatch(s -> s.equalsIgnoreCase(string));
     }
 }

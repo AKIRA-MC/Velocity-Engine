@@ -4,8 +4,9 @@ import com.velocitypowered.api.proxy.Player;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.velocity.VelocityEngine;
-import fr.akiramc.velocity.util.CC;
 import fr.akiramc.velocity.command.annotations.Command;
+import fr.akiramc.velocity.util.CC;
+import fr.akiramc.velocity.util.scheduler.Scheduler;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -35,7 +36,10 @@ public class LinkCommand {
         profileHandler.getDiscordToUUIDCache().removeAsync(discordId);
         profileHandler.saveProfile(profile);
 
-        player.disconnect(CC.prefix().append(Component.text("Vous avez bien été délié de votre compte Discord.", NamedTextColor.GREEN)).build());
+        new Scheduler.Builder()
+                .asLaterTask(40)
+                .asTask(() -> player.disconnect(CC.prefix().append(Component.text("Vous avez bien été délié de votre compte Discord.", NamedTextColor.GREEN)).build()))
+                .run();
     }
 
     @Command(names = "link")
@@ -58,14 +62,17 @@ public class LinkCommand {
         int code = (int) (Math.random() * 1000000);
         velocityEngine.getClientAPI().getProfileHandler().getDiscordCodeToUUIDCache().putAsync(code, profile.getUniqueId());
 
-        ClickEvent clickEvent = ClickEvent.clickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/link " + code);
+        ClickEvent clickEvent = ClickEvent.clickEvent(ClickEvent.Action.SUGGEST_COMMAND, String.valueOf(code));
         HoverEvent<Component> hoverEvent = HoverEvent.showText(CC.prefix().append(Component.text("Cliquez pour copier le code")));
         player.sendMessage(CC.prefix()
-                .append(Component.text("Utilisez la commande ", NamedTextColor.WHITE))
-                .append(Component.text("/", NamedTextColor.GOLD))
-                .append(Component.text("link ", NamedTextColor.YELLOW))
-                .append(Component.text(code, NamedTextColor.GRAY))
-                .append(Component.text(" sur le serveur Discord pour lier votre compte Minecraft à votre compte Discord.", NamedTextColor.WHITE))
+                .append(Component.text("Copiez le code et suivez les instructions sur le channel ", NamedTextColor.WHITE))
+                .append(Component.text("#", NamedTextColor.GOLD))
+                .append(Component.text("link", NamedTextColor.YELLOW))
+                .append(Component.text(".", NamedTextColor.WHITE)));
+        player.sendMessage(CC.prefix()
+                .append(Component.text("Votre code est '", NamedTextColor.WHITE))
+                .append(Component.text(code, NamedTextColor.GOLD))
+                .append(Component.text("'.", NamedTextColor.WHITE))
                 .append(Component.text(" (", NamedTextColor.DARK_GRAY))
                 .append(Component.text("« ", NamedTextColor.YELLOW))
                 .append(Component.text("Clique", NamedTextColor.GRAY))
