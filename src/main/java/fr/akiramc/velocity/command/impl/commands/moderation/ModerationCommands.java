@@ -74,7 +74,7 @@ public class ModerationCommands {
     @Command(names = "glist", weight = RankWeight.MOD)
     public void serverList(CommandSource source) {
         source.sendMessage(Component.empty().append(Component.text("-----------------------------------", NamedTextColor.GRAY, TextDecoration.STRIKETHROUGH)));
-        source.sendMessage(CC.fromLegacyPrefix("Il y un total de §a" + velocityEngine.getServer().getAllPlayers().size() + " §fjoueurs en ligne pour un total de §a" +
+        source.sendMessage(CC.fromLegacyPrefix("Il y a un total de §a" + velocityEngine.getServer().getAllPlayers().size() + " §fjoueurs en ligne pour un total de §a" +
                 velocityEngine.getServer().getAllServers().size() + " §fserveurs."));
         TextComponent.Builder servers = CC.prefix();
 
