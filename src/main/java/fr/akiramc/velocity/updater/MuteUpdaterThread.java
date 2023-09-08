@@ -24,17 +24,17 @@ public class MuteUpdaterThread extends Thread {
 
                 Punishment activePunishment = velocityEngine.getClientAPI().getPunishmentHandler().getActivePunishment(value.getPlayer().getUniqueId(), PunishmentType.MUTE);
                 if (activePunishment == null) {
+                    value.setExpirationDate(-1L);
+                    value.setReason(null);
                     continue;
                 }
 
-                if (activePunishment.getExpirationDate() != value.getExpirationDate()) {
-                    value.setExpirationDate(activePunishment.getExpirationDate());
-                    value.setReason(activePunishment.getReason());
-                }
+                value.setExpirationDate(activePunishment.getExpirationDate());
+                value.setReason(activePunishment.getReason());
             }
 
             try {
-                Thread.sleep(10 * 1000L);
+                Thread.sleep(5 * 1000L);
             } catch (InterruptedException e) {
                 e.printStackTrace();
             }

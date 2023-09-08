@@ -155,6 +155,21 @@ public class GlobalListener {
         }
     }
 
+    // player must ONLY connect using 1.8.8
+    @Subscribe(order = PostOrder.LAST)
+    public void onPreLogin(LoginEvent event) {
+        if (event.getPlayer().getProtocolVersion() != ProtocolVersion.MINECRAFT_1_8) {
+            event.setResult(ResultedEvent.ComponentResult.denied(
+                    Component.text("Vous devez vous connecter en 1.8.8.", NamedTextColor.RED)
+                            .append(Component.newline())
+                            .append(Component.text("Veuillez changer de version et réessayer.", NamedTextColor.GRAY))
+                            .append(Component.newline())
+                            .append(Component.newline())
+                            .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur https://discord.gg/akiramc", NamedTextColor.GRAY))
+            ));
+        }
+    }
+
     @Subscribe
     public void onPostLogin(PostLoginEvent event) {
         Player player = event.getPlayer();
