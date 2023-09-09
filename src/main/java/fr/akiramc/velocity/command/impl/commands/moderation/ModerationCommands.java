@@ -72,28 +72,50 @@ public class ModerationCommands {
     }
 
     @Command(names = "glist", weight = RankWeight.MOD)
-    public void serverList(CommandSource source) {
+    public void serverList(CommandSource source, @Param(name = "showall", baseValue = "--default--") String showall) {
         source.sendMessage(Component.empty().append(Component.text("-----------------------------------", NamedTextColor.GRAY, TextDecoration.STRIKETHROUGH)));
         source.sendMessage(CC.fromLegacyPrefix("Il y a un total de §a" + velocityEngine.getServer().getAllPlayers().size() + " §fjoueurs en ligne pour un total de §a" +
                 velocityEngine.getServer().getAllServers().size() + " §fserveurs."));
         TextComponent.Builder servers = CC.prefix();
 
+        boolean all = showall.equalsIgnoreCase("showall");
         boolean first = true;
         for (RegisteredServer allServer : velocityEngine.getServer().getAllServers()) {
             if (!first) {
-                servers.append(Component.text(", ", NamedTextColor.DARK_GRAY));
+                if (!all) {
+                    servers.append(Component.text(", ", NamedTextColor.DARK_GRAY));
+                } else {
+                    servers.append(Component.newline().append(CC.prefix()));
+                }
             } else {
                 first = false;
             }
 
             HoverEvent<Component> hoverEvent = HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.fromLegacyPrefix("§aCliquez pour vous connecter sur ce serveur"));
             ClickEvent clickEvent = ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/server " + allServer.getServerInfo().getName());
-            servers.append(Component.text(allServer.getServerInfo().getName())
-                    .append(Component.text(" [", NamedTextColor.DARK_GRAY))
-                    .append(Component.text(allServer.getPlayersConnected().size(), NamedTextColor.YELLOW))
-                    .append(Component.text("]", NamedTextColor.DARK_GRAY))
-                    .hoverEvent(hoverEvent)
-                    .clickEvent(clickEvent));
+
+
+            if (!all) {
+                servers.append(Component.text(allServer.getServerInfo().getName())
+                        .append(Component.text(" [", NamedTextColor.DARK_GRAY))
+                        .append(Component.text(allServer.getPlayersConnected().size(), NamedTextColor.YELLOW))
+                        .append(Component.text("]", NamedTextColor.DARK_GRAY))
+                        .hoverEvent(hoverEvent)
+                        .clickEvent(clickEvent));
+            }
+            else {
+                servers.append(Component.text(allServer.getServerInfo().getName(), NamedTextColor.YELLOW))
+                        .append(Component.text(" [", NamedTextColor.DARK_GRAY))
+                        .append(Component.text(allServer.getPlayersConnected().size(), NamedTextColor.YELLOW))
+                        .append(Component.text("]", NamedTextColor.DARK_GRAY))
+                        .append(Component.text(" » ", NamedTextColor.DARK_GRAY))
+                        .hoverEvent(hoverEvent).clickEvent(clickEvent)
+                ;
+                servers.append(CC.fromLegacy(allServer.getPlayersConnected().stream()
+                        .map(Player::getUsername)
+                        .collect(Collectors.joining("§7,§f "))
+                ));
+            }
         }
 
         source.sendMessage(servers.build());
@@ -173,7 +195,11 @@ public class ModerationCommands {
             ClickEvent clickEvent = ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/server " + entry.getKey().getName());
             builder.hoverEvent(hoverEvent).clickEvent(clickEvent);
 
-            builder.append(CC.fromLegacy(entry.getValue().stream().map(Player::getUsername).collect(Collectors.joining("§7,§f "))));
+            builder.append(CC.fromLegacy(entry.getValue().stream()
+                    .filter(player -> API.getProfileHandler().getProfile(player.getUniqueId()).getRanks().isModerator())
+                    .map(Player::getUsername)
+                    .collect(Collectors.joining("§7,§f "))
+            ));
 
             source.sendMessage(builder.build());
         }
