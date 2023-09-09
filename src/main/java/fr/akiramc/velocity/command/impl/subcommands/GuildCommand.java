@@ -108,11 +108,11 @@ public class GuildCommand {
             sender.sendMessage(CC.error("Vous n'êtes pas le chef de votre guilde."));
             return;
         }
-
-        if (guild.getMembers().size() >= 10) {
-            sender.sendMessage(CC.error("Votre guilde est pleine."));
-            return;
-        }
+//
+//        if (guild.getMembers().size() >= 10) {
+//            sender.sendMessage(CC.error("Votre guilde est pleine."));
+//            return;
+//        }
 
         if (guild.getMember(target.getUniqueId()) != null) {
             sender.sendMessage(CC.error("Ce joueur est déjà dans votre guilde."));
@@ -185,10 +185,10 @@ public class GuildCommand {
                 return;
             }
 
-            if (guild.getMembers().size() >= 10) {
-                sender.sendMessage(CC.error("Cette guilde est pleine."));
-                return;
-            }
+//            if (guild.getMembers().size() >= 10) {
+//                sender.sendMessage(CC.error("Cette guilde est pleine."));
+//                return;
+//            }
 
             guild.removeInvite(sender.getUniqueId());
             guild.addMember(sender.getUniqueId());

@@ -155,12 +155,12 @@ public class GlobalListener {
         }
     }
 
-    // player must ONLY connect using 1.8.8
+    // player must ONLY connect using 1.8
     @Subscribe(order = PostOrder.LAST)
     public void onPreLogin(LoginEvent event) {
         if (event.getPlayer().getProtocolVersion() != ProtocolVersion.MINECRAFT_1_8) {
             event.setResult(ResultedEvent.ComponentResult.denied(
-                    Component.text("Vous devez vous connecter en 1.8.8.", NamedTextColor.RED)
+                    Component.text("Vous devez vous connecter en 1.8.x.", NamedTextColor.RED)
                             .append(Component.newline())
                             .append(Component.text("Veuillez changer de version et réessayer.", NamedTextColor.GRAY))
                             .append(Component.newline())
