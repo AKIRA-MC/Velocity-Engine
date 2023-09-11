@@ -108,9 +108,17 @@ public class ModerationCommands {
                         .append(Component.text(allServer.getPlayersConnected().size(), NamedTextColor.YELLOW))
                         .append(Component.text("]", NamedTextColor.DARK_GRAY))
                         .append(Component.text(" » ", NamedTextColor.DARK_GRAY))
-                        .hoverEvent(hoverEvent).clickEvent(clickEvent)
-                ;
+                        .hoverEvent(hoverEvent).clickEvent(clickEvent);
+
                 servers.append(CC.fromLegacy(allServer.getPlayersConnected().stream()
+                        .sorted((o1, o2) -> {
+                            Profile p1 = API.getProfileHandler().getProfile(o1.getUniqueId());
+                            Profile p2 = API.getProfileHandler().getProfile(o2.getUniqueId());
+
+                            if (p1 == null || p2 == null) return 0;
+
+                            return Integer.compare(p1.getRanks().getActiveGrant().getRank().getWeight(), p2.getRanks().getActiveGrant().getRank().getWeight());
+                        })
                         .map(player -> {
                             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
 
