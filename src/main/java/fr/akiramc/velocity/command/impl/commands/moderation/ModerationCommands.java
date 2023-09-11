@@ -72,7 +72,7 @@ public class ModerationCommands {
     }
 
     @Command(names = "glist", weight = RankWeight.MOD)
-    public void serverList(CommandSource source, @Param(name = "showall", baseValue = "--default--") String showall) {
+    public void serverList(CommandSource source, @Param(name = "showall", baseValue = "--default--", tabCompleteFlags = "showall") String showall) {
         source.sendMessage(Component.empty().append(Component.text("-----------------------------------", NamedTextColor.GRAY, TextDecoration.STRIKETHROUGH)));
         source.sendMessage(CC.fromLegacyPrefix("Il y a un total de §a" + velocityEngine.getServer().getAllPlayers().size() + " §fjoueurs en ligne pour un total de §a" +
                 velocityEngine.getServer().getAllServers().size() + " §fserveurs."));
@@ -102,8 +102,7 @@ public class ModerationCommands {
                         .append(Component.text("]", NamedTextColor.DARK_GRAY))
                         .hoverEvent(hoverEvent)
                         .clickEvent(clickEvent));
-            }
-            else {
+            } else {
                 servers.append(Component.text(allServer.getServerInfo().getName(), NamedTextColor.YELLOW))
                         .append(Component.text(" [", NamedTextColor.DARK_GRAY))
                         .append(Component.text(allServer.getPlayersConnected().size(), NamedTextColor.YELLOW))
@@ -112,7 +111,16 @@ public class ModerationCommands {
                         .hoverEvent(hoverEvent).clickEvent(clickEvent)
                 ;
                 servers.append(CC.fromLegacy(allServer.getPlayersConnected().stream()
-                        .map(Player::getUsername)
+                        .map(player -> {
+                            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+
+                            if (profile == null) {
+                                return null;
+                            }
+
+                            return profile.getRanks().getActiveGrant().getRank().getPrefix().substring(0, 2) + player.getUsername();
+                        })
+                        .filter(Objects::nonNull)
                         .collect(Collectors.joining("§7,§f "))
                 ));
             }
@@ -120,6 +128,15 @@ public class ModerationCommands {
 
         source.sendMessage(servers.build());
         source.sendMessage(Component.empty().append(Component.text("-----------------------------------", NamedTextColor.GRAY, TextDecoration.STRIKETHROUGH)));
+    }
+
+    @Command(names = "build", weight = RankWeight.STAFF)
+    public void build(CommandSource commandSource) {
+        velocityEngine.getServer().getServer("Build").ifPresent(registeredServer -> ((Player) commandSource).createConnectionRequest(registeredServer).fireAndForget());
+        commandSource.sendMessage(CC.prefix().append(Component.text("Vous avez été téléporté sur le serveur ", NamedTextColor.WHITE))
+                .append(Component.text("build", NamedTextColor.YELLOW))
+                .append(Component.text(".", NamedTextColor.WHITE))
+        );
     }
 
     @Command(names = "server", weight = RankWeight.MOD)
@@ -197,7 +214,16 @@ public class ModerationCommands {
 
             builder.append(CC.fromLegacy(entry.getValue().stream()
                     .filter(player -> API.getProfileHandler().getProfile(player.getUniqueId()).getRanks().isModerator())
-                    .map(Player::getUsername)
+                    .map(player -> {
+                        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+
+                        if (profile == null) {
+                            return null;
+                        }
+
+                        return profile.getRanks().getActiveGrant().getRank().getPrefix().substring(0, 2) + player.getUsername();
+                    })
+                    .filter(Objects::nonNull)
                     .collect(Collectors.joining("§7,§f "))
             ));
 

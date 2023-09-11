@@ -3,12 +3,14 @@ package fr.akiramc.velocity;
 import com.google.common.util.concurrent.ListeningScheduledExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.google.inject.Inject;
+import com.hazelcast.internal.server.Server;
 import com.velocitypowered.api.event.EventManager;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.plugin.Dependency;
 import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.proxy.ProxyServer;
+import com.velocitypowered.api.proxy.server.ServerInfo;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.antivpn.ClientAntiVPNHandler;
@@ -51,6 +53,7 @@ import fr.akiramc.velocity.util.concurrent.CombinedExecutor;
 import fr.akiramc.velocity.util.scheduler.EngineSchedulerHandler;
 import lombok.Getter;
 
+import java.net.InetSocketAddress;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -164,12 +167,18 @@ public class VelocityEngine {
         this.registerListeners();
         this.registerCommands();
         this.registerPackets();
+        this.registerDefaultServers();
 
         new NetworkUpdaterThread(this);
         new MuteUpdaterThread(this);
 
         this.schedulerHandler = new EngineSchedulerHandler(this);
         this.queueThread = new QueueThread(clientAPI);
+    }
+
+    private void registerDefaultServers() {
+        ServerInfo buildServer = new ServerInfo("Build", InetSocketAddress.createUnresolved("127.0.0.1", 25501));
+        server.registerServer(buildServer);
     }
 
     private void registerListeners() {

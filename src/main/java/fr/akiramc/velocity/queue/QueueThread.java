@@ -6,6 +6,7 @@ import fr.akiramc.shared.server.bukkit.impl.game.GameServerData;
 import fr.akiramc.shared.server.bukkit.impl.game.MiniGameGameMode;
 import fr.akiramc.shared.server.bukkit.impl.game.MiniGameGameState;
 import fr.akiramc.shared.server.bukkit.impl.uhc.UHCServerData;
+import fr.akiramc.shared.server.bukkit.impl.uhc.UHCStatus;
 import fr.akiramc.shared.server.bukkit.queue.QueueHandler;
 import fr.akiramc.shared.server.bukkit.queue.QueuePlayer;
 import fr.akiramc.shared.server.bukkit.queue.ServerQueue;
@@ -127,7 +128,7 @@ public class QueueThread extends Thread {
                     continue;
                 }
 
-                if (server.getOnlinePlayers() >= server.getMaxPlayers()) {
+                if (server.getStatus() == UHCStatus.WAITING && server.getOnlinePlayers() >= server.getMaxPlayers()) {
                     continue;
                 }
 
