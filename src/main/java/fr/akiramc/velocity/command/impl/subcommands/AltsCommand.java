@@ -1,7 +1,6 @@
 package fr.akiramc.velocity.command.impl.subcommands;
 
 import com.velocitypowered.api.command.CommandSource;
-import fr.akiramc.shared.antivpn.AntiVPNHandler;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.alts.Alt;
 import fr.akiramc.shared.rank.RankWeight;

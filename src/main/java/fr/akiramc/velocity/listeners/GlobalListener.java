@@ -1,9 +1,5 @@
 package fr.akiramc.velocity.listeners;
 
-import com.hazelcast.query.Predicate;
-import com.hazelcast.query.PredicateBuilder;
-import com.hazelcast.query.Predicates;
-import com.hazelcast.query.impl.PredicateBuilderImpl;
 import com.velocitypowered.api.event.PostOrder;
 import com.velocitypowered.api.event.ResultedEvent;
 import com.velocitypowered.api.event.Subscribe;
@@ -36,10 +32,6 @@ import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
 
 @RequiredArgsConstructor
 public class GlobalListener {

@@ -2,7 +2,6 @@ package fr.akiramc.velocity.staff;
 
 import com.velocitypowered.api.proxy.Player;
 import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.profile.modules.rank.ProfileGrant;
 import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.util.TimeUtil;
@@ -14,8 +13,6 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-
-import java.util.Comparator;
 
 public class StaffHandler {
     private final VelocityEngine velocityEngine;

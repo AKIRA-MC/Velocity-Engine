@@ -79,7 +79,7 @@ public class MuteCommand {
         });
 
         HoverEvent<Component> hoverEvent = HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, Component.empty()
-                .append(Component.text("(",  NamedTextColor.WHITE))
+                .append(Component.text("(", NamedTextColor.WHITE))
                 .append(Component.text("!", NamedTextColor.DARK_AQUA))
                 .append(Component.text(") ", NamedTextColor.WHITE))
                 .append(Component.text("Cette sanction a une durée ", NamedTextColor.WHITE))
@@ -89,7 +89,7 @@ public class MuteCommand {
                 .append(Component.text(punishment.getReason(), NamedTextColor.DARK_AQUA))
                 .append(Component.text(")", NamedTextColor.GRAY)));
 
-        velocityEngine.getStaffHandler().broadcast(Component.empty()
+        velocityEngine.getServer().sendMessage(CC.prefix()
                 .append(Component.text("Le joueur ", NamedTextColor.WHITE))
                 .append(Component.text(profile.getName(), NamedTextColor.DARK_AQUA))
                 .append(Component.text(" a été ", NamedTextColor.WHITE))
@@ -132,7 +132,7 @@ public class MuteCommand {
             }
         });
 
-        velocityEngine.getStaffHandler().broadcast(Component.empty()
+        velocityEngine.getServer().sendMessage(CC.prefix()
                 .append(Component.text("Le joueur ", NamedTextColor.WHITE))
                 .append(Component.text(profile.getName(), NamedTextColor.DARK_AQUA))
                 .append(Component.text(" a été ", NamedTextColor.WHITE))

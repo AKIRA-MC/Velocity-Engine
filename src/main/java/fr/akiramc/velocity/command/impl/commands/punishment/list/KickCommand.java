@@ -64,7 +64,7 @@ public class KickCommand {
                 .append(Component.text("Raison : ", NamedTextColor.WHITE))
                 .append(Component.text(punishment.getReason(), NamedTextColor.AQUA)));
 
-        velocityEngine.getStaffHandler().broadcast(Component.empty()
+        velocityEngine.getServer().sendMessage(CC.prefix()
                 .append(Component.text("Le joueur ", NamedTextColor.WHITE))
                 .append(Component.text(profile.getName(), NamedTextColor.AQUA))
                 .append(Component.text(" a été ", NamedTextColor.WHITE))

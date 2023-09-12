@@ -1,7 +1,6 @@
 package fr.akiramc.velocity.listeners;
 
 import com.google.common.base.Preconditions;
-import com.velocitypowered.api.event.Continuation;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.permission.PermissionsSetupEvent;
 import com.velocitypowered.api.permission.PermissionFunction;

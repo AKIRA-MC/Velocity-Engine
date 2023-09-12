@@ -72,7 +72,7 @@ public class BanCommand {
         velocityEngine.getServer().getPlayer(profile.getUniqueId()).ifPresent(player -> player.disconnect(velocityEngine.getStaffHandler().getBanComponent(punishment)));
 
         HoverEvent<Component> hoverEvent = HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, Component.empty()
-                .append(Component.text("(",  NamedTextColor.WHITE))
+                .append(Component.text("(", NamedTextColor.WHITE))
                 .append(Component.text("!", NamedTextColor.RED))
                 .append(Component.text(") ", NamedTextColor.WHITE))
                 .append(Component.text("Cette sanction a une durée ", NamedTextColor.WHITE))
@@ -82,7 +82,7 @@ public class BanCommand {
                 .append(Component.text(punishment.getReason(), NamedTextColor.RED))
                 .append(Component.text(")", NamedTextColor.GRAY)));
 
-        velocityEngine.getStaffHandler().broadcast(Component.empty()
+        velocityEngine.getServer().sendMessage(CC.prefix()
                 .append(Component.text("Le joueur ", NamedTextColor.WHITE))
                 .append(Component.text(profile.getName(), NamedTextColor.RED))
                 .append(Component.text(" a été ", NamedTextColor.WHITE))
@@ -117,7 +117,7 @@ public class BanCommand {
         punishment.addModification(new ClientPunishmentModification(modifier, "Commande d'unban", 1000, punishment.getDuration()));
         punishmentHandler.updatePunishment(punishment);
 
-        velocityEngine.getStaffHandler().broadcast(Component.empty()
+        velocityEngine.getServer().sendMessage(CC.prefix()
                 .append(Component.text("Le joueur ", NamedTextColor.WHITE))
                 .append(Component.text(profile.getName(), NamedTextColor.RED))
                 .append(Component.text(" a été ", NamedTextColor.WHITE))

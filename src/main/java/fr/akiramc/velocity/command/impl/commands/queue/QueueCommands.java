@@ -4,8 +4,8 @@ import com.velocitypowered.api.proxy.Player;
 import fr.akiramc.shared.server.bukkit.queue.impl.GameServerQueue;
 import fr.akiramc.shared.server.bukkit.queue.impl.UHCServerQueue;
 import fr.akiramc.velocity.VelocityEngine;
-import fr.akiramc.velocity.util.CC;
 import fr.akiramc.velocity.command.annotations.Command;
+import fr.akiramc.velocity.util.CC;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor

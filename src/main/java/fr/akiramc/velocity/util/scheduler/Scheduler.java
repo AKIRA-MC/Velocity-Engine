@@ -17,13 +17,11 @@ public interface Scheduler {
     long getTicks();
 
     class Builder {
+        private final List<AbstractScheduler> schedulers = new ArrayList<>();
         private SchedulerType type;
-
         private Runnable runnable;
         private long period = 0;
         private long time = 0;
-
-        private final List<AbstractScheduler> schedulers = new ArrayList<>();
 
         public Builder asTimerTask(long period, long time) {
             this.type = SchedulerType.TIMER;

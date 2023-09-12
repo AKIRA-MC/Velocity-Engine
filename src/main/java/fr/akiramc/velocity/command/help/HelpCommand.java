@@ -25,6 +25,72 @@ public class HelpCommand {
     private final MainCommand mainCommand;
     private final List<HelpData> helpData;
 
+    // legacy lines
+    public static String getEmptyLine() {
+        String start = Strings.repeat("-", 43 / 2);
+        String end = Strings.repeat("-", 43 / 2);
+
+        StringBuilder startBuilder = new StringBuilder("§f§m");
+        for (int i = 0; i < start.length(); i++) {
+            startBuilder.append(start.charAt(i));
+            if (i == start.length() / 3) {
+                startBuilder.append("§6§m");
+            } else if (i == start.length() / 3 * 2) {
+                startBuilder.append("§8§m");
+            }
+        }
+
+        StringBuilder endBuilder = new StringBuilder("§8§m");
+        for (int i = 0; i < end.length(); i++) {
+            endBuilder.append(end.charAt(i));
+            if (i == end.length() / 3) {
+                endBuilder.append("§6§m");
+            } else if (i == end.length() / 3 * 2) {
+                endBuilder.append("§f§m");
+            }
+        }
+
+        return startBuilder.toString() + endBuilder;
+    }
+
+    public static String getLineWithText(String text) {
+        StringBuilder start = new StringBuilder("-+");
+        StringBuilder end = new StringBuilder("+-");
+
+        int textLength = text.length();
+
+        for (int i = 0; i < 18 - (textLength / 2); i++) {
+            start.append("-");
+            end.insert(0, "-");
+        }
+
+        if (textLength % 2 == 0) {
+            end.insert(0, "-");
+        }
+
+        StringBuilder startBuilder = new StringBuilder("§f§m");
+        for (int i = 0; i < start.length(); i++) {
+            startBuilder.append(start.charAt(i));
+            if (i == start.length() / 3) {
+                startBuilder.append("§6§m");
+            } else if (i == start.length() / 3 * 2) {
+                startBuilder.append("§8§m");
+            }
+        }
+
+        StringBuilder endBuilder = new StringBuilder("§8§m");
+        for (int i = 0; i < end.length(); i++) {
+            endBuilder.append(end.charAt(i));
+            if (i == end.length() / 3) {
+                endBuilder.append("§6§m");
+            } else if (i == end.length() / 3 * 2) {
+                endBuilder.append("§f§m");
+            }
+        }
+
+        return startBuilder + "§8( §e" + text + " §8)" + endBuilder;
+    }
+
     public int getTotalPages() {
         return (int) Math.ceil((double) helpData.size() / ELEMENTS_PER_PAGE);
     }
@@ -91,71 +157,5 @@ public class HelpCommand {
             }
         }
         return stringBuilder.toString();
-    }
-
-    // legacy lines
-    public static String getEmptyLine() {
-        String start = Strings.repeat("-", 43 / 2);
-        String end = Strings.repeat("-", 43 / 2);
-
-        StringBuilder startBuilder = new StringBuilder("§f§m");
-        for (int i = 0; i < start.length(); i++) {
-            startBuilder.append(start.charAt(i));
-            if (i == start.length() / 3) {
-                startBuilder.append("§6§m");
-            } else if (i == start.length() / 3 * 2) {
-                startBuilder.append("§8§m");
-            }
-        }
-
-        StringBuilder endBuilder = new StringBuilder("§8§m");
-        for (int i = 0; i < end.length(); i++) {
-            endBuilder.append(end.charAt(i));
-            if (i == end.length() / 3) {
-                endBuilder.append("§6§m");
-            } else if (i == end.length() / 3 * 2) {
-                endBuilder.append("§f§m");
-            }
-        }
-
-        return startBuilder.toString() + endBuilder;
-    }
-
-    public static String getLineWithText(String text) {
-        StringBuilder start = new StringBuilder("-+");
-        StringBuilder end = new StringBuilder("+-");
-
-        int textLength = text.length();
-
-        for (int i = 0; i < 18 - (textLength / 2); i++) {
-            start.append("-");
-            end.insert(0, "-");
-        }
-
-        if (textLength % 2 == 0) {
-            end.insert(0, "-");
-        }
-
-        StringBuilder startBuilder = new StringBuilder("§f§m");
-        for (int i = 0; i < start.length(); i++) {
-            startBuilder.append(start.charAt(i));
-            if (i == start.length() / 3) {
-                startBuilder.append("§6§m");
-            } else if (i == start.length() / 3 * 2) {
-                startBuilder.append("§8§m");
-            }
-        }
-
-        StringBuilder endBuilder = new StringBuilder("§8§m");
-        for (int i = 0; i < end.length(); i++) {
-            endBuilder.append(end.charAt(i));
-            if (i == end.length() / 3) {
-                endBuilder.append("§6§m");
-            } else if (i == end.length() / 3 * 2) {
-                endBuilder.append("§f§m");
-            }
-        }
-
-        return startBuilder + "§8( §e" + text + " §8)" + endBuilder;
     }
 }
