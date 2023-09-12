@@ -239,4 +239,24 @@ public class ModerationCommands {
         }
         source.sendMessage(Component.empty().append(Component.text("-----------------------------------", NamedTextColor.GRAY, TextDecoration.STRIKETHROUGH)));
     }
+
+    @Command(names = "send", weight = RankWeight.MOD)
+    public void send(CommandSource source, @Param(name = "joueur") Player target, @Param(name = "serveur") String serverName) {
+        Player sender = (Player) source;
+
+        Optional<RegisteredServer> server = velocityEngine.getServer().getServer(serverName);
+        if (server.isEmpty()) {
+            sender.sendMessage(CC.error("Ce serveur n'existe pas"));
+            return;
+        }
+
+        target.createConnectionRequest(server.get()).fireAndForget();
+        sender.sendMessage(CC.prefix()
+                .append(Component.text("Vous avez envoyé ", NamedTextColor.WHITE))
+                .append(Component.text(target.getUsername(), NamedTextColor.YELLOW))
+                .append(Component.text(" sur le serveur ", NamedTextColor.WHITE))
+                .append(Component.text(server.get().getServerInfo().getName(), NamedTextColor.YELLOW))
+                .append(Component.text(".", NamedTextColor.WHITE))
+        );
+    }
 }
