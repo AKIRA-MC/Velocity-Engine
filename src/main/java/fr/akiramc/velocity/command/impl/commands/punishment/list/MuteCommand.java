@@ -28,7 +28,7 @@ public class MuteCommand {
 
     @Command(names = {"mute", "tempmute"}, description = "Muter un joueur")
     public void mutePlayer(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String playerName, @Param(name = "duration") String durationString,
-                           @Param(name = "raison", wildcard = true, baseValue = "Aucune Raison") String reason) {
+                           @Param(name = "raison", wildcard = true) String reason) {
         if (source instanceof Player player) {
             Profile playerProfile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!playerProfile.getRanks().isModerator()) {

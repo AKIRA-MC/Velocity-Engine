@@ -25,7 +25,7 @@ public class WarnCommand {
     private final VelocityEngine velocityEngine;
 
     @Command(names = "warn")
-    public void warnPlayer(CommandSource source, @Param(name = "joueur") Player target, @Param(name = "raison", wildcard = true, baseValue = "Aucune Raison") String reason) {
+    public void warnPlayer(CommandSource source, @Param(name = "joueur") Player target, @Param(name = "raison", wildcard = true) String reason) {
         if (source instanceof Player player) {
             Profile playerProfile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!playerProfile.getRanks().isModerator()) {

@@ -24,7 +24,7 @@ public class KickCommand {
     private final VelocityEngine velocityEngine;
 
     @Command(names = "kick")
-    public void kickPlayer(CommandSource source, @Param(name = "joueur") Player target, @Param(name = "raison", wildcard = true, baseValue = "Aucune Raison") String reason) {
+    public void kickPlayer(CommandSource source, @Param(name = "joueur") Player target, @Param(name = "raison", wildcard = true) String reason) {
         if (source instanceof Player player) {
             Profile playerProfile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!playerProfile.getRanks().isModerator()) {

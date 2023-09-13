@@ -27,7 +27,7 @@ public class BanCommand {
 
     @Command(names = {"ban", "tempban"})
     public void banPlayer(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String playerName, @Param(name = "duration") String durationString,
-                          @Param(name = "raison", wildcard = true, baseValue = "Aucune Raison") String reason) {
+                          @Param(name = "raison", wildcard = true) String reason) {
         if (source instanceof Player player) {
             Profile playerProfile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!playerProfile.getRanks().isModerator()) {

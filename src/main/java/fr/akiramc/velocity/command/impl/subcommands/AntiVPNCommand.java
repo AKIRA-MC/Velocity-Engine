@@ -18,7 +18,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 public class AntiVPNCommand {
     private final VelocityEngine velocityEngine;
 
-    @SubCommand(names = "add_ip", weight = RankWeight.ADMIN)
+    @SubCommand(names = "addip", weight = RankWeight.ADMIN)
     public void addWhitelist(CommandSource source, @Param(name = "ip") String ip) {
         AntiVPNHandler vpnHandler = velocityEngine.getClientAPI().getAntiVPNHandler();
 
@@ -34,7 +34,7 @@ public class AntiVPNCommand {
                 .append(Component.text(" a été ajoutée à la whitelist.", NamedTextColor.WHITE)));
     }
 
-    @SubCommand(names = "remove_ip", weight = RankWeight.ADMIN)
+    @SubCommand(names = "removeip", weight = RankWeight.ADMIN)
     public void removeWhitelist(CommandSource source, @Param(name = "ip") String ip) {
         AntiVPNHandler vpnHandler = velocityEngine.getClientAPI().getAntiVPNHandler();
 
@@ -50,7 +50,7 @@ public class AntiVPNCommand {
                 .append(Component.text(" a été retirée de la whitelist.", NamedTextColor.WHITE)));
     }
 
-    @SubCommand(names = "add_player", weight = RankWeight.ADMIN, async = true)
+    @SubCommand(names = "addplayer", weight = RankWeight.ADMIN, async = true)
     public void addWhitelistPlayer(CommandSource source, @Param(name = "player") String player) {
         AntiVPNHandler vpnHandler = velocityEngine.getClientAPI().getAntiVPNHandler();
 
@@ -73,7 +73,7 @@ public class AntiVPNCommand {
                 .append(Component.text(" a été ajouté à la whitelist.", NamedTextColor.WHITE)));
     }
 
-    @SubCommand(names = "remove_player", weight = RankWeight.ADMIN, async = true)
+    @SubCommand(names = "removeplayer", weight = RankWeight.ADMIN, async = true)
     public void removeWhitelistPlayer(CommandSource source, @Param(name = "player") String player) {
         AntiVPNHandler vpnHandler = velocityEngine.getClientAPI().getAntiVPNHandler();
 

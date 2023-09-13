@@ -117,7 +117,7 @@ public class ModerationCommands {
 
                             if (p1 == null || p2 == null) return 0;
 
-                            return Integer.compare(p1.getRanks().getActiveGrant().getRank().getWeight(), p2.getRanks().getActiveGrant().getRank().getWeight());
+                            return Integer.compare(p2.getRanks().getActiveGrant().getRank().getWeight(), p1.getRanks().getActiveGrant().getRank().getWeight());
                         })
                         .map(player -> {
                             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());

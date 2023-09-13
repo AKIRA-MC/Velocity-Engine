@@ -8,7 +8,7 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 public class CC {
     public static TextComponent.Builder prefix() {
-        return prefix(NamedTextColor.GRAY);
+        return prefix(NamedTextColor.DARK_GRAY);
     }
 
     public static TextComponent.Builder prefix(NamedTextColor color) {
@@ -25,7 +25,7 @@ public class CC {
     }
 
     public static Component fromLegacyPrefix(String text) {
-        return LegacyComponentSerializer.legacyAmpersand().deserialize("§7§l┃ §r" + text);
+        return LegacyComponentSerializer.legacyAmpersand().deserialize("§8§l┃ §r" + text);
     }
 
     public static TextComponent.Builder modPrefix() {
