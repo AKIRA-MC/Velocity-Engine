@@ -24,7 +24,7 @@ public class PunishmentListener {
     public void checkJoinBan(LoginEvent event) {
         Punishment punishment = velocityEngine.getClientAPI().getPunishmentHandler().getActivePunishment(event.getPlayer().getUniqueId(), PunishmentType.BAN);
         if (punishment != null) {
-            event.setResult(ResultedEvent.ComponentResult.denied(velocityEngine.getStaffHandler().getBanComponent(punishment)));
+            event.setResult(ResultedEvent.ComponentResult.denied(velocityEngine.getStaffHandler().getBanComponent(event.getPlayer().getUniqueId(), punishment)));
         }
     }
 

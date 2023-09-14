@@ -47,13 +47,13 @@ public class QueueThread extends Thread {
     public void run() {
         while (!isInterrupted()) {
             for (QueuePlayer player : queueHandler.getQueues().stream().map(ServerQueue::getPlayers).flatMap(Collection::stream).toList()) {
-                Component actionBar = getPlayerActionBar(player.getUuid());
+                Component actionBar = getPlayerActionBar(player.getUniqueId());
 
                 if (actionBar == null) {
                     continue;
                 }
 
-                VelocityEngine.getInstance().getServer().getPlayer(player.getUuid())
+                VelocityEngine.getInstance().getServer().getPlayer(player.getUniqueId())
                         .ifPresent(velocityPlayer -> velocityPlayer.sendActionBar(actionBar));
             }
 
@@ -99,7 +99,7 @@ public class QueueThread extends Thread {
                 QueuePlayer player = queue.pollPlayer();
 
                 if (player != null) {
-                    serverHandler.sendPlayer(player.getUuid(), sendTo);
+                    serverHandler.sendPlayer(player.getUniqueId(), sendTo);
                 }
             }
 
@@ -113,16 +113,22 @@ public class QueueThread extends Thread {
 
                 if (server.isWhitelisted()) {
                     for (QueuePlayer player : queue.getPlayers()) {
+                        if (server.getPlayers().contains(player.getUniqueId())) {
+                            serverHandler.sendPlayer(player.getUniqueId(), server.getId());
+                            queue.removePlayer(player.getUniqueId());
+                            continue;
+                        }
+
                         if (server.getHostUniqueId() == null) {
                             continue;
                         }
 
-                        if (!server.getHostUniqueId().equals(player.getUuid()) && !containsIgnoreCase(server.getWhitelist(), player.getName())) {
+                        if (!server.getHostUniqueId().equals(player.getUniqueId()) && !containsIgnoreCase(server.getWhitelist(), player.getName())) {
                             continue;
                         }
 
-                        serverHandler.sendPlayer(player.getUuid(), server.getId());
-                        queue.removePlayer(player.getUuid());
+                        serverHandler.sendPlayer(player.getUniqueId(), server.getId());
+                        queue.removePlayer(player.getUniqueId());
                     }
 
                     continue;
@@ -137,9 +143,8 @@ public class QueueThread extends Thread {
                 }
 
                 QueuePlayer player = queue.pollPlayer();
-
                 if (player != null) {
-                    serverHandler.sendPlayer(player.getUuid(), server.getId());
+                    serverHandler.sendPlayer(player.getUniqueId(), server.getId());
                 }
             }
 

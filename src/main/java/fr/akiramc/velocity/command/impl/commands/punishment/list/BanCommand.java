@@ -69,7 +69,7 @@ public class BanCommand {
         Punishment punishment = punishmentHandler.createPunishment(PunishmentType.BAN, profile.getUniqueId(), executor, reason, duration);
         punishmentHandler.addPunishment(punishment);
 
-        velocityEngine.getServer().getPlayer(profile.getUniqueId()).ifPresent(player -> player.disconnect(velocityEngine.getStaffHandler().getBanComponent(punishment)));
+        velocityEngine.getServer().getPlayer(profile.getUniqueId()).ifPresent(player -> player.disconnect(velocityEngine.getStaffHandler().getBanComponent(player.getUniqueId(), punishment)));
 
         HoverEvent<Component> hoverEvent = HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, Component.empty()
                 .append(Component.text("(", NamedTextColor.WHITE))

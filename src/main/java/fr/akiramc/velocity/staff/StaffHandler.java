@@ -14,6 +14,8 @@ import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
+import java.util.UUID;
+
 public class StaffHandler {
     private final VelocityEngine velocityEngine;
 
@@ -73,7 +75,9 @@ public class StaffHandler {
         }
     }
 
-    public Component getBanComponent(Punishment punishment) {
+    public Component getBanComponent(UUID playerId, Punishment punishment) {
+        String reason = punishment.getPlayer().equals(playerId) ? "Account Grid Ban (" + punishment.getReason() + ")" : punishment.getReason();
+
         String executorName = punishment.getExecutor().getLeastSignificantBits() == 0L ? "Console" : velocityEngine.getClientAPI().getProfileHandler().getUsername(punishment.getExecutor());
         return Component.empty()
                 .append(Component.newline())
@@ -84,7 +88,7 @@ public class StaffHandler {
                 .append(Component.newline())
                 .append(Component.text("» ", NamedTextColor.DARK_GRAY))
                 .append(Component.text("Raison : ", NamedTextColor.GRAY))
-                .append(Component.text(punishment.getReason(), NamedTextColor.RED))
+                .append(Component.text(reason, NamedTextColor.RED))
                 .append(Component.newline())
                 .append(Component.text("» ", NamedTextColor.DARK_GRAY))
                 .append(Component.text("Durée : ", NamedTextColor.GRAY))
