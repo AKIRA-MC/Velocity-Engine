@@ -36,7 +36,14 @@ public class QueueProtocolListener implements PacketListener {
             return;
         }
 
-        queueHandler.getQueue(packet.getServerId()).addPlayer(packet.getUniqueId());
+        ServerQueue serverQueue = queueHandler.getQueue(packet.getServerId());
+
+        if (serverQueue == null) {
+            serverQueue = new ClientUHCServerQueue(packet.getServerId());
+            queueHandler.addQueue(serverQueue);
+        }
+
+        serverQueue.addPlayer(packet.getUniqueId());
     }
 
     @IncomingPacketHandler

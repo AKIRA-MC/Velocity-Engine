@@ -23,9 +23,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.ForkJoinPool;
 
 public class VelocitySubCommand implements SimpleCommand {
@@ -41,37 +39,26 @@ public class VelocitySubCommand implements SimpleCommand {
         this.methods = methods;
         this.instance = instance;
 
-        List<HelpData> helpData = new ArrayList<>();
-        if (mainCommand.helpElements().length == 0) {
-            for (Method method : methods) {
-                SubCommand subCommand = method.getAnnotation(SubCommand.class);
-                if (subCommand == null) continue;
-
-                helpData.add(new HelpData(subCommand, method));
+        Map<SubCommand, Method> subCommands = new HashMap<>();
+        for (Method method : methods) {
+            SubCommand subCommand = method.getAnnotation(SubCommand.class);
+            if (subCommand == null) {
+                continue;
             }
-        } else {
-            for (String name : mainCommand.helpElements()) {
-                for (Method method : methods) {
-                    SubCommand subCommand = method.getAnnotation(SubCommand.class);
-                    if (subCommand == null) continue;
 
-                    if (subCommand.names()[0].equals(name)) {
-                        helpData.add(new HelpData(subCommand, method));
-                    }
-                }
-            }
+            subCommands.put(subCommand, method);
         }
 
         this.registerCommand(command.names()[0], aliases);
-        this.helpCommand = new HelpCommand(command, helpData);
+        this.helpCommand = new HelpCommand(command, subCommands);
     }
 
     private void registerCommand(String name, List<String> aliases) {
-        CommandManager commandManager = handler.getPlugin().getServer().getCommandManager();
+        CommandManager commandManager = handler.getVelocityEngine().getServer().getCommandManager();
 
         CommandMeta commandMeta = commandManager.metaBuilder(name)
                 .aliases(aliases.toArray(new String[0]))
-                .plugin(handler.getPlugin())
+                .plugin(handler.getVelocityEngine())
                 .build();
 
         commandManager.register(commandMeta, this);

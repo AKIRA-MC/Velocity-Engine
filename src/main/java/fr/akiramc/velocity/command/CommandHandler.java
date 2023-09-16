@@ -22,14 +22,14 @@ import java.util.*;
 
 @Getter
 public class CommandHandler {
-    private final VelocityEngine plugin;
+    private final VelocityEngine velocityEngine;
     private final HashMap<Class<?>, PType<?>> typesMap = new HashMap<>();
     private final Map<String, Integer> commands = new HashMap<>();
 
     private final TextComponent.Builder permissionMessage = CC.error("Vous n'avez pas la permission d'exécuter cette commande.");
 
-    public CommandHandler(VelocityEngine plugin) {
-        this.plugin = plugin;
+    public CommandHandler(VelocityEngine velocityEngine) {
+        this.velocityEngine = velocityEngine;
         this.registerDefaultTypes();
     }
 
@@ -71,12 +71,12 @@ public class CommandHandler {
                 if (paramAnnotation != null) {
                     Class<?> paramClass = method.getParameterTypes()[parameterIndex];
                     if (!this.typesMap.containsKey(paramClass)) {
-                        plugin.getLogger().severe("[CoreCommandHandler] Class '" + paramClass.getSimpleName() + ".class' does not have an assigned type adapter (did you register it?)");
+                        velocityEngine.getLogger().severe("[CoreCommandHandler] Class '" + paramClass.getSimpleName() + ".class' does not have an assigned type adapter (did you register it?)");
                         return;
                     }
                     parameterData.add(new PData(paramAnnotation, paramClass));
                 } else {
-                    plugin.getLogger().warning("[CoreCommandHandler] Method '" + method.getName() + "' has a parameter without a @Param annotation.");
+                    velocityEngine.getLogger().warning("[CoreCommandHandler] Method '" + method.getName() + "' has a parameter without a @Param annotation.");
                     return;
                 }
             }
@@ -137,12 +137,12 @@ public class CommandHandler {
             if (paramAnnotation != null) {
                 Class<?> paramClass = method.getParameterTypes()[parameterIndex];
                 if (!this.typesMap.containsKey(paramClass)) {
-                    plugin.getLogger().severe("[CoreCommandHandler] Class '" + paramClass.getSimpleName() + ".class' does not have an assigned type adapter (did you register it?)");
+                    velocityEngine.getLogger().severe("[CoreCommandHandler] Class '" + paramClass.getSimpleName() + ".class' does not have an assigned type adapter (did you register it?)");
                     return;
                 }
                 parameterData.add(new PData(paramAnnotation, paramClass));
             } else {
-                plugin.getLogger().warning("[CoreCommandHandler] Method '" + method.getName() + "' has a parameter without a @Param annotation.");
+                velocityEngine.getLogger().warning("[CoreCommandHandler] Method '" + method.getName() + "' has a parameter without a @Param annotation.");
                 return;
             }
         }

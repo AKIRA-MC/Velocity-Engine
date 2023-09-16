@@ -41,11 +41,11 @@ public class VelocityCommand implements SimpleCommand {
     }
 
     private void registerCommand(String name, List<String> aliases) {
-        CommandManager commandManager = handler.getPlugin().getServer().getCommandManager();
+        CommandManager commandManager = handler.getVelocityEngine().getServer().getCommandManager();
 
         CommandMeta commandMeta = commandManager.metaBuilder(name)
                 .aliases(aliases.toArray(new String[0]))
-                .plugin(handler.getPlugin())
+                .plugin(handler.getVelocityEngine())
                 .build();
 
         commandManager.register(commandMeta, this);
@@ -214,7 +214,7 @@ public class VelocityCommand implements SimpleCommand {
 
         int index = args.length - 1;
         if (args.length == 0 || args.length > (method.getParameterCount() - 1)) {
-            return handler.getPlugin().getServer().getAllPlayers().stream().map(Player::getUsername).toList();
+            return handler.getVelocityEngine().getServer().getAllPlayers().stream().map(Player::getUsername).toList();
         }
         for (Annotation annotation : method.getParameters()[args.length].getAnnotations()) {
             if (annotation instanceof Param) {
@@ -237,7 +237,7 @@ public class VelocityCommand implements SimpleCommand {
 
         if (param.shouldTabCompletePlayers()) {
             List<String> players = new ArrayList<>();
-            for (Player allPlayer : handler.getPlugin().getServer().getAllPlayers()) {
+            for (Player allPlayer : handler.getVelocityEngine().getServer().getAllPlayers()) {
                 if (allPlayer.getUsername().toLowerCase().startsWith(args[index].toLowerCase())) {
                     players.add(allPlayer.getUsername());
                 }
