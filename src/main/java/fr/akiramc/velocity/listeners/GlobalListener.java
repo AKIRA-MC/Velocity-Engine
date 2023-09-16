@@ -265,34 +265,37 @@ public class GlobalListener {
             }
         }
 
-        API.getExecutorService().execute(() -> {
-            profile.setPlayTime(profile.getPlayTime() + (System.currentTimeMillis() - profile.getLastSeen()));
-            profile.setLastSeen(System.currentTimeMillis());
-            profileHandler.saveProfile(profile);
+        profile.setPlayTime(profile.getPlayTime() + (System.currentTimeMillis() - profile.getLastSeen()));
+        profile.setLastSeen(System.currentTimeMillis());
 
-            // the map is <Integer, UUID> so remove the entry with the player unique id
-            if (profileHandler.hasCode(player.getUniqueId())) {
-                profileHandler.getDiscordCodeToUUIDCache().entrySet().stream()
-                        .filter(entry -> entry.getValue().equals(player.getUniqueId()))
-                        .findFirst().ifPresent(codeEntry -> profileHandler.getDiscordCodeToUUIDCache().remove(codeEntry.getKey()));
+        if (profile.isStaff()) {
+            profile.setStaff(false);
+        }
+
+        profileHandler.saveProfile(profile);
+
+        // the map is <Integer, UUID> so remove the entry with the player unique id
+        if (profileHandler.hasCode(player.getUniqueId())) {
+            profileHandler.getDiscordCodeToUUIDCache().entrySet().stream()
+                    .filter(entry -> entry.getValue().equals(player.getUniqueId()))
+                    .findFirst().ifPresent(codeEntry -> profileHandler.getDiscordCodeToUUIDCache().remove(codeEntry.getKey()));
+        }
+
+        velocityEngine.getClientAPI().getMongoHandler().getProfileCollection().saveProfile(profile).subscribe();
+
+        profileHandler.getOnlineProfilesMap().remove(profile.getUniqueId());
+
+        PlayerHandler playerHandler = velocityEngine.getPlayerHandler();
+        playerHandler.unregisterPlayer(player);
+
+        Guild guild = profile.getGuild();
+        if (guild != null) {
+            if (guild.getMembers().stream().filter(member -> !member.getUniqueId().equals(player.getUniqueId()))
+                    .noneMatch(member -> velocityEngine.getServer().getPlayer(member.getUniqueId()).isPresent())) {
+                velocityEngine.getLogger().info("Unloaded guild " + guild.getName() + " with unique id " + guild.getId().toString() + ".");
+                velocityEngine.getClientAPI().getGuildHandler().getLoadedGuildsMap().remove(guild.getId());
             }
-
-            velocityEngine.getClientAPI().getMongoHandler().getProfileCollection().saveProfile(profile).subscribe();
-
-            profileHandler.getOnlineProfilesMap().remove(profile.getUniqueId());
-
-            PlayerHandler playerHandler = velocityEngine.getPlayerHandler();
-            playerHandler.unregisterPlayer(player);
-
-            Guild guild = profile.getGuild();
-            if (guild != null) {
-                if (guild.getMembers().stream().filter(member -> !member.getUniqueId().equals(player.getUniqueId()))
-                        .noneMatch(member -> velocityEngine.getServer().getPlayer(member.getUniqueId()).isPresent())) {
-                    velocityEngine.getLogger().info("Unloaded guild " + guild.getName() + " with unique id " + guild.getId().toString() + ".");
-                    velocityEngine.getClientAPI().getGuildHandler().getLoadedGuildsMap().remove(guild.getId());
-                }
-            }
-        });
+        }
     }
 
     @Subscribe
