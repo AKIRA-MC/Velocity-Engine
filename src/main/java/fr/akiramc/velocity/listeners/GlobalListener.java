@@ -104,6 +104,8 @@ public class GlobalListener {
             profile.setLastSeen(System.currentTimeMillis());
             if (!profile.getName().equals(player.getUsername())) {
                 profile.setName(player.getUsername());
+                profileHandler.getUuidToNameCache().putAsync(player.getUniqueId(), player.getUsername());
+                profileHandler.getNameToUUIDCache().putAsync(player.getUsername(), player.getUniqueId());
             }
             profile.setNewIp(player.getRemoteAddress().getAddress().getHostAddress());
             profileHandler.saveProfile(profile);

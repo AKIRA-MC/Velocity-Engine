@@ -76,7 +76,7 @@ public class StaffHandler {
     }
 
     public Component getBanComponent(UUID playerId, Punishment punishment) {
-        String reason = punishment.getPlayer().equals(playerId) ? "Account Grid Ban (" + punishment.getReason() + ")" : punishment.getReason();
+        String reason = !punishment.getPlayer().equals(playerId) ? "Account Grid Ban (" + punishment.getReason() + ")" : punishment.getReason();
 
         String executorName = punishment.getExecutor().getLeastSignificantBits() == 0L ? "Console" : velocityEngine.getClientAPI().getProfileHandler().getUsername(punishment.getExecutor());
         return Component.empty()

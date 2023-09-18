@@ -45,7 +45,7 @@ public class HelpCommand {
         int size = validCommands.size();
         List<SubCommand> subCommands = new ArrayList<>(validCommands).subList((page - 1) * ELEMENTS_PER_PAGE, Math.min(page * ELEMENTS_PER_PAGE, size));
 
-        player.sendMessage(Component.text(getLineWithText(mainCommand.description())));
+        player.sendMessage(Component.text(getLineWithText(mainCommand.displayName())));
 
         for (SubCommand subCommand : subCommands) {
             Method method = this.subCommands.get(subCommand);

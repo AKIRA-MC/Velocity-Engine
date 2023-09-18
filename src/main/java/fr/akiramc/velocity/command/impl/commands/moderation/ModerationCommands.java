@@ -229,7 +229,8 @@ public class ModerationCommands {
                             return null;
                         }
 
-                        return profile.getRanks().getActiveGrant().getRank().getPrefix().substring(0, 2) + player.getUsername();
+                        boolean isStaff = profile.isStaff();
+                        return (isStaff ? "§8[§cS§8]" : "") + profile.getRanks().getActiveGrant().getRank().getPrefix().substring(0, 2) + player.getUsername();
                     })
                     .filter(Objects::nonNull)
                     .collect(Collectors.joining("§7,§f "))

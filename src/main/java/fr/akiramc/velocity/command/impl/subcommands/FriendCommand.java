@@ -164,6 +164,11 @@ public class FriendCommand {
             return;
         }
 
+        if (playerProfile.getFriends().isFriend(uuid)) {
+            player.sendMessage(CC.error("Vous êtes déjà amis avec ce joueur."));
+            return;
+        }
+
         if (!playerProfile.getFriends().hasFriendRequest(uuid)) {
             player.sendMessage(CC.error("Vous n'avez pas reçu de requête d'ami de ce joueur."));
             return;

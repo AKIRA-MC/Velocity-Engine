@@ -10,7 +10,6 @@ import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.MainCommand;
 import fr.akiramc.velocity.command.annotations.Param;
 import fr.akiramc.velocity.command.annotations.SubCommand;
-import fr.akiramc.velocity.maintenance.MaintenanceType;
 import fr.akiramc.velocity.util.CC;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
@@ -44,7 +43,7 @@ public class AltsCommand {
     }
 
     @SubCommand(names = "remove", weight = RankWeight.ADMIN, async = true)
-    public void removeWhitelist(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String player, @Param(name = "alt", shouldTabCompletePlayers = true) String altName) {
+    public void removeAlt(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String player, @Param(name = "alt", shouldTabCompletePlayers = true) String altName) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().loadProfile(player);
 
         if (profile == null) {
@@ -73,16 +72,9 @@ public class AltsCommand {
 
     @SubCommand(names = "refresh", weight = RankWeight.ADMIN, async = true)
     public void refresh(CommandSource source) {
-        if (!(velocityEngine.getMaintenanceHandler().getMaintenanceType() == MaintenanceType.SECURITY)) {
-            source.sendMessage(CC.error("La maintenance doit être en mode sécurité pour faire cette commande."));
-        }
-
         if (source instanceof Player) {
             source.sendMessage(CC.error("Seulement la console peut éxecuter cette commande."));
-        }
-
-        if (!velocityEngine.getPlayerHandler().getPlayers().isEmpty()) {
-            source.sendMessage(CC.error("Des joueurs sont encore en ligne."));
+            return;
         }
 
         velocityEngine.getClientAPI().getMongoHandler().getProfileCollection()
