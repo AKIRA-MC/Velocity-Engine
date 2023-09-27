@@ -78,6 +78,10 @@ public class MessageCommands {
     }
 
     private boolean isMessageBlocked(Player player, Profile playerProfile, Profile targetProfile) {
+        if (playerProfile.getRanks().isModerator()) {
+            return false;
+        }
+
         if (playerProfile.getBlocks().isIgnored(targetProfile.getName())) {
             player.sendMessage(CC.error("Vous ignorez ce joueur."));
             return true;
