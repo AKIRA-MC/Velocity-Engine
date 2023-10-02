@@ -15,6 +15,8 @@ import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.antivpn.ClientAntiVPNHandler;
 import fr.akiramc.shared.guild.ClientGuild;
 import fr.akiramc.shared.guild.ClientGuildHandler;
+import fr.akiramc.shared.history.ClientHistory;
+import fr.akiramc.shared.history.ClientHistoryHandler;
 import fr.akiramc.shared.mongo.MongoHandler;
 import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
@@ -97,6 +99,7 @@ public class VelocityEngine {
         this.loadGuilds();
         this.loadWhitelistedIPs();
         this.loadPunishments();
+        this.loadHistory();
     }
 
     private void loadProfiles() {
@@ -157,6 +160,16 @@ public class VelocityEngine {
 
             playerPunishments.add(punishment);
             punishmentHandler.getPunishments().put(player, playerPunishments);
+        });
+    }
+
+    private void loadHistory() {
+        ClientAPI clientAPI = this.getClientAPI();
+        ClientHistoryHandler historyHandler = clientAPI.getHistoryHandler();
+        MongoHandler mongoHandler = clientAPI.getMongoHandler();
+
+        mongoHandler.getHistoryCollection().findAll(ClientHistory.class).subscribe(history -> {
+            historyHandler.getHistory().put(history.getId(), history);
         });
     }
 
