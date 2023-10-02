@@ -99,7 +99,8 @@ public class VelocityEngine {
         this.loadGuilds();
         this.loadWhitelistedIPs();
         this.loadPunishments();
-        this.loadHistory();
+
+        //this.loadHistory();
     }
 
     private void loadProfiles() {
