@@ -22,7 +22,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 public class MessageCommands {
     private final VelocityEngine velocityEngine;
 
-    @Command(names = "msg", description = "Envoyer un message privé")
+    @Command(names = {"t", "tell", "mp", "msg", "m"}, description = "Envoyer un message privé")
     public void messageCommand(Player player, @Param(name = "joueur") Player target, @Param(name = "message", wildcard = true) String message) {
         Profile playerProfile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
         Profile targetProfile = velocityEngine.getClientAPI().getProfileHandler().getProfile(target.getUniqueId());
