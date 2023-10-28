@@ -6,6 +6,7 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.ProfileHandler;
 import fr.akiramc.shared.profile.modules.rank.ClientProfileGrant;
 import fr.akiramc.shared.profile.modules.rank.ProfileGrant;
+import fr.akiramc.shared.protocol.impl.GrantListMenuPacket;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.util.TimeUtil;
@@ -96,7 +97,7 @@ public class GrantCommand {
 
     @SubCommand(names = "list", description = "Liste des grades d'un joueur", weight = RankWeight.RESP)
     public void listGrants(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String targetName) {
-        API.getProfileHandler().loadProfile(targetName, profile -> {
+        /*API.getProfileHandler().loadProfile(targetName, profile -> {
             if (profile == null) {
                 source.sendMessage(CC.error("Impossible de charger le profil de ce joueur."));
                 return;
@@ -121,6 +122,27 @@ public class GrantCommand {
                 source.sendMessage(text.build());
             }
             source.sendMessage(Component.empty());
+        });*/
+
+        if(!(source instanceof Player player)) {
+            source.sendMessage(CC.error("Vous devez être un joueur pour utiliser cette commande."));
+            return;
+        }
+
+        API.getProfileHandler().loadProfile(targetName, profile -> {
+
+            if (profile == null) {
+                player.sendMessage(CC.error("Impossible de charger le profil de ce joueur."));
+                return;
+            }
+
+            if (profile.getRanks().getAllGrants().isEmpty()) {
+                player.sendMessage(CC.error("Ce joueur n'a aucun grade."));
+                return;
+            }
+
+            API.getProtocolHandler().sendPacket(new GrantListMenuPacket(player.getUniqueId(), targetName));
+
         });
     }
 }
