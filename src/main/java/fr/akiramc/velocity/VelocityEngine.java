@@ -47,6 +47,7 @@ import fr.akiramc.velocity.protocol.staff.StaffBroadcastListener;
 import fr.akiramc.velocity.queue.QueueProtocolListener;
 import fr.akiramc.velocity.queue.QueueThread;
 import fr.akiramc.velocity.staff.StaffHandler;
+import fr.akiramc.velocity.updater.BroadcastThread;
 import fr.akiramc.velocity.updater.MuteUpdaterThread;
 import fr.akiramc.velocity.updater.NetworkUpdaterThread;
 import fr.akiramc.velocity.util.concurrent.CombinedExecutor;
@@ -183,6 +184,7 @@ public class VelocityEngine {
 
         new NetworkUpdaterThread(this);
         new MuteUpdaterThread(this);
+        new BroadcastThread(this);
 
         this.schedulerHandler = new EngineSchedulerHandler(this);
         this.queueThread = new QueueThread(clientAPI);
