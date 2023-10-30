@@ -19,7 +19,7 @@ public class BroadcastThread extends Thread {
                     .append(Component.text("modération", NamedTextColor.DARK_AQUA, TextDecoration.BOLD))
                     .append(Component.text(".", NamedTextColor.WHITE))
                     .append(Component.newline())
-                    .append(Component.text("» ", NamedTextColor.DARK_GRAY))
+                    .append(Component.text(" » ", NamedTextColor.DARK_GRAY))
                     .append(Component.text("Cliques ici pour postuler", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
                             .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.OPEN_URL, "https://akiramc.fr/recrutements")))
                     .append(Component.newline())
