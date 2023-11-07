@@ -7,6 +7,7 @@ import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.punishment.PunishmentHandler;
 import fr.akiramc.shared.punishment.PunishmentType;
+import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.Command;
 import fr.akiramc.velocity.command.annotations.Param;
@@ -24,7 +25,7 @@ import java.util.UUID;
 public class WarnCommand {
     private final VelocityEngine velocityEngine;
 
-    @Command(names = "warn")
+    @Command(names = "warn", weight = RankWeight.MOD_TEST)
     public void warnPlayer(CommandSource source, @Param(name = "joueur") Player target, @Param(name = "raison", wildcard = true) String reason) {
         if (source instanceof Player player) {
             Profile playerProfile = API.getProfileHandler().getProfile(player.getUniqueId());

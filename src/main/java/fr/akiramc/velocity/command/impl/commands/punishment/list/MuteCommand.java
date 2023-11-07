@@ -8,6 +8,7 @@ import fr.akiramc.shared.punishment.ClientPunishmentModification;
 import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.punishment.PunishmentHandler;
 import fr.akiramc.shared.punishment.PunishmentType;
+import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.util.TimeUtil;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.Command;
@@ -26,7 +27,7 @@ import java.util.UUID;
 public class MuteCommand {
     private final VelocityEngine velocityEngine;
 
-    @Command(names = {"mute", "tempmute"}, description = "Muter un joueur")
+    @Command(names = {"mute", "tempmute"}, description = "Muter un joueur", weight = RankWeight.MOD_TEST)
     public void mutePlayer(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String playerName, @Param(name = "duration") String durationString,
                            @Param(name = "raison", wildcard = true) String reason) {
         if (source instanceof Player player) {
@@ -102,8 +103,9 @@ public class MuteCommand {
                 .append(Component.text(")", NamedTextColor.WHITE).hoverEvent(hoverEvent)));
     }
 
-    @Command(names = "unmute")
-    public void unmutePlayer(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String playerName) {
+    @Command(names = "unmute", weight = RankWeight.MOD_TEST)
+    public void unmutePlayer(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String playerName,
+                             @Param(name = "raison") String reason) {
         if (source instanceof Player player) {
             Profile playerProfile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!playerProfile.getRanks().isModerator()) {
@@ -121,7 +123,7 @@ public class MuteCommand {
         }
 
         UUID modifier = source instanceof Player player ? player.getUniqueId() : new UUID(0, 0);
-        punishment.addModification(new ClientPunishmentModification(modifier, "Commande d'unmute", 1000, punishment.getDuration()));
+        punishment.addModification(new ClientPunishmentModification(modifier, reason, 1000, punishment.getDuration()));
         punishmentHandler.updatePunishment(punishment);
 
         velocityEngine.getServer().getPlayer(profile.getUniqueId()).ifPresent(player -> {

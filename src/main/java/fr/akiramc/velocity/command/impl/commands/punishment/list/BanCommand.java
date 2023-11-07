@@ -8,6 +8,7 @@ import fr.akiramc.shared.punishment.ClientPunishmentModification;
 import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.punishment.PunishmentHandler;
 import fr.akiramc.shared.punishment.PunishmentType;
+import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.util.TimeUtil;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.Command;
@@ -25,7 +26,7 @@ import java.util.UUID;
 public class BanCommand {
     private final VelocityEngine velocityEngine;
 
-    @Command(names = {"ban", "tempban"})
+    @Command(names = {"ban", "tempban"}, weight = RankWeight.MOD)
     public void banPlayer(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String playerName, @Param(name = "duration") String durationString,
                           @Param(name = "raison", wildcard = true) String reason) {
         if (source instanceof Player player) {
@@ -95,8 +96,9 @@ public class BanCommand {
                 .append(Component.text(")", NamedTextColor.WHITE).hoverEvent(hoverEvent)));
     }
 
-    @Command(names = "unban")
-    public void unbanPlayer(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String playerName) {
+    @Command(names = "unban", weight = RankWeight.MOD)
+    public void unbanPlayer(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String playerName,
+                            @Param(name = "raison") String reason) {
         if (source instanceof Player player) {
             Profile playerProfile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!playerProfile.getRanks().isModerator()) {
@@ -114,7 +116,7 @@ public class BanCommand {
         }
 
         UUID modifier = source instanceof Player player ? player.getUniqueId() : new UUID(0, 0);
-        punishment.addModification(new ClientPunishmentModification(modifier, "Commande d'unban", 1000, punishment.getDuration()));
+        punishment.addModification(new ClientPunishmentModification(modifier, reason, 1000, punishment.getDuration()));
         punishmentHandler.updatePunishment(punishment);
 
         velocityEngine.getServer().sendMessage(CC.prefix()
