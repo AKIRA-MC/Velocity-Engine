@@ -29,7 +29,7 @@ public class ModerationCommands {
 
     private final VelocityEngine velocityEngine;
 
-    @Command(names = "lookup", weight = RankWeight.MOD)
+    @Command(names = "lookup", weight = RankWeight.MOD_TEST)
     public void lookup(CommandSource source, @Param(name = "joueur") Player target) {
         Player sender = (Player) source;
 
@@ -45,7 +45,7 @@ public class ModerationCommands {
         );
     }
 
-    @Command(names = {"playerteleport", "ptp"}, weight = RankWeight.MOD)
+    @Command(names = {"playerteleport", "ptp"}, weight = RankWeight.MOD_TEST)
     public void playerTeleport(CommandSource source, @Param(name = "joueur") Player target) {
         Player sender = (Player) source;
 
@@ -71,7 +71,7 @@ public class ModerationCommands {
         );
     }
 
-    @Command(names = "glist", weight = RankWeight.MOD)
+    @Command(names = "glist", weight = RankWeight.MOD_TEST)
     public void serverList(CommandSource source, @Param(name = "showall", baseValue = "--default--", tabCompleteFlags = "showall") String showall) {
         source.sendMessage(Component.empty().append(Component.text("-----------------------------------", NamedTextColor.GRAY, TextDecoration.STRIKETHROUGH)));
         source.sendMessage(CC.fromLegacyPrefix("Il y a un total de §a" + velocityEngine.getServer().getAllPlayers().size() + " §fjoueurs en ligne pour un total de §a" +
@@ -147,7 +147,7 @@ public class ModerationCommands {
         );
     }
 
-    @Command(names = "server", weight = RankWeight.MOD)
+    @Command(names = "server", weight = RankWeight.MOD_TEST)
     public void server(CommandSource source, @Param(name = "serveur") String serverName) {
         Player sender = (Player) source;
 
@@ -182,7 +182,7 @@ public class ModerationCommands {
         velocityEngine.getServer().sendMessage(Component.empty());
     }
 
-    @Command(names = {"stafflist", "sl"}, weight = RankWeight.MOD)
+    @Command(names = {"stafflist", "sl"}, weight = RankWeight.MOD_TEST)
     public void staffList(CommandSource source) {
         Map<ServerInfo, List<Player>> staff = new HashMap<>();
 
@@ -241,7 +241,7 @@ public class ModerationCommands {
         source.sendMessage(Component.empty().append(Component.text("-----------------------------------", NamedTextColor.GRAY, TextDecoration.STRIKETHROUGH)));
     }
 
-    @Command(names = "send", weight = RankWeight.MOD)
+    @Command(names = "send", weight = RankWeight.MOD_TEST)
     public void send(CommandSource source, @Param(name = "joueur") Player target, @Param(name = "serveur") String serverName) {
         Player sender = (Player) source;
 
