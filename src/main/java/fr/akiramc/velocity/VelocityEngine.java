@@ -218,6 +218,7 @@ public class VelocityEngine {
         commandHandler.registerCommandWithSubCommands(new GuildCommand(this));
         commandHandler.registerCommandWithSubCommands(new RankCommand(this));
         commandHandler.registerCommandWithSubCommands(new CoinsCommand(this));
+        commandHandler.registerCommandWithSubCommands(new HostsCommand(this));
         commandHandler.registerCommandWithSubCommands(new AltsCommand(this));
         commandHandler.registerCommandWithSubCommands(new MaintenanceCommand(this));
 
