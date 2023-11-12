@@ -155,7 +155,7 @@ public class QueueThread extends Thread {
             api.getProtocolHandler().sendPacket(new QueueUpdatePacket(gameQueues, uhcQueues));
 
             try {
-                sleep(10 * 50L);
+                sleep(550L);
             } catch (InterruptedException ignored) {
             }
         }

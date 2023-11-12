@@ -60,13 +60,13 @@
         <dependency>
             <groupId>fr.akiramc</groupId>
             <artifactId>shared-client</artifactId>
-            <version>1.0.1</version>
+            <version>1.0.2</version>
             <scope>compile</scope>
         </dependency>
         <dependency>
             <groupId>fr.akiramc</groupId>
             <artifactId>shared-api</artifactId>
-            <version>1.0.1</version>
+            <version>1.0.2</version>
             <scope>compile</scope>
         </dependency>
     </dependencies>

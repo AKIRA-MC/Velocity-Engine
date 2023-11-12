@@ -305,8 +305,7 @@ public class GlobalListener {
         MaintenanceHandler maintenanceHandler = velocityEngine.getMaintenanceHandler();
 
         ServerPing serverPing = event.getPing();
-        ServerPing.Builder builder = serverPing.asBuilder()
-                .maximumPlayers(maintenanceHandler.getMaxPlayers());
+        ServerPing.Builder builder = serverPing.asBuilder().maximumPlayers(maintenanceHandler.getMaxPlayers());
         if (maintenanceHandler.getMaintenanceType() == MaintenanceType.SECURITY || maintenanceHandler.getRank().getWeight() > 0) {
             builder.version(new ServerPing.Version(ProtocolVersion.UNKNOWN.getProtocol(), "§cMaintenance"));
         }
