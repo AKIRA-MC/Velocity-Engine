@@ -20,6 +20,7 @@ import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.friend.ProfileFriend;
+import fr.akiramc.shared.profile.modules.rank.ProfileGrant;
 import fr.akiramc.shared.profile.modules.rank.ProfileRanks;
 import fr.akiramc.shared.profile.modules.twofactor.TwoFactorHandler;
 import fr.akiramc.shared.rank.Rank;
@@ -216,6 +217,18 @@ public class GlobalListener {
                         .append(Component.text(onlinePlayers, NamedTextColor.GREEN))
                         .append(Component.text(" ami(s) en ligne.", NamedTextColor.WHITE))
                         .build());
+            }
+
+            ProfileGrant activeGrant = profile.getRanks().getActiveGrant();
+            if(activeGrant.getRank().isModerator()){
+                int totalReports = velocityEngine.getClientAPI().getReportHandler().getReports().size();
+                if(totalReports > 0){
+                    player.sendMessage(CC.prefix()
+                            .append(Component.text("Vous avez un total de ", NamedTextColor.WHITE))
+                            .append(Component.text(totalReports, NamedTextColor.RED))
+                            .append(Component.text(" report(s) en attente.", NamedTextColor.WHITE))
+                            .build());
+                }
             }
         });
     }
