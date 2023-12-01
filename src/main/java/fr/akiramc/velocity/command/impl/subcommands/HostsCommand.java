@@ -30,6 +30,20 @@ public class HostsCommand {
         commandSource.sendMessage(CC.fromLegacyPrefix("Vous avez ajouté §a" + amount + "§f hosts à §a" + target.getUsername() + "§a."));
     }
 
+    @SubCommand(names = "set", weight = RankWeight.RESP)
+    public void setHosts(CommandSource commandSource, @Param(name = "player") Player target, @Param(name = "amount") int amount) {
+        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(target.getUniqueId());
+
+        if (profile == null) {
+            return;
+        }
+
+        profile.setHosts(amount);
+        velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
+
+        commandSource.sendMessage(CC.fromLegacyPrefix("Vous avez défini §a" + amount + "§f hosts à §a" + target.getUsername() + "§a."));
+    }
+
     @SubCommand(names = "remove", weight = RankWeight.RESP)
     public void removeHosts(CommandSource commandSource, @Param(name = "player") Player target, @Param(name = "amount") int amount) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(target.getUniqueId());

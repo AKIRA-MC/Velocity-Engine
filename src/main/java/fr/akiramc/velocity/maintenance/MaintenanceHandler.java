@@ -16,7 +16,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 public class MaintenanceHandler {
     private final VelocityEngine velocityEngine;
 
-    private MaintenanceType maintenanceType = MaintenanceType.RANK;
+    private MaintenanceType maintenanceType = MaintenanceType.SECURITY;
     private Rank rank;
 
     private int maxPlayers = 150;

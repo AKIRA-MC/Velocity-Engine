@@ -11,6 +11,7 @@ import com.velocitypowered.api.event.player.PlayerChatEvent;
 import com.velocitypowered.api.event.proxy.ProxyPingEvent;
 import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.proxy.Player;
+import com.velocitypowered.api.proxy.server.RegisteredServer;
 import com.velocitypowered.api.proxy.server.ServerPing;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
@@ -32,6 +33,8 @@ import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+
+import java.util.Optional;
 
 @RequiredArgsConstructor
 public class GlobalListener {
@@ -152,7 +155,30 @@ public class GlobalListener {
     // player must ONLY connect using 1.8
     @Subscribe(order = PostOrder.LAST)
     public void onPreLogin(LoginEvent event) {
-        if (event.getPlayer().getProtocolVersion() != ProtocolVersion.MINECRAFT_1_8) {
+        Player player = event.getPlayer();
+        ProtocolVersion protocolVersion = player.getProtocolVersion();
+
+        if (protocolVersion != ProtocolVersion.MINECRAFT_1_8) {
+            if (protocolVersion == ProtocolVersion.MINECRAFT_1_7_6) {
+                Optional<RegisteredServer> server = velocityEngine.getServer().getServer("Practice-1");
+                if (server.isEmpty()) {
+                    event.setResult(ResultedEvent.ComponentResult.denied(
+                            Component.text("Le Practice n'est pas disponible.", NamedTextColor.RED)
+                                    .append(Component.newline())
+                                    .append(Component.text("Veuillez réessayer plus tard.", NamedTextColor.RED))
+                                    .append(Component.newline())
+                                    .append(Component.newline())
+                                    .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur https://discord.gg/akiramc", NamedTextColor.RED))
+                    ));
+                    return;
+                }
+                player.createConnectionRequest(server.get()).fireAndForget();
+                player.sendMessage(CC.prefix().append(Component.text("Vous allez être redirigé vers le Practice.", NamedTextColor.GREEN)));
+                player.sendMessage(Component.text("⚠ ", NamedTextColor.DARK_RED)
+                        .append(Component.text("Si vous voulez accéder au reste du serveur, connectez-vous en 1.8.x.", NamedTextColor.RED)));
+                return;
+            }
+
             event.setResult(ResultedEvent.ComponentResult.denied(
                     Component.text("Vous devez vous connecter en 1.8.x.", NamedTextColor.RED)
                             .append(Component.newline())

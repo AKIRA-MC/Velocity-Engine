@@ -14,10 +14,10 @@ import java.util.Optional;
 public class PlayerType implements PType<Player> {
     @Override
     public Player transform(CommandSource sender, String source) {
-        if (sender instanceof Player && (source.equalsIgnoreCase("self") || source.equals(""))) {
+        if (sender instanceof Player && (source.equalsIgnoreCase("self") || source.isEmpty())) {
             return ((Player) sender);
         }
-        if (!(sender instanceof Player) && (source.equalsIgnoreCase("self") || source.equals(""))) {
+        if (!(sender instanceof Player) && (source.equalsIgnoreCase("self") || source.isEmpty())) {
             return (null);
         }
 

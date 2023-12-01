@@ -30,6 +30,20 @@ public class CoinsCommand {
         commandSource.sendMessage(CC.fromLegacyPrefix("Vous avez ajouté §a" + amount + "§f coins à §a" + target.getUsername() + "§a."));
     }
 
+    @SubCommand(names = "set", weight = RankWeight.RESP)
+    public void setCoins(CommandSource commandSource, @Param(name = "player") Player target, @Param(name = "amount") int amount) {
+        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(target.getUniqueId());
+
+        if (profile == null) {
+            return;
+        }
+
+        profile.setCoins(amount);
+        velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
+
+        commandSource.sendMessage(CC.fromLegacyPrefix("Vous avez défini §a" + amount + "§f coins à §a" + target.getUsername() + "§a."));
+    }
+
     @SubCommand(names = "remove", weight = RankWeight.RESP)
     public void removeCoins(CommandSource commandSource, @Param(name = "player") Player target, @Param(name = "amount") int amount) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(target.getUniqueId());

@@ -25,6 +25,20 @@ import java.util.UUID;
 public class WarnCommand {
     private final VelocityEngine velocityEngine;
 
+    @Command(names = "debugpunishments", weight = RankWeight.ADMIN)
+    public void debugPunishments(Player source, @Param(name = "joueur") Player target) {
+        Profile profile = API.getProfileHandler().getProfile(target.getUniqueId());
+
+        if (profile == null) {
+            source.sendMessage(CC.error("Ce joueur n'existe pas"));
+            return;
+        }
+
+        for (int i = 0; i < 100; i++) {
+            warnPlayer(source, target, "Debug");
+        }
+    }
+
     @Command(names = "warn", weight = RankWeight.MOD_TEST)
     public void warnPlayer(CommandSource source, @Param(name = "joueur") Player target, @Param(name = "raison", wildcard = true) String reason) {
         if (source instanceof Player player) {

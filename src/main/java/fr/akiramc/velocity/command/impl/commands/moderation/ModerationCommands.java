@@ -13,6 +13,7 @@ import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.Command;
 import fr.akiramc.velocity.command.annotations.Param;
 import fr.akiramc.velocity.util.CC;
+import io.netty.handler.codec.dns.AbstractDnsMessage;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;

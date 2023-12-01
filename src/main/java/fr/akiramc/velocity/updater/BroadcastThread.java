@@ -8,21 +8,23 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 
 public class BroadcastThread extends Thread {
-    public static final List<TextComponent.Builder> COMPONENTS = Arrays.asList(
-            Component.text()
-                    .append(Component.newline())
-                    .append(Component.text("┃ ", NamedTextColor.DARK_GRAY, TextDecoration.BOLD))
-                    .append(Component.text("Nous recherchons actuellement du personnel pour notre équipe de ", NamedTextColor.WHITE))
-                    .append(Component.text("modération", NamedTextColor.DARK_AQUA, TextDecoration.BOLD))
-                    .append(Component.text(".", NamedTextColor.WHITE))
-                    .append(Component.newline())
-                    .append(Component.text(" » ", NamedTextColor.DARK_GRAY))
-                    .append(Component.text("Cliques ici pour postuler", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
-                            .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.OPEN_URL, "https://akiramc.fr/recrutements")))
-                    .append(Component.newline())
+    public static final List<Collection<TextComponent.Builder>> COMPONENTS = List.of(
+            Arrays.asList(
+                    Component.text(),
+                    Component.text().append(Component.text("┃ ", NamedTextColor.DARK_GRAY, TextDecoration.BOLD))
+                            .append(Component.text("Nous recherchons actuellement du personnel pour notre équipe de ", NamedTextColor.WHITE))
+                            .append(Component.text("modération", NamedTextColor.DARK_AQUA, TextDecoration.BOLD))
+                            .append(Component.text(".", NamedTextColor.WHITE)),
+                    Component.text(),
+                    Component.text().append(Component.text(" » ", NamedTextColor.DARK_GRAY))
+                            .append(Component.text("Cliques ici pour postuler", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
+                                    .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.OPEN_URL, "https://akiramc.fr/recrutements"))),
+                    Component.text()
+            )
     );
 
     private final VelocityEngine velocityEngine;
@@ -42,8 +44,10 @@ public class BroadcastThread extends Thread {
                 index = 0;
             }
 
-            TextComponent.Builder component = COMPONENTS.get(index);
-            velocityEngine.getServer().sendMessage(component.build());
+            Collection<TextComponent.Builder> component = COMPONENTS.get(index);
+            for (TextComponent.Builder builder : component) {
+                velocityEngine.getServer().sendMessage(builder.build());
+            }
             index++;
 
             try {
