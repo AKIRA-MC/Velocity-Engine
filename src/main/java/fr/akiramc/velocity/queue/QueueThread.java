@@ -182,7 +182,7 @@ public class QueueThread extends Thread {
         return text.isEmpty() ? null : Component.text(text.toString());
     }
 
-    private boolean containsIgnoreCase(List<String> list, String string) {
+    private boolean containsIgnoreCase(Collection<String> list, String string) {
         return list.stream().anyMatch(s -> s.equalsIgnoreCase(string));
     }
 }
