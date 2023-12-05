@@ -108,6 +108,11 @@ public class BanCommand {
         }
 
         Profile profile = API.getProfileHandler().loadProfile(playerName);
+        if (profile == null) {
+            source.sendMessage(CC.error("Ce joueur n'existe pas."));
+            return;
+        }
+
         PunishmentHandler punishmentHandler = API.getPunishmentHandler();
         Punishment punishment = punishmentHandler.getActivePunishment(profile.getUniqueId(), PunishmentType.BAN);
         if (punishment == null) {

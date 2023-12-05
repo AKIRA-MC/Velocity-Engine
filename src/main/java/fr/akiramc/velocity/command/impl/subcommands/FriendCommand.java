@@ -194,13 +194,13 @@ public class FriendCommand {
             API.getProfileHandler().saveProfile(profile);
 
             player.sendMessage(CC.prefix()
-                    .append(Component.text("Vous êtes désormais amis avec ", NamedTextColor.WHITE))
+                    .append(Component.text("Vous êtes désormais ami avec ", NamedTextColor.WHITE))
                     .append(Component.text(profile.getName(), NamedTextColor.GREEN))
                     .append(Component.text(".", NamedTextColor.WHITE)));
 
             velocityEngine.getServer().getPlayer(profile.getUniqueId()).ifPresent(targetPlayer -> {
                 targetPlayer.sendMessage(CC.prefix()
-                        .append(Component.text("Vous êtes désormais amis avec ", NamedTextColor.WHITE))
+                        .append(Component.text("Vous êtes désormais ami avec ", NamedTextColor.WHITE))
                         .append(Component.text(playerProfile.getName(), NamedTextColor.GREEN))
                         .append(Component.text(".", NamedTextColor.WHITE)));
             });
