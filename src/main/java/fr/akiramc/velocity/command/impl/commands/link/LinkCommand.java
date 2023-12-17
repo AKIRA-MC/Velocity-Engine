@@ -67,7 +67,7 @@ public class LinkCommand {
         player.sendMessage(CC.prefix()
                 .append(Component.text("Copiez le code et suivez les instructions sur le channel ", NamedTextColor.WHITE))
                 .append(Component.text("#", NamedTextColor.GOLD))
-                .append(Component.text("link", NamedTextColor.YELLOW))
+                .append(Component.text("lier-son-compte", NamedTextColor.YELLOW))
                 .append(Component.text(".", NamedTextColor.WHITE)));
         player.sendMessage(CC.prefix()
                 .append(Component.text("Votre code est '", NamedTextColor.WHITE))

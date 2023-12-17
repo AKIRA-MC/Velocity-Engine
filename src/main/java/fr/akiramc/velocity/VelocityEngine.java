@@ -3,6 +3,7 @@ package fr.akiramc.velocity;
 import com.google.common.util.concurrent.ListeningScheduledExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.google.inject.Inject;
+import com.hazelcast.map.IMap;
 import com.velocitypowered.api.event.EventManager;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
@@ -129,7 +130,8 @@ public class VelocityEngine {
         MongoHandler mongoHandler = clientAPI.getMongoHandler();
 
         mongoHandler.getGuildCollection().findAll(ClientGuild.class).subscribe(clientGuild -> {
-            guildHandler.getGuilds().put(clientGuild.getId(), clientGuild);
+            IMap<UUID, ClientGuild> map = guildHandler.getGuilds();
+            map.put(clientGuild.getId(), clientGuild);
             guildHandler.getNameToId().put(clientGuild.getName().toLowerCase(), clientGuild.getId());
         });
     }

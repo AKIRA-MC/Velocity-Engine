@@ -102,10 +102,6 @@
                             <shadedPattern>fr.akiramc.injector.guava</shadedPattern>
                         </relocation>
                         <relocation>
-                            <pattern>com.hazelcast</pattern>
-                            <shadedPattern>fr.akiramc.injector.hazelcast</shadedPattern>
-                        </relocation>
-                        <relocation>
                             <pattern>org.redisson</pattern>
                             <shadedPattern>fr.akiramc.injector.redisson</shadedPattern>
                         </relocation>
