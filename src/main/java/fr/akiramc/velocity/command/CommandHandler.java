@@ -137,13 +137,13 @@ public class CommandHandler {
             if (paramAnnotation != null) {
                 Class<?> paramClass = method.getParameterTypes()[parameterIndex];
                 if (!this.typesMap.containsKey(paramClass)) {
-                    velocityEngine.getLogger().severe("[CoreCommandHandler] Class '" + paramClass.getSimpleName() + ".class' " +
+                    velocityEngine.getLogger().severe("[CommandHandler] Class '" + paramClass.getSimpleName() + ".class' " +
                             "does not have an assigned type adapter (did you register it?)");
                     return;
                 }
                 parameterData.add(new PData(paramAnnotation, paramClass));
             } else {
-                velocityEngine.getLogger().warning("[CoreCommandHandler] Method '" + method.getName() + "' has a parameter " +
+                velocityEngine.getLogger().warning("[CommandHandler] Method '" + method.getName() + "' has a parameter " +
                         "without a @Param annotation.");
                 return;
             }
