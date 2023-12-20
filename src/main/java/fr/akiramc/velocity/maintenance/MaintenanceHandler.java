@@ -40,7 +40,8 @@ public class MaintenanceHandler {
             }
 
             if (!profile.getRanks().hasPermission(rank.getWeight())) {
-                allPlayer.disconnect(CC.prefix().append(Component.text("Vous n'avez pas la permission de vous connecter au serveur.", NamedTextColor.RED)).build());
+                allPlayer.disconnect(CC.prefix().append(Component.text("Vous n'avez pas la permission de vous connecter au serveur.",
+                        NamedTextColor.RED)).build());
             }
         }
     }

@@ -1,6 +1,5 @@
 package fr.akiramc.velocity.command.parameter.defaults;
 
-
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.proxy.Player;
 import fr.akiramc.velocity.command.parameter.PType;
@@ -28,8 +27,9 @@ public class DoubleType implements PType<Double> {
 
             return (parsed);
         } catch (NumberFormatException exception) {
-            if (sender instanceof Player)
+            if (sender instanceof Player) {
                 sender.sendMessage(CC.error("Ce nombre n'est pas valide."));
+            }
             return (null);
         }
     }

@@ -13,7 +13,6 @@ import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.Command;
 import fr.akiramc.velocity.command.annotations.Param;
 import fr.akiramc.velocity.util.CC;
-import io.netty.handler.codec.dns.AbstractDnsMessage;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -73,14 +72,17 @@ public class ModerationCommands {
     }
 
     @Command(names = "glist", weight = RankWeight.MOD_TEST)
-    public void serverList(CommandSource source, @Param(name = "showall", baseValue = "--default--", tabCompleteFlags = "showall") String showall) {
-        source.sendMessage(Component.empty().append(Component.text("-----------------------------------", NamedTextColor.GRAY, TextDecoration.STRIKETHROUGH)));
-        source.sendMessage(CC.fromLegacyPrefix("Il y a un total de §a" + velocityEngine.getServer().getAllPlayers().size() + " §fjoueurs en ligne pour un total de §a" +
-                velocityEngine.getServer().getAllServers().size() + " §fserveurs."));
+    public void serverList(CommandSource source, @Param(name = "showall", baseValue = "default", tabCompleteFlags = "showall") String showall) {
+        source.sendMessage(Component.empty().append(Component.text("-----------------------------------",
+                NamedTextColor.GRAY, TextDecoration.STRIKETHROUGH)));
+        source.sendMessage(CC.fromLegacyPrefix("Il y a un total de §a" + velocityEngine.getServer().getAllPlayers().size() +
+                " §fjoueurs en ligne pour un total de §a" + velocityEngine.getServer().getAllServers().size() + " §fserveurs."));
+
         TextComponent.Builder servers = CC.prefix();
 
         boolean all = showall.equalsIgnoreCase("showall");
         boolean first = true;
+
         for (RegisteredServer allServer : velocityEngine.getServer().getAllServers()) {
             if (!first) {
                 if (!all) {
@@ -92,9 +94,9 @@ public class ModerationCommands {
                 first = false;
             }
 
-            HoverEvent<Component> hoverEvent = HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.fromLegacyPrefix("§aCliquez pour vous connecter sur ce serveur"));
+            HoverEvent<Component> hoverEvent = HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.fromLegacyPrefix(
+                    "§aCliquez pour vous connecter sur ce serveur"));
             ClickEvent clickEvent = ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/server " + allServer.getServerInfo().getName());
-
 
             if (!all) {
                 servers.append(Component.text(allServer.getServerInfo().getName())
@@ -116,9 +118,12 @@ public class ModerationCommands {
                             Profile p1 = API.getProfileHandler().getProfile(o1.getUniqueId());
                             Profile p2 = API.getProfileHandler().getProfile(o2.getUniqueId());
 
-                            if (p1 == null || p2 == null) return 0;
+                            if (p1 == null || p2 == null) {
+                                return 0;
+                            }
 
-                            return Integer.compare(p2.getRanks().getActiveGrant().getRank().getWeight(), p1.getRanks().getActiveGrant().getRank().getWeight());
+                            return Integer.compare(p2.getRanks().getActiveGrant().getRank().getWeight(),
+                                    p1.getRanks().getActiveGrant().getRank().getWeight());
                         })
                         .map(player -> {
                             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
@@ -136,12 +141,14 @@ public class ModerationCommands {
         }
 
         source.sendMessage(servers.build());
-        source.sendMessage(Component.empty().append(Component.text("-----------------------------------", NamedTextColor.GRAY, TextDecoration.STRIKETHROUGH)));
+        source.sendMessage(Component.empty().append(Component.text("-----------------------------------",
+                NamedTextColor.GRAY, TextDecoration.STRIKETHROUGH)));
     }
 
     @Command(names = "build", weight = RankWeight.STAFF)
     public void build(CommandSource commandSource) {
-        velocityEngine.getServer().getServer("Build").ifPresent(registeredServer -> ((Player) commandSource).createConnectionRequest(registeredServer).fireAndForget());
+        velocityEngine.getServer().getServer("Build").ifPresent(registeredServer -> ((Player) commandSource)
+                .createConnectionRequest(registeredServer).fireAndForget());
         commandSource.sendMessage(CC.prefix().append(Component.text("Vous avez été téléporté sur le serveur ", NamedTextColor.WHITE))
                 .append(Component.text("build", NamedTextColor.YELLOW))
                 .append(Component.text(".", NamedTextColor.WHITE))
@@ -170,7 +177,8 @@ public class ModerationCommands {
     public void broadcast(CommandSource source, @Param(name = "message", wildcard = true) String message) {
         Profile profile = source instanceof Player player ? API.getProfileHandler().getProfile(player.getUniqueId()) : null;
         Rank currentRank = profile == null ? null : profile.getRanks().getActiveGrant().getRank();
-        String prefixFormat = profile == null ? "§cConsole" : currentRank.getPrefix() + (currentRank.isSpaceAfterPrefix() ? " " : "") + profile.getName();
+        String prefixFormat = profile == null ? "§cConsole" : currentRank.getPrefix() +
+                (currentRank.isSpaceAfterPrefix() ? " " : "") + profile.getName();
 
         velocityEngine.getServer().sendMessage(Component.empty());
         velocityEngine.getServer().sendMessage(CC.prefix()
@@ -206,7 +214,8 @@ public class ModerationCommands {
             staff.put(serverInfo, players);
         }
 
-        source.sendMessage(Component.empty().append(Component.text("-----------------------------------", NamedTextColor.GRAY, TextDecoration.STRIKETHROUGH)));
+        source.sendMessage(Component.empty().append(Component.text("-----------------------------------",
+                NamedTextColor.GRAY, TextDecoration.STRIKETHROUGH)));
         source.sendMessage(CC.fromLegacyPrefix("Il y a un total de §a" + staff.size() + " §fserveurs avec du staff en ligne."));
         source.sendMessage(Component.empty());
         for (Map.Entry<ServerInfo, List<Player>> entry : staff.entrySet()) {
@@ -217,7 +226,8 @@ public class ModerationCommands {
                     .append(Component.text("]", NamedTextColor.DARK_GRAY))
                     .append(Component.text(" » ", NamedTextColor.DARK_GRAY));
 
-            HoverEvent<Component> hoverEvent = HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.fromLegacyPrefix("§aCliquez pour vous connecter sur ce serveur"));
+            HoverEvent<Component> hoverEvent = HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT,
+                    CC.fromLegacyPrefix("§aCliquez pour vous connecter sur ce serveur"));
             ClickEvent clickEvent = ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/server " + entry.getKey().getName());
             builder.hoverEvent(hoverEvent).clickEvent(clickEvent);
 
@@ -231,7 +241,8 @@ public class ModerationCommands {
                         }
 
                         boolean isStaff = profile.isStaff();
-                        return (isStaff ? "§8[§cS§8]" : "") + profile.getRanks().getActiveGrant().getRank().getPrefix().substring(0, 2) + player.getUsername();
+                        return (isStaff ? "§8[§cS§8]" : "") + profile.getRanks().getActiveGrant().getRank().getPrefix().substring(0, 2) +
+                                player.getUsername();
                     })
                     .filter(Objects::nonNull)
                     .collect(Collectors.joining("§7,§f "))
@@ -239,7 +250,8 @@ public class ModerationCommands {
 
             source.sendMessage(builder.build());
         }
-        source.sendMessage(Component.empty().append(Component.text("-----------------------------------", NamedTextColor.GRAY, TextDecoration.STRIKETHROUGH)));
+        source.sendMessage(Component.empty().append(Component.text("-----------------------------------",
+                NamedTextColor.GRAY, TextDecoration.STRIKETHROUGH)));
     }
 
     @Command(names = "send", weight = RankWeight.MOD_TEST)

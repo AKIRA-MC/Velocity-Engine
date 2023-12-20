@@ -1,5 +1,6 @@
 package fr.akiramc.velocity.listeners;
 
+import com.velocitypowered.api.event.Continuation;
 import com.velocitypowered.api.event.PostOrder;
 import com.velocitypowered.api.event.ResultedEvent;
 import com.velocitypowered.api.event.Subscribe;
@@ -41,27 +42,26 @@ import java.util.Optional;
 public class GlobalListener {
     private final VelocityEngine velocityEngine;
 
-    // urgent do not uncomment
-//    @Subscribe(order = PostOrder.LAST)
-//    public void onPreLogin(LoginEvent event, Continuation continuation) {
-//        String ip = event.getPlayer().getRemoteAddress().getAddress().getHostAddress();
-//        ClientAPI client = velocityEngine.getClientAPI();
-//
-//
-//        client.getAntiVPNHandler().checkIp(event.getPlayer().getUniqueId(), ip, result -> {
-//            if (result.isVPN()) {
-//                event.setResult(ResultedEvent.ComponentResult.denied(
-//                        Component.text("Les VPNs et Proxys ne sont pas autorisés sur le serveur.", NamedTextColor.RED)
-//                                .append(Component.newline())
-//                                .append(Component.text("Veuillez désactiver votre VPN ou Proxy et réessayer.", NamedTextColor.GRAY))
-//                                .append(Component.newline())
-//                                .append(Component.newline())
-//                                .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur https://discord.akiramc.fr.", NamedTextColor.GRAY))
-//                ));
-//            }
-//        });
-//        continuation.resume();
-//    }
+    @Subscribe(order = PostOrder.LAST)
+    public void onPreLogin(LoginEvent event, Continuation continuation) {
+        String ip = event.getPlayer().getRemoteAddress().getAddress().getHostAddress();
+        ClientAPI client = velocityEngine.getClientAPI();
+
+        client.getAntiVPNHandler().checkIp(event.getPlayer().getUniqueId(), ip, result -> {
+            if (result.isVPN()) {
+                event.setResult(ResultedEvent.ComponentResult.denied(
+                        Component.text("Les VPNs et Proxys ne sont pas autorisés sur le serveur.", NamedTextColor.RED)
+                                .append(Component.newline())
+                                .append(Component.text("Veuillez désactiver votre VPN ou Proxy et réessayer.", NamedTextColor.GRAY))
+                                .append(Component.newline())
+                                .append(Component.newline())
+                                .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur " +
+                                        "https://discord.akiramc.fr.", NamedTextColor.GRAY))
+                ));
+            }
+        });
+        continuation.resume();
+    }
 
     @Subscribe
     public void onCommand(CommandExecuteEvent event) {
@@ -126,29 +126,30 @@ public class GlobalListener {
                             return;
                         }
 
-                        velocityEngine.getLogger().info("Loaded guild " + guild.getName() + " with unique id " + guild.getId().toString() + ".");
+                        velocityEngine.getLogger().info("Loaded guild " + guild.getName() + " with unique id " +
+                                guild.getId().toString() + ".");
                         guildHandler.getLoadedGuildsMap().put(guild.getId(), guild);
                     });
                 }
             }
         } else {
-            System.out.println("Creating profile for " + player.getUsername());
-            profile = profileHandler.createProfile(player.getUniqueId(), player.getUsername(), true, player.getRemoteAddress().getAddress().getHostAddress());
-
-            velocityEngine.getLogger().info("Created profile " + profile.getName() + " with success.");
+            profile = profileHandler.createProfile(player.getUniqueId(), player.getUsername(), true,
+                    player.getRemoteAddress().getAddress().getHostAddress());
         }
 
         ProfileRanks ranks = profile.getRanks();
         MaintenanceHandler maintenanceHandler = velocityEngine.getMaintenanceHandler();
         if ((maintenanceHandler.getMaintenanceType() == MaintenanceType.SECURITY && !ranks.hasPermission(999)) ||
-                (maintenanceHandler.getMaintenanceType() == MaintenanceType.RANK && !ranks.hasPermission(maintenanceHandler.getRank().getWeight()))) {
+                (maintenanceHandler.getMaintenanceType() == MaintenanceType.RANK &&
+                        !ranks.hasPermission(maintenanceHandler.getRank().getWeight()))) {
             event.setResult(ResultedEvent.ComponentResult.denied(
                     Component.text("Le serveur est actuellement en maintenance.", NamedTextColor.RED)
                             .append(Component.newline())
                             .append(Component.text("Veuillez réessayer plus tard.", NamedTextColor.RED))
                             .append(Component.newline())
                             .append(Component.newline())
-                            .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur https://discord.gg/akiramc", NamedTextColor.RED))
+                            .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur " +
+                                    "https://discord.gg/akiramc", NamedTextColor.RED))
             ));
         }
     }
@@ -169,14 +170,15 @@ public class GlobalListener {
                                     .append(Component.text("Veuillez réessayer plus tard.", NamedTextColor.RED))
                                     .append(Component.newline())
                                     .append(Component.newline())
-                                    .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur https://discord.gg/akiramc", NamedTextColor.RED))
+                                    .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez " +
+                                            "contactez le support sur https://discord.gg/akiramc", NamedTextColor.RED))
                     ));
                     return;
                 }
                 player.createConnectionRequest(server.get()).fireAndForget();
                 player.sendMessage(CC.prefix().append(Component.text("Vous allez être redirigé vers le Practice.", NamedTextColor.GREEN)));
-                player.sendMessage(Component.text("⚠ ", NamedTextColor.DARK_RED)
-                        .append(Component.text("Si vous voulez accéder au reste du serveur, connectez-vous en 1.8.x.", NamedTextColor.RED)));
+                player.sendMessage(Component.text("⚠ ", NamedTextColor.DARK_RED).append(Component.text("Si vous voulez accéder au reste " +
+                        "du serveur, connectez-vous en 1.8.x.", NamedTextColor.RED)));
                 return;
             }
 
@@ -186,7 +188,8 @@ public class GlobalListener {
                             .append(Component.text("Veuillez changer de version et réessayer.", NamedTextColor.GRAY))
                             .append(Component.newline())
                             .append(Component.newline())
-                            .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur https://discord.gg/akiramc", NamedTextColor.GRAY))
+                            .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le " +
+                                    "support sur https://discord.gg/akiramc", NamedTextColor.GRAY))
             ));
         }
     }
@@ -203,7 +206,8 @@ public class GlobalListener {
         Rank rank = profile.getRanks().getActiveGrant().getRank();
 
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.fromLegacy(" §6§l✦ §e§lAKIRA §7§l┃ §fBienvenue §7" + rank.getPrefix() + (rank.isSpaceAfterPrefix() ? " " : "") + player.getUsername() + " §f!"));
+        player.sendMessage(CC.fromLegacy(" §6§l✦ §e§lAKIRA §7§l┃ §fBienvenue §7" + rank.getPrefix() + (rank.isSpaceAfterPrefix() ? " " : "") +
+                player.getUsername() + " §f!"));
         player.sendMessage(Component.empty());
         player.sendMessage(CC.fromLegacy("  §9§l┃ §fDiscord : §9discord.gg/akiramc"));
         player.sendMessage(CC.fromLegacy("  §b§l┃ §fTwitter : §b@AkiraServ"));
@@ -246,9 +250,9 @@ public class GlobalListener {
             }
 
             ProfileGrant activeGrant = profile.getRanks().getActiveGrant();
-            if(activeGrant.getRank().isModerator()){
+            if (activeGrant.getRank().isModerator()) {
                 int totalReports = velocityEngine.getClientAPI().getReportHandler().getReports().size();
-                if(totalReports > 0){
+                if (totalReports > 0) {
                     player.sendMessage(CC.prefix()
                             .append(Component.text("Vous avez un total de ", NamedTextColor.WHITE))
                             .append(Component.text(totalReports, NamedTextColor.RED))

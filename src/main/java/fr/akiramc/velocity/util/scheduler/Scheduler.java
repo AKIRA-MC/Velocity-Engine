@@ -87,8 +87,8 @@ public interface Scheduler {
             }
 
             return switch (type) {
-                case TIMER ->
-                        VelocityEngine.getInstance().getSchedulerHandler().runTaskTimer(runnable, period, time, schedulers.toArray(new AbstractScheduler[0]));
+                case TIMER -> VelocityEngine.getInstance().getSchedulerHandler().runTaskTimer(runnable, period, time,
+                        schedulers.toArray(new AbstractScheduler[0]));
                 case LATER -> VelocityEngine.getInstance().getSchedulerHandler().runTaskLater(runnable, time);
             };
         }

@@ -94,7 +94,8 @@ public class RankCommand {
         rank.setAdministrator(!rank.isAdministrator());
         rankHandler.updateRank(rank);
 
-        commandSource.sendMessage(CC.fromLegacyPrefix("Le grade §e" + rank.getId() + " §fa été défini comme " + (rank.isAdministrator() ? "§aadministrateur" : "§cnon administrateur§f") + "."));
+        commandSource.sendMessage(CC.fromLegacyPrefix("Le grade §e" + rank.getId() + " §fa été défini comme " +
+                (rank.isAdministrator() ? "§aadministrateur" : "§cnon administrateur§f") + "."));
     }
 
     @SubCommand(names = "togglemod", weight = RankWeight.ADMIN)
@@ -104,7 +105,8 @@ public class RankCommand {
         rank.setModerator(!rank.isModerator());
         rankHandler.updateRank(rank);
 
-        commandSource.sendMessage(CC.fromLegacyPrefix("Le grade §e" + rank.getId() + " §fa été défini comme " + (rank.isModerator() ? "§amodérateur" : "§cnon modérateur§f") + "."));
+        commandSource.sendMessage(CC.fromLegacyPrefix("Le grade §e" + rank.getId() + " §fa été défini comme " +
+                (rank.isModerator() ? "§amodérateur" : "§cnon modérateur§f") + "."));
     }
 
     @SubCommand(names = "toggleunlimitedhosts", weight = RankWeight.ADMIN)
@@ -114,7 +116,8 @@ public class RankCommand {
         rank.setUnlimitedHosts(!rank.isUnlimitedHosts());
         rankHandler.updateRank(rank);
 
-        commandSource.sendMessage(CC.fromLegacyPrefix("Le grade §e" + rank.getId() + " §fa été défini comme " + (rank.isUnlimitedHosts() ? "§aillimité" : "§cnon illimité§f") + "."));
+        commandSource.sendMessage(CC.fromLegacyPrefix("Le grade §e" + rank.getId() + " §fa été défini comme " +
+                (rank.isUnlimitedHosts() ? "§aillimité" : "§cnon illimité§f") + "."));
     }
 
     @SubCommand(names = "toggleinvisibility", weight = RankWeight.ADMIN)
@@ -124,7 +127,8 @@ public class RankCommand {
         rank.setInvisible(!rank.isInvisible());
         rankHandler.updateRank(rank);
 
-        commandSource.sendMessage(CC.fromLegacyPrefix("Le grade §e" + rank.getId() + " §fa été défini comme " + (rank.isInvisible() ? "§ainvisible" : "§cvisible§f") + "."));
+        commandSource.sendMessage(CC.fromLegacyPrefix("Le grade §e" + rank.getId() + " §fa été défini comme " +
+                (rank.isInvisible() ? "§ainvisible" : "§cvisible§f") + "."));
     }
 
     @SubCommand(names = "setweight", weight = RankWeight.ADMIN)

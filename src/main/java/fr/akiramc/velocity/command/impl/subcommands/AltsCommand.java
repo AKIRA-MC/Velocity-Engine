@@ -43,7 +43,8 @@ public class AltsCommand {
     }
 
     @SubCommand(names = "remove", weight = RankWeight.ADMIN, async = true)
-    public void removeAlt(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String player, @Param(name = "alt", shouldTabCompletePlayers = true) String altName) {
+    public void removeAlt(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String player,
+                          @Param(name = "alt", shouldTabCompletePlayers = true) String altName) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().loadProfile(player);
 
         if (profile == null) {

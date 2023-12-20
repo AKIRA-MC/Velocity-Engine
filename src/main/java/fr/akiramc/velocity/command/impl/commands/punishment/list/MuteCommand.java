@@ -28,7 +28,9 @@ public class MuteCommand {
     private final VelocityEngine velocityEngine;
 
     @Command(names = {"mute", "tempmute"}, description = "Muter un joueur", weight = RankWeight.MOD_TEST)
-    public void mutePlayer(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String playerName, @Param(name = "duration") String durationString,
+    public void mutePlayer(CommandSource source,
+                           @Param(name = "joueur", shouldTabCompletePlayers = true) String playerName,
+                           @Param(name = "duration") String durationString,
                            @Param(name = "raison", wildcard = true) String reason) {
         if (source instanceof Player player) {
             Profile playerProfile = API.getProfileHandler().getProfile(player.getUniqueId());
@@ -85,7 +87,8 @@ public class MuteCommand {
                 .append(Component.text(") ", NamedTextColor.WHITE))
                 .append(Component.text("Cette sanction a une durée ", NamedTextColor.WHITE))
                 .append(Component.text(punishment.getDuration() == -1L ? "" : "de ", NamedTextColor.WHITE))
-                .append(Component.text(punishment.getDuration() == -1L ? "permanente" : TimeUtil.compactedDuration(punishment.getDuration()), NamedTextColor.DARK_AQUA))
+                .append(Component.text(punishment.getDuration() == -1L ? "permanente" :
+                        TimeUtil.compactedDuration(punishment.getDuration()), NamedTextColor.DARK_AQUA))
                 .append(Component.text(" (", NamedTextColor.GRAY))
                 .append(Component.text(punishment.getReason(), NamedTextColor.DARK_AQUA))
                 .append(Component.text(")", NamedTextColor.GRAY)));

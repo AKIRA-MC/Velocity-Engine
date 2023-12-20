@@ -1,6 +1,5 @@
 package fr.akiramc.velocity.queue;
 
-import com.github.retrooper.packetevents.protocol.item.enchantment.Enchantment;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.server.ServerHandler;
 import fr.akiramc.shared.server.bukkit.impl.game.GameServerData;
@@ -71,7 +70,8 @@ public class QueueThread extends Thread {
                     api.getServerHandler().createServer(clientQueue.getId(), (port, serverName) ->
                             new Scheduler.Builder()
                                     .asTimerTask(20L)
-                                    .addSupplierCanceller(() -> serverHandler.getServer(port) != null, () -> clientQueue.setServerInCreation(false))
+                                    .addSupplierCanceller(() -> serverHandler.getServer(port) != null, () ->
+                                            clientQueue.setServerInCreation(false))
                                     .run());
                 }
 
@@ -124,7 +124,8 @@ public class QueueThread extends Thread {
                             continue;
                         }
 
-                        if (!server.getHostUniqueId().equals(player.getUniqueId()) && !containsIgnoreCase(server.getWhitelist(), player.getName())) {
+                        if (!server.getHostUniqueId().equals(player.getUniqueId())
+                                && !containsIgnoreCase(server.getWhitelist(), player.getName())) {
                             continue;
                         }
 
@@ -135,7 +136,8 @@ public class QueueThread extends Thread {
                     continue;
                 }
 
-                if ((server.getStatus() == UHCStatus.STARTING || server.getStatus() == UHCStatus.WAITING) && server.getOnlinePlayers() >= server.getMaxPlayers()) {
+                if ((server.getStatus() == UHCStatus.STARTING || server.getStatus() == UHCStatus.WAITING)
+                        && server.getOnlinePlayers() >= server.getMaxPlayers()) {
                     continue;
                 }
 

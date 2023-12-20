@@ -27,7 +27,9 @@ public class BanCommand {
     private final VelocityEngine velocityEngine;
 
     @Command(names = {"ban", "tempban"}, weight = RankWeight.MOD)
-    public void banPlayer(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String playerName, @Param(name = "duration") String durationString,
+    public void banPlayer(CommandSource source,
+                          @Param(name = "joueur", shouldTabCompletePlayers = true) String playerName,
+                          @Param(name = "duration") String durationString,
                           @Param(name = "raison", wildcard = true) String reason) {
         if (source instanceof Player player) {
             Profile playerProfile = API.getProfileHandler().getProfile(player.getUniqueId());
@@ -70,7 +72,8 @@ public class BanCommand {
         Punishment punishment = punishmentHandler.createPunishment(PunishmentType.BAN, profile.getUniqueId(), executor, reason, duration);
         punishmentHandler.addPunishment(punishment);
 
-        velocityEngine.getServer().getPlayer(profile.getUniqueId()).ifPresent(player -> player.disconnect(velocityEngine.getStaffHandler().getBanComponent(player.getUniqueId(), punishment)));
+        velocityEngine.getServer().getPlayer(profile.getUniqueId()).ifPresent(player ->
+                player.disconnect(velocityEngine.getStaffHandler().getBanComponent(player.getUniqueId(), punishment)));
 
         HoverEvent<Component> hoverEvent = HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, Component.empty()
                 .append(Component.text("(", NamedTextColor.WHITE))
@@ -78,7 +81,8 @@ public class BanCommand {
                 .append(Component.text(") ", NamedTextColor.WHITE))
                 .append(Component.text("Cette sanction a une durée ", NamedTextColor.WHITE))
                 .append(Component.text(duration == -1L ? "" : "de ", NamedTextColor.WHITE))
-                .append(Component.text(duration == -1L ? "permanente" : TimeUtil.compactedDuration(punishment.getDuration()), NamedTextColor.RED))
+                .append(Component.text(duration == -1L ? "permanente" :
+                        TimeUtil.compactedDuration(punishment.getDuration()), NamedTextColor.RED))
                 .append(Component.text(" (", NamedTextColor.GRAY))
                 .append(Component.text(punishment.getReason(), NamedTextColor.RED))
                 .append(Component.text(")", NamedTextColor.GRAY)));

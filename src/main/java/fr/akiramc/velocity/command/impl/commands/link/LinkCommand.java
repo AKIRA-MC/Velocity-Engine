@@ -38,7 +38,8 @@ public class LinkCommand {
 
         new Scheduler.Builder()
                 .asLaterTask(40)
-                .asTask(() -> player.disconnect(CC.prefix().append(Component.text("Vous avez bien été délié de votre compte Discord.", NamedTextColor.GREEN)).build()))
+                .asTask(() -> player.disconnect(CC.prefix().append(
+                        Component.text("Vous avez bien été délié de votre compte Discord.", NamedTextColor.GREEN)).build()))
                 .run();
     }
 

@@ -106,7 +106,5 @@ public class WarnCommand {
                 .append(Component.text("(", NamedTextColor.WHITE).hoverEvent(hoverEvent))
                 .append(Component.text("!", NamedTextColor.GREEN, TextDecoration.BOLD).hoverEvent(hoverEvent))
                 .append(Component.text(")", NamedTextColor.WHITE).hoverEvent(hoverEvent)));
-
-
     }
 }

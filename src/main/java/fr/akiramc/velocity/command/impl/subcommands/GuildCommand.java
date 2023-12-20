@@ -239,7 +239,8 @@ public class GuildCommand {
     }
 
     @SubCommand(names = {"info", "list"}, description = "Information d'une guilde")
-    public void seeGuildInformation(Player sender, @Param(name = "nom/joueur", shouldTabCompletePlayers = true, baseValue = "$self") String name) {
+    public void seeGuildInformation(Player sender,
+                                    @Param(name = "nom/joueur", shouldTabCompletePlayers = true, baseValue = "$self") String name) {
         if (name.equals("$self")) {
             Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(sender.getUniqueId());
             if (profile.getGuild() == null) {
@@ -466,7 +467,8 @@ public class GuildCommand {
     }
 
     @SubCommand(names = "settag", description = "Changer le tag d'un membre")
-    public void setTag(Player sender, @Param(name = "membre", shouldTabCompletePlayers = true) String member, @Param(name = "tag", wildcard = true) String tag) {
+    public void setTag(Player sender, @Param(name = "membre", shouldTabCompletePlayers = true) String member,
+                       @Param(name = "tag", wildcard = true) String tag) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(sender.getUniqueId());
         Guild guild = profile.getGuild();
 

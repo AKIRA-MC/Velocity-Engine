@@ -27,11 +27,9 @@ public class MessageCommands {
         Profile playerProfile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
         Profile targetProfile = velocityEngine.getClientAPI().getProfileHandler().getProfile(target.getUniqueId());
 
-        if (playerProfile == null || targetProfile == null) {
+        if (playerProfile == null || targetProfile == null || isMessageBlocked(player, playerProfile, targetProfile)) {
             return;
         }
-
-        if (isMessageBlocked(player, playerProfile, targetProfile)) return;
 
         VelocityPlayer velocityPlayer = velocityEngine.getPlayerHandler().getPlayer(player);
         VelocityPlayer velocityTarget = velocityEngine.getPlayerHandler().getPlayer(target);

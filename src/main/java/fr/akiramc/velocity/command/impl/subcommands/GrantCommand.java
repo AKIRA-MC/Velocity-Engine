@@ -16,10 +16,6 @@ import fr.akiramc.velocity.command.annotations.Param;
 import fr.akiramc.velocity.command.annotations.SubCommand;
 import fr.akiramc.velocity.util.CC;
 import lombok.RequiredArgsConstructor;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.event.HoverEvent;
 
 import java.util.UUID;
 
@@ -29,7 +25,10 @@ public class GrantCommand {
     private final VelocityEngine engine;
 
     @SubCommand(names = "add", description = "Ajouter un grade", weight = RankWeight.RESP)
-    public void addGrant(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String targetName, @Param(name = "rank") Rank rank, @Param(name = "duration") String durationString, @Param(name = "raison", baseValue = "Aucune raison", wildcard = true) String reason) {
+    public void addGrant(CommandSource source,
+                         @Param(name = "joueur", shouldTabCompletePlayers = true) String targetName,
+                         @Param(name = "rank") Rank rank, @Param(name = "duration") String durationString,
+                         @Param(name = "raison", baseValue = "Aucune raison", wildcard = true) String reason) {
         long duration = TimeUtil.getDuration(durationString);
 
         if (source instanceof Player player) {
@@ -66,7 +65,9 @@ public class GrantCommand {
     }
 
     @SubCommand(names = "remove", description = "Supprimer un grade à un joueur", weight = RankWeight.RESP)
-    public void removeGrant(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String targetName, @Param(name = "id") String id) {
+    public void removeGrant(CommandSource source,
+                            @Param(name = "joueur", shouldTabCompletePlayers = true) String targetName,
+                            @Param(name = "id") String id) {
         ProfileHandler profileHandler = API.getProfileHandler();
         profileHandler.loadProfile(targetName, profile -> {
             if (profile == null) {
@@ -97,34 +98,7 @@ public class GrantCommand {
 
     @SubCommand(names = "list", description = "Liste des grades d'un joueur", weight = RankWeight.RESP)
     public void listGrants(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String targetName) {
-        /*API.getProfileHandler().loadProfile(targetName, profile -> {
-            if (profile == null) {
-                source.sendMessage(CC.error("Impossible de charger le profil de ce joueur."));
-                return;
-            }
-
-            if (profile.getRanks().getAllGrants().isEmpty()) {
-                source.sendMessage(CC.error("Ce joueur n'a aucun grade."));
-                return;
-            }
-
-            source.sendMessage(Component.empty());
-            source.sendMessage(CC.fromLegacy(" §6§l┃§e §lGrants §7§o" + profile.getName() + "§7 » §f" + profile.getRanks().getAllGrants().size()));
-            source.sendMessage(Component.empty());
-            for (ProfileGrant profileGrant : profile.getRanks().getAllGrants()) {
-                Rank rank = API.getRankHandler().getRank(profileGrant.getRankId());
-
-                TextComponent.Builder text = Component.text();
-                text.append(CC.fromLegacy(" §f▪ " + (profileGrant.isActive() ? "§a" : "§c") + rank.getName() + " §8- §f" + TimeUtil.getReallyNiceTime(profileGrant.getDuration())));
-                text.hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.fromLegacyPrefix("Cliquez-ici pour §csupprimer§f.")));
-                text.clickEvent(ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/grant remove " + profile.getName() + " " + profileGrant.getId()));
-
-                source.sendMessage(text.build());
-            }
-            source.sendMessage(Component.empty());
-        });*/
-
-        if(!(source instanceof Player player)) {
+        if (!(source instanceof Player player)) {
             source.sendMessage(CC.error("Vous devez être un joueur pour utiliser cette commande."));
             return;
         }
@@ -142,7 +116,6 @@ public class GrantCommand {
             }
 
             API.getProtocolHandler().sendPacket(new GrantListMenuPacket(player.getUniqueId(), targetName));
-
         });
     }
 }

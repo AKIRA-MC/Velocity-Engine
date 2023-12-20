@@ -51,8 +51,8 @@ public class VelocityCommand implements SimpleCommand {
         commandManager.register(commandMeta, this);
     }
 
-    @Override
     @SneakyThrows
+    @Override
     public void execute(Invocation invocation) {
         List<Object> parameters = new ArrayList<>();
         CommandSource commandSource = invocation.source();
@@ -69,13 +69,13 @@ public class VelocityCommand implements SimpleCommand {
                 commandSource.sendMessage(CC.error("This command can only be executed as a player."));
                 return;
             }
-
             parameters.add(commandSource);
-        } else parameters.add(commandSource);
+        } else {
+            parameters.add(commandSource);
+        }
 
         if (commandSource instanceof Player player) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-
             if (!profile.getRanks().hasPermission(command.weight())) {
                 player.sendMessage(handler.getPermissionMessage());
                 return;
@@ -87,18 +87,15 @@ public class VelocityCommand implements SimpleCommand {
         if (method.getParameterTypes().length > 1) {
             for (int index = 1; index < method.getParameterTypes().length; index++) {
                 Param param = null;
-
                 for (Annotation annotation : method.getParameterAnnotations()[index]) {
                     if (annotation instanceof Param) {
                         param = (Param) annotation;
                         break;
                     }
                 }
-
                 if (param == null) {
                     return;
                 }
-
                 if (args.length == 0) {
                     boolean bool = false;
                     int i = 0;
@@ -109,7 +106,8 @@ public class VelocityCommand implements SimpleCommand {
                                 if (param.baseValue().equalsIgnoreCase("")) {
                                     bool = true;
                                 } else {
-                                    parameters.add(handler.getTypesMap().get(method.getParameterTypes()[i]).transform(commandSource, param.baseValue()));
+                                    parameters.add(handler.getTypesMap().get(method.getParameterTypes()[i])
+                                            .transform(commandSource, param.baseValue()));
                                 }
                             }
                         }
@@ -122,7 +120,7 @@ public class VelocityCommand implements SimpleCommand {
                             for (Annotation annotation : annotations) {
                                 if (annotation instanceof Param) {
                                     param = (Param) annotation;
-                                    usage.append(!param.baseValue().equals("") ? '[' + param.name() + ']' : '<' + param.name() + '>').append(" ");
+                                    usage.append(!param.baseValue().isEmpty() ? '[' + param.name() + ']' : '<' + param.name() + '>').append(" ");
                                 }
                             }
                         }
@@ -137,14 +135,15 @@ public class VelocityCommand implements SimpleCommand {
                         return;
                     }
                 } else {
-                    if (args.length <= index - 1 || args[index - 1] == null || args[index - 1].equals("")) {
+                    if (args.length <= index - 1 || args[index - 1] == null || args[index - 1].isEmpty()) {
                         if (param.baseValue().equalsIgnoreCase("")) {
                             StringBuilder usage = new StringBuilder();
                             for (Annotation[] annotations : method.getParameterAnnotations()) {
                                 for (Annotation annotation : annotations) {
                                     if (annotation instanceof Param) {
                                         param = (Param) annotation;
-                                        usage.append(!param.baseValue().equals("") ? '[' + param.name() + ']' : '<' + param.name() + '>').append(" ");
+                                        usage.append(!param.baseValue().isEmpty() ? '[' + param.name() + ']' : '<' +
+                                                param.name() + '>').append(" ");
                                     }
                                 }
                             }
@@ -160,14 +159,15 @@ public class VelocityCommand implements SimpleCommand {
                         }
 
                         if (param.wildcard()) {
-                            parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index]).transform(commandSource, param.baseValue()));
+                            parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index])
+                                    .transform(commandSource, param.baseValue()));
                             break;
                         } else {
-                            parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index]).transform(commandSource, param.baseValue()));
+                            parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index])
+                                    .transform(commandSource, param.baseValue()));
                         }
                     } else if (param.wildcard()) {
                         StringBuilder sb = new StringBuilder();
-
                         for (int arg = index - 1; arg < args.length; arg++) {
                             if (!sb.isEmpty()) {
                                 sb.append(" ");
@@ -175,7 +175,6 @@ public class VelocityCommand implements SimpleCommand {
 
                             sb.append(args[arg]);
                         }
-
                         parameters.add(handler.getTypesMap().get(method.getParameterTypes()[index]).transform(commandSource, sb.toString()));
                         break;
                     } else {
@@ -190,16 +189,17 @@ public class VelocityCommand implements SimpleCommand {
             }
         }
 
-        if (command.async()) ForkJoinPool.commonPool().
-                execute(() ->
-                {
-                    try {
-                        method.invoke(instance, parameters.toArray());
-                    } catch (IllegalAccessException | InvocationTargetException e) {
-                        e.printStackTrace();
-                    }
-                });
-        else method.invoke(instance, parameters.toArray());
+        if (command.async()) {
+            ForkJoinPool.commonPool().execute(() -> {
+                try {
+                    method.invoke(instance, parameters.toArray());
+                } catch (IllegalAccessException | InvocationTargetException e) {
+                    e.printStackTrace();
+                }
+            });
+        } else {
+            method.invoke(instance, parameters.toArray());
+        }
     }
 
     @Override
@@ -208,7 +208,9 @@ public class VelocityCommand implements SimpleCommand {
         CommandSource sender = invocation.source();
         String[] args = invocation.arguments();
 
-        if (!(sender instanceof Player player)) return null;
+        if (!(sender instanceof Player player)) {
+            return null;
+        }
 
         Param param = null;
 

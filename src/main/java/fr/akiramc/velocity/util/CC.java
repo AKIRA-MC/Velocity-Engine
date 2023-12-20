@@ -15,9 +15,9 @@ public class CC {
         return Component.text().append(Component.text("┃ ", color, TextDecoration.BOLD));
     }
 
-
     public static TextComponent.Builder error(String text) {
-        return Component.text().append(Component.text("┃ ", NamedTextColor.DARK_RED, TextDecoration.BOLD)).append(Component.text(text, NamedTextColor.RED));
+        return Component.text().append(Component.text("┃ ", NamedTextColor.DARK_RED, TextDecoration.BOLD))
+                .append(Component.text(text, NamedTextColor.RED));
     }
 
     public static Component fromLegacy(String text) {

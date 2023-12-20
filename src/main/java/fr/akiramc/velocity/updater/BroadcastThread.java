@@ -16,7 +16,8 @@ public class BroadcastThread extends Thread {
             Arrays.asList(
                     Component.text(),
                     Component.text().append(Component.text("┃ ", NamedTextColor.DARK_GRAY, TextDecoration.BOLD))
-                            .append(Component.text("Nous recherchons actuellement du personnel pour notre équipe de ", NamedTextColor.WHITE))
+                            .append(Component.text("Nous recherchons actuellement du personnel pour notre équipe de ",
+                                    NamedTextColor.WHITE))
                             .append(Component.text("modération", NamedTextColor.DARK_AQUA, TextDecoration.BOLD))
                             .append(Component.text(".", NamedTextColor.WHITE)),
                     Component.text().append(Component.text(" » ", NamedTextColor.DARK_GRAY))

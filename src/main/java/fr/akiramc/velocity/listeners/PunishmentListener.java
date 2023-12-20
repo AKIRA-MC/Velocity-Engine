@@ -7,10 +7,12 @@ import com.velocitypowered.api.event.connection.LoginEvent;
 import com.velocitypowered.api.event.player.PlayerChatEvent;
 import com.velocitypowered.api.proxy.Player;
 import fr.akiramc.shared.punishment.Punishment;
+import fr.akiramc.shared.punishment.PunishmentHandler;
 import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.util.TimeUtil;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.player.VelocityPlayer;
+import fr.akiramc.velocity.staff.StaffHandler;
 import fr.akiramc.velocity.util.CC;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
@@ -22,9 +24,13 @@ public class PunishmentListener {
 
     @Subscribe(order = PostOrder.LATE)
     public void checkJoinBan(LoginEvent event) {
-        Punishment punishment = velocityEngine.getClientAPI().getPunishmentHandler().getActivePunishment(event.getPlayer().getUniqueId(), PunishmentType.BAN);
+        Player player = event.getPlayer();
+
+        PunishmentHandler punishmentHandler = velocityEngine.getClientAPI().getPunishmentHandler();
+        Punishment punishment = punishmentHandler.getActivePunishment(player.getUniqueId(), PunishmentType.BAN);
+        StaffHandler staffHandler = velocityEngine.getStaffHandler();
         if (punishment != null) {
-            event.setResult(ResultedEvent.ComponentResult.denied(velocityEngine.getStaffHandler().getBanComponent(event.getPlayer().getUniqueId(), punishment)));
+            event.setResult(ResultedEvent.ComponentResult.denied(staffHandler.getBanComponent(player.getUniqueId(), punishment)));
         }
     }
 

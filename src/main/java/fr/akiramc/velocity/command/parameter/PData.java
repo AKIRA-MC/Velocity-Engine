@@ -13,7 +13,6 @@ public class PData {
     private final String[] tabComplete;
     private final Class<?> clazz;
 
-
     public PData(Param parameter, Class<?> clazz) {
         this.name = parameter.name();
         this.wildcard = parameter.wildcard();

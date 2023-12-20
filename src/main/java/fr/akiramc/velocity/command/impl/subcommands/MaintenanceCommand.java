@@ -25,7 +25,8 @@ public class MaintenanceCommand {
         sender.sendMessage(Component.empty());
         sender.sendMessage(CC.fromLegacy(" §6§l┃§e §lMaintenance§7 » §fStatus"));
         sender.sendMessage(Component.empty());
-        sender.sendMessage(CC.fromLegacyPrefix("§fSécurité : " + (maintenanceHandler.getMaintenanceType() == MaintenanceType.SECURITY ? "§aOui" : "§cNon")));
+        sender.sendMessage(CC.fromLegacyPrefix("§fSécurité : " + (maintenanceHandler.getMaintenanceType() ==
+                MaintenanceType.SECURITY ? "§aOui" : "§cNon")));
         sender.sendMessage(CC.fromLegacyPrefix("§fGrade : " + (maintenanceHandler.getRank().getName())));
         sender.sendMessage(Component.empty());
     }

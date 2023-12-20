@@ -11,7 +11,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.UUID;
 
 @RequiredArgsConstructor
-public  class QueueListener {
+public class QueueListener {
     private final QueueHandler queueHandler;
 
     @Subscribe
