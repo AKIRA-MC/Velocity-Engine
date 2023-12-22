@@ -29,7 +29,7 @@ public class MuteCommand {
 
     @Command(names = {"mute", "tempmute"}, description = "Muter un joueur", weight = RankWeight.MOD_TEST)
     public void mutePlayer(CommandSource source,
-                           @Param(name = "joueur", shouldTabCompletePlayers = true) String playerName,
+                           @Param(name = "joueur", completePlayers = true) String playerName,
                            @Param(name = "duration") String durationString,
                            @Param(name = "raison", wildcard = true) String reason) {
         if (source instanceof Player player) {
@@ -107,7 +107,7 @@ public class MuteCommand {
     }
 
     @Command(names = "unmute", weight = RankWeight.MOD_TEST)
-    public void unmutePlayer(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String playerName,
+    public void unmutePlayer(CommandSource source, @Param(name = "joueur", completePlayers = true) String playerName,
                              @Param(name = "raison") String reason) {
         if (source instanceof Player player) {
             Profile playerProfile = API.getProfileHandler().getProfile(player.getUniqueId());

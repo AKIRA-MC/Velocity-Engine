@@ -28,7 +28,7 @@ public class BanCommand {
 
     @Command(names = {"ban", "tempban"}, weight = RankWeight.MOD)
     public void banPlayer(CommandSource source,
-                          @Param(name = "joueur", shouldTabCompletePlayers = true) String playerName,
+                          @Param(name = "joueur", completePlayers = true) String playerName,
                           @Param(name = "duration") String durationString,
                           @Param(name = "raison", wildcard = true) String reason) {
         if (source instanceof Player player) {
@@ -101,7 +101,7 @@ public class BanCommand {
     }
 
     @Command(names = "unban", weight = RankWeight.MOD)
-    public void unbanPlayer(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String playerName,
+    public void unbanPlayer(CommandSource source, @Param(name = "joueur", completePlayers = true) String playerName,
                             @Param(name = "raison") String reason) {
         if (source instanceof Player player) {
             Profile playerProfile = API.getProfileHandler().getProfile(player.getUniqueId());

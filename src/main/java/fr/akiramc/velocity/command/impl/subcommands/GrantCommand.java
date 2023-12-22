@@ -26,7 +26,7 @@ public class GrantCommand {
 
     @SubCommand(names = "add", description = "Ajouter un grade", weight = RankWeight.RESP)
     public void addGrant(CommandSource source,
-                         @Param(name = "joueur", shouldTabCompletePlayers = true) String targetName,
+                         @Param(name = "joueur", completePlayers = true) String targetName,
                          @Param(name = "rank") Rank rank, @Param(name = "duration") String durationString,
                          @Param(name = "raison", baseValue = "Aucune raison", wildcard = true) String reason) {
         long duration = TimeUtil.getDuration(durationString);
@@ -66,7 +66,7 @@ public class GrantCommand {
 
     @SubCommand(names = "remove", description = "Supprimer un grade à un joueur", weight = RankWeight.RESP)
     public void removeGrant(CommandSource source,
-                            @Param(name = "joueur", shouldTabCompletePlayers = true) String targetName,
+                            @Param(name = "joueur", completePlayers = true) String targetName,
                             @Param(name = "id") String id) {
         ProfileHandler profileHandler = API.getProfileHandler();
         profileHandler.loadProfile(targetName, profile -> {
@@ -97,7 +97,7 @@ public class GrantCommand {
     }
 
     @SubCommand(names = "list", description = "Liste des grades d'un joueur", weight = RankWeight.RESP)
-    public void listGrants(CommandSource source, @Param(name = "joueur", shouldTabCompletePlayers = true) String targetName) {
+    public void listGrants(CommandSource source, @Param(name = "joueur", completePlayers = true) String targetName) {
         if (!(source instanceof Player player)) {
             source.sendMessage(CC.error("Vous devez être un joueur pour utiliser cette commande."));
             return;

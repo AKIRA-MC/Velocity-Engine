@@ -40,5 +40,5 @@ public @interface Param {
      */
     String[] tabCompleteFlags() default "";
 
-    boolean shouldTabCompletePlayers() default false;
+    boolean completePlayers() default false;
 }

@@ -237,7 +237,7 @@ public class VelocityCommand implements SimpleCommand {
             return new ArrayList<>();
         }
 
-        if (param.shouldTabCompletePlayers()) {
+        if (param.completePlayers()) {
             List<String> players = new ArrayList<>();
             for (Player allPlayer : handler.getVelocityEngine().getServer().getAllPlayers()) {
                 if (allPlayer.getUsername().toLowerCase().startsWith(args[index].toLowerCase())) {
