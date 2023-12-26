@@ -151,6 +151,7 @@ public class VelocityEngine {
         ClientPunishmentHandler punishmentHandler = clientAPI.getPunishmentHandler();
         MongoHandler mongoHandler = clientAPI.getMongoHandler();
 
+        punishmentHandler.getPunishments().clear();
         mongoHandler.getPunishmentsCollection().findAll(ClientPunishment.class).subscribe(punishment -> {
             UUID player = punishment.getPlayer();
             List<ClientPunishment> playerPunishments = punishmentHandler.getPunishments().get(player);
