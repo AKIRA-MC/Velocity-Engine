@@ -69,4 +69,17 @@ public class MaintenanceCommand {
             maintenanceHandler.updateOnlinePlayers();
         }
     }
+
+    @SubCommand(names = "whitelist", description = "Whitelist un joueur", weight = RankWeight.ADMIN)
+    public void whitelist(CommandSource source, @Param(name = "player") String player) {
+        MaintenanceHandler maintenanceHandler = velocityEngine.getMaintenanceHandler();
+
+        if (maintenanceHandler.getWhitelist().contains(player.toLowerCase())) {
+            maintenanceHandler.getWhitelist().remove(player.toLowerCase());
+            source.sendMessage(CC.fromLegacyPrefix("§fLe joueur §a" + player + " §fa été §cdéwhitelist§f."));
+        } else {
+            maintenanceHandler.getWhitelist().add(player.toLowerCase());
+            source.sendMessage(CC.fromLegacyPrefix("§fLe joueur §a" + player + " §fa été §awhitelist§f."));
+        }
+    }
 }

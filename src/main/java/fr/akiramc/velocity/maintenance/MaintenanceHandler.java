@@ -11,6 +11,9 @@ import lombok.Setter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Getter
 @Setter
 public class MaintenanceHandler {
@@ -18,6 +21,8 @@ public class MaintenanceHandler {
 
     private MaintenanceType maintenanceType = MaintenanceType.SECURITY;
     private Rank rank;
+
+    private final List<String> whitelist = new ArrayList<>();
 
     private int maxPlayers = 150;
 
@@ -37,6 +42,11 @@ public class MaintenanceHandler {
 
             if (maintenanceType == MaintenanceType.SECURITY && !profile.getRanks().hasPermission(999)) {
                 allPlayer.disconnect(CC.prefix().append(Component.text("Le serveur est en maintenance.", NamedTextColor.RED)).build());
+                return;
+            }
+
+            if (whitelist.contains(allPlayer.getUsername().toLowerCase())) {
+                continue;
             }
 
             if (!profile.getRanks().hasPermission(rank.getWeight())) {

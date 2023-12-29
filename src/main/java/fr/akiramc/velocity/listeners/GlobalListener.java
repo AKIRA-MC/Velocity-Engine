@@ -139,23 +139,34 @@ public class GlobalListener {
 
         ProfileRanks ranks = profile.getRanks();
         MaintenanceHandler maintenanceHandler = velocityEngine.getMaintenanceHandler();
-        if ((maintenanceHandler.getMaintenanceType() == MaintenanceType.SECURITY && !ranks.hasPermission(999)) ||
-                (maintenanceHandler.getMaintenanceType() == MaintenanceType.RANK &&
-                        !ranks.hasPermission(maintenanceHandler.getRank().getWeight()))) {
-            event.setResult(ResultedEvent.ComponentResult.denied(
-                    Component.text("Le serveur est actuellement en maintenance.", NamedTextColor.RED)
-                            .append(Component.newline())
-                            .append(Component.text("Veuillez réessayer plus tard.", NamedTextColor.RED))
-                            .append(Component.newline())
-                            .append(Component.newline())
-                            .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur " +
-                                    "https://discord.gg/akiramc", NamedTextColor.RED))
-            ));
+        if (maintenanceHandler.getMaintenanceType() == MaintenanceType.SECURITY && !ranks.hasPermission(999)) {
+            this.setResult(event);
+            return;
+        }
+
+        if (maintenanceHandler.getWhitelist().contains(profile.getName().toLowerCase())) {
+            return;
+        }
+
+        if (maintenanceHandler.getMaintenanceType() == MaintenanceType.RANK && !ranks.hasPermission(maintenanceHandler.getRank().getWeight())) {
+            this.setResult(event);
         }
     }
 
+    private void setResult(LoginEvent event) {
+        event.setResult(ResultedEvent.ComponentResult.denied(
+                Component.text("Le serveur est actuellement en maintenance.", NamedTextColor.RED)
+                        .append(Component.newline())
+                        .append(Component.text("Veuillez réessayer plus tard.", NamedTextColor.RED))
+                        .append(Component.newline())
+                        .append(Component.newline())
+                        .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur " +
+                                "https://discord.gg/akiramc", NamedTextColor.RED))
+        ));
+    }
+
     // player must ONLY connect using 1.8
-    @Subscribe(order = PostOrder.LAST)
+    @Subscribe(order = PostOrder.FIRST)
     public void onPreLogin(LoginEvent event) {
         Player player = event.getPlayer();
         ProtocolVersion protocolVersion = player.getProtocolVersion();
