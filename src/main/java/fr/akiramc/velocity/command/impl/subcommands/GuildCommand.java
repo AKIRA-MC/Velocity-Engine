@@ -41,7 +41,7 @@ public class GuildCommand {
             return;
         }
 
-        if (name.length() > 8) {
+        if (name.length() > 10) {
             sender.sendMessage(CC.error("Le nom de la guilde ne doit pas dépasser 10 caractères."));
             return;
         }
