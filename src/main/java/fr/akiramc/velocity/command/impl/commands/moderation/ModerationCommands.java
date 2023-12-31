@@ -6,7 +6,10 @@ import com.velocitypowered.api.proxy.ServerConnection;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import com.velocitypowered.api.proxy.server.ServerInfo;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.punishment.ClientPunishment;
+import fr.akiramc.shared.punishment.ClientPunishmentModification;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.velocity.VelocityEngine;
@@ -28,6 +31,31 @@ import java.util.stream.Collectors;
 public class ModerationCommands {
 
     private final VelocityEngine velocityEngine;
+
+    @Command(names = "unvalidpunishments", weight = RankWeight.ADMIN)
+    public void unValidPunishments(CommandSource source) {
+        int i = 0;
+        for (List<ClientPunishment> value : ClientAPI.getInstance().getPunishmentHandler().getPunishments().values()) {
+            for (ClientPunishment punishment : value) {
+                if (!punishment.isValid()) {
+                    continue;
+                }
+
+                punishment.addModification(
+                        new ClientPunishmentModification(
+                                new UUID(0, 0),
+                                "Unban All",
+                                1000,
+                                punishment.getDuration()
+                        )
+                );
+                ClientAPI.getInstance().getPunishmentHandler().updatePunishment(punishment);
+                i++;
+            }
+        }
+
+        source.sendMessage(CC.prefix().append(Component.text("Vous avez unban " + i + " joueurs")));
+    }
 
     @Command(names = "lookup", weight = RankWeight.MOD_TEST)
     public void lookup(CommandSource source, @Param(name = "joueur") Player target) {

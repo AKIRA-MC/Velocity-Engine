@@ -151,6 +151,19 @@ public class GlobalListener {
         if (maintenanceHandler.getMaintenanceType() == MaintenanceType.RANK && !ranks.hasPermission(maintenanceHandler.getRank().getWeight())) {
             this.setResult(event);
         }
+
+        int onlinePlayers = velocityEngine.getServer().getPlayerCount();
+//        if (maintenanceHandler.getMaxPlayers() >= onlinePlayers && !ranks.hasPermission(1)) {
+//            event.setResult(ResultedEvent.ComponentResult.denied(
+//                    Component.text("Le serveur est actuellement plein.", NamedTextColor.RED)
+//                            .append(Component.newline())
+//                            .append(Component.text("Veuillez réessayer plus tard.", NamedTextColor.RED))
+//                            .append(Component.newline())
+//                            .append(Component.newline())
+//                            .append(Component.text("Vous pouvez acheter un grade sur la boutique pour bypass la limite " +
+//                                    "https://store.akiramc.fr", NamedTextColor.RED))
+//            ));
+//        }
     }
 
     private void setResult(LoginEvent event) {
