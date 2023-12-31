@@ -26,6 +26,7 @@ import fr.akiramc.shared.profile.modules.rank.ProfileGrant;
 import fr.akiramc.shared.profile.modules.rank.ProfileRanks;
 import fr.akiramc.shared.profile.modules.twofactor.TwoFactorHandler;
 import fr.akiramc.shared.rank.Rank;
+import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.maintenance.MaintenanceHandler;
 import fr.akiramc.velocity.maintenance.MaintenanceType;
@@ -184,38 +185,49 @@ public class GlobalListener {
         Player player = event.getPlayer();
         ProtocolVersion protocolVersion = player.getProtocolVersion();
 
-        if (protocolVersion != ProtocolVersion.MINECRAFT_1_8) {
-            if (protocolVersion == ProtocolVersion.MINECRAFT_1_7_6) {
-                Optional<RegisteredServer> server = velocityEngine.getServer().getServer("Practice-1");
-                if (server.isEmpty()) {
-                    event.setResult(ResultedEvent.ComponentResult.denied(
-                            Component.text("Le Practice n'est pas disponible.", NamedTextColor.RED)
-                                    .append(Component.newline())
-                                    .append(Component.text("Veuillez réessayer plus tard.", NamedTextColor.RED))
-                                    .append(Component.newline())
-                                    .append(Component.newline())
-                                    .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez " +
-                                            "contactez le support sur https://discord.gg/akiramc", NamedTextColor.RED))
-                    ));
+        API.getProfileHandler().loadProfile(player.getUniqueId(), profile -> {
+
+            if (protocolVersion != ProtocolVersion.MINECRAFT_1_8) {
+                if (protocolVersion == ProtocolVersion.MINECRAFT_1_7_6) {
+
+                    if(!profile.getRanks().hasPermission(RankWeight.RESP)){
+                        event.setResult(ResultedEvent.ComponentResult.denied(
+                                Component.text("Une erreur est survenue lors de la récupération de votre profile", NamedTextColor.RED)
+                        ));
+                        return;
+                    }
+
+                    Optional<RegisteredServer> server = velocityEngine.getServer().getServer("Practice-1");
+                    if (server.isEmpty()) {
+                        event.setResult(ResultedEvent.ComponentResult.denied(
+                                Component.text("Le Practice n'est pas disponible.", NamedTextColor.RED)
+                                        .append(Component.newline())
+                                        .append(Component.text("Veuillez réessayer plus tard.", NamedTextColor.RED))
+                                        .append(Component.newline())
+                                        .append(Component.newline())
+                                        .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez " +
+                                                "contactez le support sur https://discord.gg/akiramc", NamedTextColor.RED))
+                        ));
+                        return;
+                    }
+                    player.createConnectionRequest(server.get()).fireAndForget();
+                    player.sendMessage(CC.prefix().append(Component.text("Vous allez être redirigé vers le Practice.", NamedTextColor.GREEN)));
+                    player.sendMessage(Component.text("⚠ ", NamedTextColor.DARK_RED).append(Component.text("Si vous voulez accéder au reste " +
+                            "du serveur, connectez-vous en 1.8.x.", NamedTextColor.RED)));
                     return;
                 }
-                player.createConnectionRequest(server.get()).fireAndForget();
-                player.sendMessage(CC.prefix().append(Component.text("Vous allez être redirigé vers le Practice.", NamedTextColor.GREEN)));
-                player.sendMessage(Component.text("⚠ ", NamedTextColor.DARK_RED).append(Component.text("Si vous voulez accéder au reste " +
-                        "du serveur, connectez-vous en 1.8.x.", NamedTextColor.RED)));
-                return;
-            }
 
-            event.setResult(ResultedEvent.ComponentResult.denied(
-                    Component.text("Vous devez vous connecter en 1.8.x.", NamedTextColor.RED)
-                            .append(Component.newline())
-                            .append(Component.text("Veuillez changer de version et réessayer.", NamedTextColor.GRAY))
-                            .append(Component.newline())
-                            .append(Component.newline())
-                            .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le " +
-                                    "support sur https://discord.gg/akiramc", NamedTextColor.GRAY))
-            ));
-        }
+                event.setResult(ResultedEvent.ComponentResult.denied(
+                        Component.text("Vous devez vous connecter en 1.8.x.", NamedTextColor.RED)
+                                .append(Component.newline())
+                                .append(Component.text("Veuillez changer de version et réessayer.", NamedTextColor.GRAY))
+                                .append(Component.newline())
+                                .append(Component.newline())
+                                .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le " +
+                                        "support sur https://discord.gg/akiramc", NamedTextColor.GRAY))
+                ));
+            }
+        });
     }
 
     @Subscribe
