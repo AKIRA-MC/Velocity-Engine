@@ -154,17 +154,66 @@ public class GlobalListener {
         }
 
         int onlinePlayers = velocityEngine.getServer().getPlayerCount();
-//        if (maintenanceHandler.getMaxPlayers() >= onlinePlayers && !ranks.hasPermission(1)) {
-//            event.setResult(ResultedEvent.ComponentResult.denied(
-//                    Component.text("Le serveur est actuellement plein.", NamedTextColor.RED)
-//                            .append(Component.newline())
-//                            .append(Component.text("Veuillez réessayer plus tard.", NamedTextColor.RED))
-//                            .append(Component.newline())
-//                            .append(Component.newline())
-//                            .append(Component.text("Vous pouvez acheter un grade sur la boutique pour bypass la limite " +
-//                                    "https://store.akiramc.fr", NamedTextColor.RED))
-//            ));
-//        }
+        if (onlinePlayers >= maintenanceHandler.getMaxPlayers() && !ranks.hasPermission(1)) {
+            event.setResult(ResultedEvent.ComponentResult.denied(
+                    Component.text("Le serveur est actuellement plein.", NamedTextColor.RED)
+                            .append(Component.newline())
+                            .append(Component.text("Veuillez réessayer plus tard.", NamedTextColor.RED))
+                            .append(Component.newline())
+                            .append(Component.newline())
+                            .append(Component.text("Vous pouvez acheter un grade sur la boutique pour bypass la limite " +
+                                    "https://store.akiramc.fr", NamedTextColor.RED))
+            ));
+            return;
+        }
+
+        this.checkPractice(event);
+    }
+
+    private void checkPractice(LoginEvent loginEvent) {
+        Player player = loginEvent.getPlayer();
+        ProtocolVersion protocolVersion = player.getProtocolVersion();
+        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
+
+        if (protocolVersion != ProtocolVersion.MINECRAFT_1_8) {
+            if (protocolVersion == ProtocolVersion.MINECRAFT_1_7_6) {
+                if (!profile.getRanks().hasPermission(RankWeight.RESP)) {
+                    loginEvent.setResult(ResultedEvent.ComponentResult.denied(
+                            Component.text("Vous ne pouvez pas vous connecter en 1.7.10 sur AKIRA.", NamedTextColor.RED)
+                    ));
+                    return;
+                }
+
+                Optional<RegisteredServer> server = velocityEngine.getServer().getServer("Practice-1");
+                if (server.isEmpty()) {
+                    loginEvent.setResult(ResultedEvent.ComponentResult.denied(
+                            Component.text("Le Practice n'est pas disponible.", NamedTextColor.RED)
+                                    .append(Component.newline())
+                                    .append(Component.text("Veuillez réessayer plus tard.", NamedTextColor.RED))
+                                    .append(Component.newline())
+                                    .append(Component.newline())
+                                    .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez " +
+                                            "contactez le support sur https://discord.gg/akiramc", NamedTextColor.RED))
+                    ));
+                    return;
+                }
+                player.createConnectionRequest(server.get()).fireAndForget();
+                player.sendMessage(CC.prefix().append(Component.text("Vous allez être redirigé vers le Practice.", NamedTextColor.GREEN)));
+                player.sendMessage(Component.text("⚠ ", NamedTextColor.DARK_RED).append(Component.text("Si vous voulez accéder au reste " +
+                        "du serveur, connectez-vous en 1.8.x.", NamedTextColor.RED)));
+                return;
+            }
+
+            loginEvent.setResult(ResultedEvent.ComponentResult.denied(
+                    Component.text("Vous devez vous connecter en 1.8.x.", NamedTextColor.RED)
+                            .append(Component.newline())
+                            .append(Component.text("Veuillez changer de version et réessayer.", NamedTextColor.GRAY))
+                            .append(Component.newline())
+                            .append(Component.newline())
+                            .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le " +
+                                    "support sur https://discord.gg/akiramc", NamedTextColor.GRAY))
+            ));
+        }
     }
 
     private void setResult(LoginEvent event) {
@@ -177,57 +226,6 @@ public class GlobalListener {
                         .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur " +
                                 "https://discord.gg/akiramc", NamedTextColor.RED))
         ));
-    }
-
-    // player must ONLY connect using 1.8
-    @Subscribe(order = PostOrder.FIRST)
-    public void onPreLogin(LoginEvent event) {
-        Player player = event.getPlayer();
-        ProtocolVersion protocolVersion = player.getProtocolVersion();
-
-        API.getProfileHandler().loadProfile(player.getUniqueId(), profile -> {
-
-            if (protocolVersion != ProtocolVersion.MINECRAFT_1_8) {
-                if (protocolVersion == ProtocolVersion.MINECRAFT_1_7_6) {
-
-                    if(!profile.getRanks().hasPermission(RankWeight.RESP)){
-                        event.setResult(ResultedEvent.ComponentResult.denied(
-                                Component.text("Une erreur est survenue lors de la récupération de votre profile", NamedTextColor.RED)
-                        ));
-                        return;
-                    }
-
-                    Optional<RegisteredServer> server = velocityEngine.getServer().getServer("Practice-1");
-                    if (server.isEmpty()) {
-                        event.setResult(ResultedEvent.ComponentResult.denied(
-                                Component.text("Le Practice n'est pas disponible.", NamedTextColor.RED)
-                                        .append(Component.newline())
-                                        .append(Component.text("Veuillez réessayer plus tard.", NamedTextColor.RED))
-                                        .append(Component.newline())
-                                        .append(Component.newline())
-                                        .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez " +
-                                                "contactez le support sur https://discord.gg/akiramc", NamedTextColor.RED))
-                        ));
-                        return;
-                    }
-                    player.createConnectionRequest(server.get()).fireAndForget();
-                    player.sendMessage(CC.prefix().append(Component.text("Vous allez être redirigé vers le Practice.", NamedTextColor.GREEN)));
-                    player.sendMessage(Component.text("⚠ ", NamedTextColor.DARK_RED).append(Component.text("Si vous voulez accéder au reste " +
-                            "du serveur, connectez-vous en 1.8.x.", NamedTextColor.RED)));
-                    return;
-                }
-
-                event.setResult(ResultedEvent.ComponentResult.denied(
-                        Component.text("Vous devez vous connecter en 1.8.x.", NamedTextColor.RED)
-                                .append(Component.newline())
-                                .append(Component.text("Veuillez changer de version et réessayer.", NamedTextColor.GRAY))
-                                .append(Component.newline())
-                                .append(Component.newline())
-                                .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le " +
-                                        "support sur https://discord.gg/akiramc", NamedTextColor.GRAY))
-                ));
-            }
-        });
     }
 
     @Subscribe
