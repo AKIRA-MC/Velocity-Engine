@@ -105,16 +105,21 @@ public class VelocityEngine {
         ClientAPI clientAPI = this.getClientAPI();
         ClientProfileHandler profileHandler = clientAPI.getProfileHandler();
         MongoHandler mongoHandler = clientAPI.getMongoHandler();
+        String defaultHead = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDM2YTc2MjQ2M" +
+                "Dc2NDlkMWJlNzQ3MTlhNmViNTIwMDIzYjY3ZDVjYTRkYjkzY2Y1MGQ0MmVhNWE3MTVkNjNiIn19fQ==";
 
         mongoHandler.getProfileCollection().findAll(ClientProfile.class).subscribe(profile -> {
             String name = profile.getName();
             UUID uuid = profile.getUniqueId();
             long lastSeen = profile.getLastSeen();
+            String texture = profile.getTexture();
+            String discordId = profile.getDiscordId();
 
             profileHandler.getNameToUUIDCache().putAsync(name.toLowerCase(), uuid);
             profileHandler.getUuidToNameCache().putAsync(uuid, name);
-            if (profile.getDiscordId() != null) {
-                profileHandler.getDiscordToUUIDCache().putAsync(profile.getDiscordId(), uuid);
+            profileHandler.getNameToTextureCache().put(name.toLowerCase(), texture == null ? defaultHead : texture);
+            if (discordId != null) {
+                profileHandler.getDiscordToUUIDCache().putAsync(discordId, uuid);
             }
 
             // if he was seen the last 24 hours, we add him to the cache
