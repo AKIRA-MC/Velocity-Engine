@@ -25,6 +25,7 @@ import fr.akiramc.shared.profile.modules.friend.ProfileFriend;
 import fr.akiramc.shared.profile.modules.rank.ProfileGrant;
 import fr.akiramc.shared.profile.modules.rank.ProfileRanks;
 import fr.akiramc.shared.profile.modules.twofactor.TwoFactorHandler;
+import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.velocity.VelocityEngine;
@@ -280,6 +281,21 @@ public class GlobalListener {
                         .append(Component.text("Vous avez un total de ", NamedTextColor.WHITE))
                         .append(Component.text(onlinePlayers, NamedTextColor.GREEN))
                         .append(Component.text(" ami(s) en ligne.", NamedTextColor.WHITE))
+                        .build());
+            }
+
+            long warns = API.getPunishmentHandler().getPunishments(profile.getUniqueId())
+                    .stream()
+                    .filter(punishment -> punishment.getPlayer().equals(profile.getUniqueId()))
+                    .filter(punishment -> !punishment.isValid())
+                    .filter(punishment -> punishment.getType() == PunishmentType.WARN)
+                    .count();
+
+            if (warns > 0) {
+                player.sendMessage(CC.prefix()
+                        .append(Component.text("Vous avez un total de ", NamedTextColor.WHITE))
+                        .append(Component.text(warns, NamedTextColor.RED))
+                        .append(Component.text(" warn(s) actifs.", NamedTextColor.WHITE))
                         .build());
             }
 
