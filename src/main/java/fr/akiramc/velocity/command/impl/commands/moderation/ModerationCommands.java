@@ -268,7 +268,7 @@ public class ModerationCommands {
                             return null;
                         }
 
-                        boolean isStaff = profile.isStaff();
+                        boolean isStaff = profile.getStaff().isStaff();
                         return (isStaff ? "§8[§cS§8]" : "") + profile.getRanks().getActiveGrant().getRank().getPrefix().substring(0, 2) +
                                 player.getUsername();
                     })
@@ -300,5 +300,38 @@ public class ModerationCommands {
                 .append(Component.text(server.get().getServerInfo().getName(), NamedTextColor.YELLOW))
                 .append(Component.text(".", NamedTextColor.WHITE))
         );
+    }
+
+    @Command(names = "socialspy", weight = RankWeight.MOD_TEST)
+    public void socialSpy(CommandSource source) {
+        Player player = (Player) source;
+
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        if (profile == null) {
+            return;
+        }
+
+        profile.getStaff().setSocialSpy(!profile.getStaff().isSocialSpy());
+        velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
+        player.sendMessage(CC.prefix()
+                .append(Component.text("Vous avez ", NamedTextColor.WHITE))
+                .append(Component.text(profile.getStaff().isSocialSpy() ? "activé" : "désactivé", profile.getStaff().isSocialSpy() ? NamedTextColor.GREEN : NamedTextColor.RED))
+                .append(Component.text(" le socialspy.", NamedTextColor.WHITE)));
+    }
+
+    @Command(names = {"staffchat", "sc"}, weight = RankWeight.MOD_TEST)
+    public void staffchat(CommandSource source){
+        Player player = (Player) source;
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        if (profile == null) {
+            return;
+        }
+
+        profile.getStaff().setStaffChat(!profile.getStaff().isStaffChat());
+        velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
+        player.sendMessage(CC.prefix()
+                .append(Component.text("Vous avez ", NamedTextColor.WHITE))
+                .append(Component.text(profile.getStaff().isStaffChat() ? "activé" : "désactivé", profile.getStaff().isStaffChat() ? NamedTextColor.GREEN : NamedTextColor.RED))
+                .append(Component.text(" le staffchat.", NamedTextColor.WHITE)));
     }
 }

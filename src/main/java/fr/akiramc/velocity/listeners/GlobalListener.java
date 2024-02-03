@@ -24,6 +24,7 @@ import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.friend.ProfileFriend;
 import fr.akiramc.shared.profile.modules.rank.ProfileGrant;
 import fr.akiramc.shared.profile.modules.rank.ProfileRanks;
+import fr.akiramc.shared.profile.modules.staff.ProfileStaff;
 import fr.akiramc.shared.profile.modules.twofactor.TwoFactorHandler;
 import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.Rank;
@@ -363,8 +364,10 @@ public class GlobalListener {
         profile.setPlayTime(profile.getPlayTime() + (System.currentTimeMillis() - profile.getLastSeen()));
         profile.setLastSeen(System.currentTimeMillis());
 
-        if (profile.isStaff()) {
-            profile.setStaff(false);
+        ProfileStaff staff = profile.getStaff();
+
+        if (staff.isStaff()) {
+            staff.setStaff(false);
         }
 
         profileHandler.saveProfile(profile);

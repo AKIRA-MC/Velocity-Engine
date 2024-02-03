@@ -4,6 +4,7 @@ import com.velocitypowered.api.proxy.Player;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.settings.MessagesSettings;
+import fr.akiramc.shared.profile.modules.staff.ProfileStaff;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.util.TimeUtil;
 import fr.akiramc.velocity.VelocityEngine;
@@ -170,6 +171,8 @@ public class MessageCommands {
                 .append(playerComponent.build())
                 .append(Component.text(" » ", NamedTextColor.DARK_GRAY))
                 .append(Component.text(message, NamedTextColor.WHITE)));
+
+        velocityEngine.getStaffHandler().sendSocialSpyMessage(playerRank, playerPrefix, playerProfile, targetRank, targetPrefix, targetProfile, message);
     }
 
     @Command(names = "msgoff", description = "Désactiver les messages privés")

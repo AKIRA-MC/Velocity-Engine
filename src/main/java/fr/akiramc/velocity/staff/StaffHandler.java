@@ -2,6 +2,7 @@ package fr.akiramc.velocity.staff;
 
 import com.velocitypowered.api.proxy.Player;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.staff.ProfileStaff;
 import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.util.TimeUtil;
@@ -62,7 +63,7 @@ public class StaffHandler {
                 continue;
             }
 
-            if (target.getRanks().isModerator()) {
+            if (target.getRanks().isModerator() && target.getStaff().isStaffChat()) {
                 allPlayer.sendMessage(component);
             }
         }
@@ -81,6 +82,34 @@ public class StaffHandler {
                         .append(Component.text("» ", NamedTextColor.GRAY))
                         .append(component));
             }
+        }
+    }
+
+    public void sendSocialSpyMessage(Rank playerRank, String playerPrefix, Profile playerProfile, Rank targetRank, String targetPrefix, Profile targetProfile, String message){
+        for (Player allPlayer : velocityEngine.getServer().getAllPlayers()) {
+            Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(allPlayer.getUniqueId());
+            if (profile == null) {
+                continue;
+            }
+
+            ProfileStaff staff = profile.getStaff();
+            if (!staff.isSocialSpy()) {
+                continue;
+            }
+
+            Rank rank = profile.getRanks().getActiveGrant().getRank();
+
+            if (rank.getWeight() < playerRank.getWeight() || rank.getWeight() < targetRank.getWeight()) {
+                continue;
+            }
+
+            allPlayer.sendMessage(CC.prefix()
+                    .append(Component.text("SocialSpy ", NamedTextColor.GRAY))
+                    .append(CC.fromLegacy(playerPrefix + playerProfile.getName()))
+                    .append(Component.text(" à ", NamedTextColor.DARK_GRAY))
+                    .append(CC.fromLegacy(targetPrefix + targetProfile.getName()))
+                    .append(Component.text(" » ", NamedTextColor.DARK_GRAY))
+                    .append(Component.text(message, NamedTextColor.WHITE)));
         }
     }
 
