@@ -43,9 +43,12 @@ public class PunishmentListener {
         String reason = velocityPlayer.getReason();
         if (reason != null && muteExpirationDate != -1L) {
             if (System.currentTimeMillis() >= muteExpirationDate) {
-                velocityPlayer.setReason(null);
-                velocityPlayer.setExpirationDate(-1L);
+                velocityPlayer.removeMute();
                 return;
+            }
+
+            if (!velocityPlayer.getPunisherId().equals(player.getUniqueId())) {
+                reason = "Account Grid Mute (" + reason + ")";
             }
 
             event.setResult(PlayerChatEvent.ChatResult.denied());

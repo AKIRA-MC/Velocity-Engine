@@ -119,8 +119,7 @@ public class MessageCommands {
             String reason = velocityPlayer.getReason();
             if (reason != null && muteExpirationDate != -1L) {
                 if (System.currentTimeMillis() >= muteExpirationDate) {
-                    velocityPlayer.setReason(null);
-                    velocityPlayer.setExpirationDate(-1L);
+                    velocityPlayer.removeMute();
                     return false;
                 }
 

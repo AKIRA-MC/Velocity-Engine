@@ -3,8 +3,11 @@ package fr.akiramc.velocity.command.impl.commands.link;
 import com.velocitypowered.api.proxy.Player;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.rank.RankWeight;
+import fr.akiramc.shared.util.HashUtils;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.Command;
+import fr.akiramc.velocity.command.annotations.Param;
 import fr.akiramc.velocity.util.CC;
 import fr.akiramc.velocity.util.scheduler.Scheduler;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +19,11 @@ import net.kyori.adventure.text.format.NamedTextColor;
 @RequiredArgsConstructor
 public class LinkCommand {
     private final VelocityEngine velocityEngine;
+
+    @Command(names = "haship", weight = RankWeight.ADMIN)
+    public void hashIp(Player player, @Param(name = "ip") String ip) {
+        player.sendMessage(CC.fromLegacyPrefix("Hashed ip is : §a" + HashUtils.hash(ip)));
+    }
 
     @Command(names = "unlink")
     public void unlink(Player player) {
