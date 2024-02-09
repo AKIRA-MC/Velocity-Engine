@@ -108,6 +108,7 @@ public class VelocityEngine {
         String defaultHead = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDM2YTc2MjQ2M" +
                 "Dc2NDlkMWJlNzQ3MTlhNmViNTIwMDIzYjY3ZDVjYTRkYjkzY2Y1MGQ0MmVhNWE3MTVkNjNiIn19fQ==";
 
+        profileHandler.getPlayersCache().clear();
         mongoHandler.getProfileCollection().findAll(ClientProfile.class).subscribe(profile -> {
             String name = profile.getName();
             UUID uuid = profile.getUniqueId();
