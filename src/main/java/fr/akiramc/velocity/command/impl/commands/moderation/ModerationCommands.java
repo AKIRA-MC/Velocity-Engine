@@ -320,7 +320,7 @@ public class ModerationCommands {
     }
 
     @Command(names = {"staffchat", "sc"}, weight = RankWeight.MOD_TEST)
-    public void staffchat(CommandSource source){
+    public void staffchat(CommandSource source) {
         Player player = (Player) source;
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         if (profile == null) {
