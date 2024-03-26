@@ -20,23 +20,23 @@ public class VelocityPlayer {
     // mute data
     private long expirationDate;
     private String reason;
+    private UUID punisherId; // todo everywhere
 
     public VelocityPlayer(Player player) {
         this.player = player;
 
         Punishment punishment = API.getPunishmentHandler().getActivePunishment(player.getUniqueId(), PunishmentType.MUTE);
         if (punishment != null) {
-            this.expirationDate = punishment.getExpirationDate();
-            this.reason = punishment.getReason();
+            this.setMute(punishment);
         } else {
-            this.expirationDate = -1L;
-            this.reason = null;
+            this.removeMute();
         }
     }
 
     public void removeMute() {
         this.expirationDate = -1L;
         this.reason = null;
+        this.punisherId = null;
     }
 
     public void setMute(Punishment punishment) {
@@ -44,5 +44,6 @@ public class VelocityPlayer {
 
         this.expirationDate = punishment.getExpirationDate();
         this.reason = punishment.getReason();
+        this.punisherId = punishment.getPlayer();
     }
 }

@@ -245,10 +245,10 @@ public class GlobalListener {
         player.sendMessage(CC.fromLegacy(" §6§l✦ §e§lAKIRA §7§l┃ §fBienvenue §7" + rank.getPrefix() + (rank.isSpaceAfterPrefix() ? " " : "") +
                 player.getUsername() + " §f!"));
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.fromLegacy("  §9§l┃ §fDiscord : §9discord.gg/akiramc"));
-        player.sendMessage(CC.fromLegacy("  §b§l┃ §fTwitter : §b@AkiraServ"));
+        player.sendMessage(CC.fromLegacy("  §9§l┃ §fDiscord: §9discord.gg/akiramc"));
+        player.sendMessage(CC.fromLegacy("  §b§l┃ §fTwitter: §b@AkiraServ"));
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.fromLegacy("  §e§l┃ §fCommandes & informations : §6/§eaide"));
+        player.sendMessage(CC.fromLegacy("  §e§l┃ §fCommandes & informations: §6/§eaide"));
         player.sendMessage(Component.empty());
 
         API.getExecutorService().execute(() -> {

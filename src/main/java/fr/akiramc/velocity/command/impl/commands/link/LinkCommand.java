@@ -1,10 +1,14 @@
 package fr.akiramc.velocity.command.impl.commands.link;
 
 import com.velocitypowered.api.proxy.Player;
+import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.rank.RankWeight;
+import fr.akiramc.shared.util.HashUtils;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.Command;
+import fr.akiramc.velocity.command.annotations.Param;
 import fr.akiramc.velocity.util.CC;
 import fr.akiramc.velocity.util.scheduler.Scheduler;
 import lombok.RequiredArgsConstructor;
@@ -13,9 +17,35 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+
 @RequiredArgsConstructor
 public class LinkCommand {
     private final VelocityEngine velocityEngine;
+
+    @Command(names = "haship", weight = RankWeight.ADMIN)
+    public void hashIp(Player player, @Param(name = "ip") String ip) {
+        player.sendMessage(CC.fromLegacyPrefix("Hashed ip is: §a" + HashUtils.hash(ip)));
+    }
+
+    @Command(names = "linkallmatches", weight = RankWeight.ADMIN, async = true)
+    public void linkAllMatches(Player player) {
+        if (!ClientAPI.DEV) {
+            player.sendMessage(CC.error("This command is only available in dev mode."));
+            return;
+        }
+
+        AtomicInteger i = new AtomicInteger();
+        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
+        velocityEngine.getClientAPI().getMongoHandler().getHistoryCollection().findAll().subscribe(doc -> {
+            profile.getHistory().addHistoryId(UUID.fromString(doc.getString("_id")));
+            i.getAndIncrement();
+        }, Throwable::printStackTrace, () -> {
+            velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
+            player.sendMessage(CC.fromLegacyPrefix("Inserted " + i + " matches."));
+        });
+    }
 
     @Command(names = "unlink")
     public void unlink(Player player) {

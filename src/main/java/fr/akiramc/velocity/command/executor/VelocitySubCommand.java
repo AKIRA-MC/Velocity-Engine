@@ -115,7 +115,7 @@ public class VelocitySubCommand implements SimpleCommand {
         }
         if (method == null) {
             if (commandSource instanceof Player) {
-                commandSource.sendMessage(CC.error("Il semblerait que cette sous-commande n'existe pas."));
+                commandSource.sendMessage(CC.error("La sous commande §4" + commandName + " §cn'existe pas."));
             }
             return;
         }
