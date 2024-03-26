@@ -302,6 +302,39 @@ public class ModerationCommands {
         );
     }
 
+    @Command(names = "sendall", weight = RankWeight.MOD)
+    public void sendAll(CommandSource source, @Param(name = "from") String from, @Param(name = "to") String to) {
+        Player sender = (Player) source;
+
+        Optional<RegisteredServer> fromServer = velocityEngine.getServer().getServer(from);
+        if (fromServer.isEmpty()) {
+            sender.sendMessage(CC.error("Le serveur de départ n'existe pas"));
+            return;
+        }
+
+        Optional<RegisteredServer> toServer = velocityEngine.getServer().getServer(to);
+        if (toServer.isEmpty()) {
+            sender.sendMessage(CC.error("Le serveur d'arrivée n'existe pas"));
+            return;
+        }
+
+        for (Player allPlayer : velocityEngine.getServer().getAllPlayers()) {
+            if (allPlayer.getCurrentServer().isEmpty() || !allPlayer.getCurrentServer().get().getServerInfo().getName().equalsIgnoreCase(from)) {
+                continue;
+            }
+
+            allPlayer.createConnectionRequest(toServer.get()).fireAndForget();
+        }
+
+        sender.sendMessage(CC.prefix()
+                .append(Component.text("Vous avez envoyé tous les joueurs du serveur ", NamedTextColor.WHITE))
+                .append(Component.text(from, NamedTextColor.YELLOW))
+                .append(Component.text(" sur le serveur ", NamedTextColor.WHITE))
+                .append(Component.text(to, NamedTextColor.YELLOW))
+                .append(Component.text(".", NamedTextColor.WHITE))
+        );
+    }
+
     @Command(names = "socialspy", weight = RankWeight.MOD_TEST)
     public void socialSpy(CommandSource source) {
         Player player = (Player) source;

@@ -6,6 +6,7 @@ import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.alts.Alt;
 import fr.akiramc.shared.rank.RankWeight;
+import fr.akiramc.shared.util.TimeUtil;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.MainCommand;
 import fr.akiramc.velocity.command.annotations.Param;
@@ -38,7 +39,9 @@ public class AltsCommand {
             String name = velocityEngine.getClientAPI().getProfileHandler().getUsername(alt.getUniqueId());
             source.sendMessage(Component.empty()
                     .append(Component.text(" - ", NamedTextColor.WHITE))
-                    .append(Component.text(name, NamedTextColor.GOLD)));
+                    .append(Component.text(name, NamedTextColor.GOLD))
+                    .append(Component.text(" - ", NamedTextColor.WHITE))
+                    .append(Component.text(TimeUtil.formatDate(alt.getMatchedTime()), NamedTextColor.GREEN)));
         }
     }
 
