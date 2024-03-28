@@ -220,6 +220,5 @@ public class MessageCommands {
                 .append(Component.text(" vos messages privés pour vos ", NamedTextColor.WHITE))
                 .append(Component.text("amis", NamedTextColor.LIGHT_PURPLE))
                 .append(Component.text(".", NamedTextColor.WHITE)));
-
     }
 }

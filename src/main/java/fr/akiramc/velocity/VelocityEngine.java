@@ -114,7 +114,7 @@ public class VelocityEngine {
             String name = profile.getName();
             UUID uuid = profile.getUniqueId();
             long lastSeen = profile.getLastSeen();
-            String texture = profile.getTexture();
+            String texture = profile.getTextureValue();
             String discordId = profile.getDiscordId();
 
             profileHandler.getNameToUUIDCache().putAsync(name.toLowerCase(), uuid);
