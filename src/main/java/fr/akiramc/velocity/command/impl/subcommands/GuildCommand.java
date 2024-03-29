@@ -1,9 +1,12 @@
 package fr.akiramc.velocity.command.impl.subcommands;
 
+import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.proxy.Player;
 import fr.akiramc.shared.guild.*;
+import fr.akiramc.shared.guild.modules.upgrade.GuildUpgrade;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.protocol.impl.GuildMenuPacket;
+import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.MainCommand;
 import fr.akiramc.velocity.command.annotations.Param;
@@ -545,5 +548,33 @@ public class GuildCommand {
                         .append(Component.text("Votre guilde a été dissoute.", NamedTextColor.RED)));
             });
         }
+    }
+
+    @SubCommand(names = {"delete"}, weight = RankWeight.RESP)
+    public void delete(CommandSource source, @Param(name = "nom") String name) {
+        ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
+
+        UUID guildId = guildHandler.getNameToId().get(name.toLowerCase());
+        if (guildId == null) {
+            source.sendMessage(CC.error("Cette guilde n'existe pas."));
+            return;
+        }
+
+        source.sendMessage(CC.prefix()
+                .append(Component.text("Vous avez dissous votre guilde.", NamedTextColor.RED)));
+
+        guildHandler.loadGuild(guildId, guild -> {
+            guildHandler.deleteGuild(guild);
+            for (GuildMember member : guild.getMembers()) {
+                velocityEngine.getServer().getPlayer(member.getUniqueId()).ifPresent(player -> {
+                    Profile targetProfile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
+                    targetProfile.setGuildId(null);
+                    velocityEngine.getClientAPI().getProfileHandler().saveProfile(targetProfile);
+
+                    player.sendMessage(CC.prefix()
+                            .append(Component.text("Votre guilde a été dissoute.", NamedTextColor.RED)));
+                });
+            }
+        });
     }
 }
