@@ -39,6 +39,9 @@ public class HostsCommand {
         }
 
         profile.setHosts(amount);
+        if(profile.getHosts() < 0) {
+            profile.setHosts(0);
+        }
         velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
 
         commandSource.sendMessage(CC.fromLegacyPrefix("Vous avez défini §a" + amount + "§f hosts à §a" + target.getUsername() + "§a."));
@@ -53,6 +56,9 @@ public class HostsCommand {
         }
 
         profile.setHosts(profile.getHosts() - amount);
+        if(profile.getHosts() < 0) {
+            profile.setHosts(0);
+        }
         velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
 
         commandSource.sendMessage(CC.fromLegacyPrefix("Vous avez retiré §a" + amount + "§f hosts à §a" + target.getUsername() + "§a."));

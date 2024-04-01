@@ -110,6 +110,11 @@ public class VelocityEngine {
 
         clientAPI.getStatisticsHandler().getStatisticsMap().clear();
         profileHandler.getPlayersCache().clear();
+        profileHandler.getNameToUUIDCache().clear();
+        profileHandler.getUuidToNameCache().clear();
+        profileHandler.getNameToTextureCache().clear();
+        profileHandler.getDiscordToUUIDCache().clear();
+
         mongoHandler.getProfileCollection().findAll(ClientProfile.class).subscribe(profile -> {
             String name = profile.getName();
             UUID uuid = profile.getUniqueId();
@@ -135,6 +140,9 @@ public class VelocityEngine {
         ClientAPI clientAPI = this.getClientAPI();
         ClientGuildHandler guildHandler = clientAPI.getGuildHandler();
         MongoHandler mongoHandler = clientAPI.getMongoHandler();
+
+        guildHandler.getGuilds().clear();
+        guildHandler.getNameToId().clear();
 
         mongoHandler.getGuildCollection().findAll(ClientGuild.class).subscribe(clientGuild -> {
             IMap<UUID, ClientGuild> map = guildHandler.getGuilds();
@@ -215,6 +223,7 @@ public class VelocityEngine {
         commandHandler.registerCommandWithSubCommands(new RankCommand(this));
         commandHandler.registerCommandWithSubCommands(new CoinsCommand(this));
         commandHandler.registerCommandWithSubCommands(new HostsCommand(this));
+        commandHandler.registerCommandWithSubCommands(new PrestigeCommand(this));
         commandHandler.registerCommandWithSubCommands(new AltsCommand(this));
         commandHandler.registerCommandWithSubCommands(new MaintenanceCommand(this));
 

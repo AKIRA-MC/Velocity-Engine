@@ -174,6 +174,7 @@ public class CommandHandler {
         registerType(new DoubleType(), double.class);
         registerType(new FloatType(), float.class);
         registerType(new IntegerType(), int.class);
+        registerType(new BooleanType(), boolean.class);
         registerType(new StringType(), String.class);
         registerType(new PlayerType(), Player.class);
         registerType(new RankType(), Rank.class);

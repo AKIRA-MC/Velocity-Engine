@@ -9,6 +9,7 @@ import fr.akiramc.shared.guild.modules.member.GuildRole;
 import fr.akiramc.shared.guild.modules.member.prestige.GuildPrestige;
 import fr.akiramc.shared.guild.modules.member.prestige.PrestigeType;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.coins.ProfileCoins;
 import fr.akiramc.shared.protocol.impl.GuildMenuPacket;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.velocity.VelocityEngine;
@@ -65,7 +66,9 @@ public class GuildCommand {
             return;
         }
 
-        if (profile.getCoins() < 5_000) {
+        ProfileCoins coins = profile.getCoins();
+
+        if (coins.getCoins() < 5_000) {
             sender.sendMessage(CC.error("Vous n'avez pas assez de coins pour créer une guilde."));
             return;
         }
@@ -75,7 +78,7 @@ public class GuildCommand {
             return;
         }
 
-        profile.setCoins(profile.getCoins() - 5_000);
+        coins.setCoins(coins.getCoins() - 5_000);
         ClientGuild guild = new ClientGuild(sender.getUniqueId(), name, tag);
         profile.setGuildId(guild.getId());
 
