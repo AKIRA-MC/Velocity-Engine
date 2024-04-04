@@ -89,6 +89,10 @@ public class QueueThread extends Thread {
                         continue;
                     }
 
+                    if(server.isHostedGame()){
+                        continue;
+                    }
+
                     sendTo = server.getId();
                     break;
                 }
