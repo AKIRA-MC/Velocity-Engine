@@ -8,6 +8,7 @@ import com.velocitypowered.api.event.command.CommandExecuteEvent;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.LoginEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
+import com.velocitypowered.api.event.connection.PreLoginEvent;
 import com.velocitypowered.api.event.player.PlayerChatEvent;
 import com.velocitypowered.api.event.proxy.ProxyPingEvent;
 import com.velocitypowered.api.network.ProtocolVersion;
@@ -24,6 +25,7 @@ import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.friend.ProfileFriend;
 import fr.akiramc.shared.profile.modules.rank.ProfileGrant;
 import fr.akiramc.shared.profile.modules.rank.ProfileRanks;
+import fr.akiramc.shared.profile.modules.staff.ProfileStaff;
 import fr.akiramc.shared.profile.modules.twofactor.TwoFactorHandler;
 import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.Rank;
@@ -165,55 +167,6 @@ public class GlobalListener {
                             .append(Component.text("Vous pouvez acheter un grade sur la boutique pour bypass la limite " +
                                     "https://store.akiramc.fr", NamedTextColor.RED))
             ));
-            return;
-        }
-
-        this.checkPractice(event);
-    }
-
-    private void checkPractice(LoginEvent loginEvent) {
-        Player player = loginEvent.getPlayer();
-        ProtocolVersion protocolVersion = player.getProtocolVersion();
-        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
-
-        if (protocolVersion != ProtocolVersion.MINECRAFT_1_8) {
-            if (protocolVersion == ProtocolVersion.MINECRAFT_1_7_6) {
-                if (!profile.getRanks().hasPermission(RankWeight.RESP)) {
-                    loginEvent.setResult(ResultedEvent.ComponentResult.denied(
-                            Component.text("Vous ne pouvez pas vous connecter en 1.7.10 sur AKIRA.", NamedTextColor.RED)
-                    ));
-                    return;
-                }
-
-                Optional<RegisteredServer> server = velocityEngine.getServer().getServer("Practice-1");
-                if (server.isEmpty()) {
-                    loginEvent.setResult(ResultedEvent.ComponentResult.denied(
-                            Component.text("Le Practice n'est pas disponible.", NamedTextColor.RED)
-                                    .append(Component.newline())
-                                    .append(Component.text("Veuillez réessayer plus tard.", NamedTextColor.RED))
-                                    .append(Component.newline())
-                                    .append(Component.newline())
-                                    .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez " +
-                                            "contactez le support sur https://discord.gg/akiramc", NamedTextColor.RED))
-                    ));
-                    return;
-                }
-                player.createConnectionRequest(server.get()).fireAndForget();
-                player.sendMessage(CC.prefix().append(Component.text("Vous allez être redirigé vers le Practice.", NamedTextColor.GREEN)));
-                player.sendMessage(Component.text("⚠ ", NamedTextColor.DARK_RED).append(Component.text("Si vous voulez accéder au reste " +
-                        "du serveur, connectez-vous en 1.8.x.", NamedTextColor.RED)));
-                return;
-            }
-
-            loginEvent.setResult(ResultedEvent.ComponentResult.denied(
-                    Component.text("Vous devez vous connecter en 1.8.x.", NamedTextColor.RED)
-                            .append(Component.newline())
-                            .append(Component.text("Veuillez changer de version et réessayer.", NamedTextColor.GRAY))
-                            .append(Component.newline())
-                            .append(Component.newline())
-                            .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le " +
-                                    "support sur https://discord.gg/akiramc", NamedTextColor.GRAY))
-            ));
         }
     }
 
@@ -244,10 +197,10 @@ public class GlobalListener {
         player.sendMessage(CC.fromLegacy(" §6§l✦ §e§lAKIRA §7§l┃ §fBienvenue §7" + rank.getPrefix() + (rank.isSpaceAfterPrefix() ? " " : "") +
                 player.getUsername() + " §f!"));
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.fromLegacy("  §9§l┃ §fDiscord : §9discord.gg/akiramc"));
-        player.sendMessage(CC.fromLegacy("  §b§l┃ §fTwitter : §b@AkiraServ"));
+        player.sendMessage(CC.fromLegacy("  §9§l┃ §fDiscord: §9discord.gg/akiramc"));
+        player.sendMessage(CC.fromLegacy("  §b§l┃ §fTwitter: §b@AkiraServ"));
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.fromLegacy("  §e§l┃ §fCommandes & informations : §6/§eaide"));
+        player.sendMessage(CC.fromLegacy("  §e§l┃ §fCommandes & informations: §6/§eaide"));
         player.sendMessage(Component.empty());
 
         API.getExecutorService().execute(() -> {
@@ -363,8 +316,10 @@ public class GlobalListener {
         profile.setPlayTime(profile.getPlayTime() + (System.currentTimeMillis() - profile.getLastSeen()));
         profile.setLastSeen(System.currentTimeMillis());
 
-        if (profile.isStaff()) {
-            profile.setStaff(false);
+        ProfileStaff staff = profile.getStaff();
+
+        if (staff.isStaff()) {
+            staff.setStaff(false);
         }
 
         profileHandler.saveProfile(profile);
@@ -394,14 +349,36 @@ public class GlobalListener {
     }
 
     @Subscribe
+    public void onPreLogin(PreLoginEvent event) {
+        ProtocolVersion protocolVersion = event.getConnection().getProtocolVersion();
+
+        if (protocolVersion != ProtocolVersion.MINECRAFT_1_8 && protocolVersion != ProtocolVersion.MINECRAFT_1_7_6) {
+            event.setResult(PreLoginEvent.PreLoginComponentResult.denied(
+                    Component.text("Vous devez vous connecter en 1.8.x. ou 1.7.10.", NamedTextColor.RED)
+                            .append(Component.newline())
+                            .append(Component.text("Veuillez changer de version et réessayer.", NamedTextColor.GRAY))
+                            .append(Component.newline())
+                            .append(Component.newline())
+                            .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le " +
+                                    "support sur https://discord.gg/akiramc", NamedTextColor.GRAY))
+            ));
+        }
+    }
+
+    @Subscribe
     public void onPing(ProxyPingEvent event) {
         MaintenanceHandler maintenanceHandler = velocityEngine.getMaintenanceHandler();
 
         ServerPing serverPing = event.getPing();
         ServerPing.Builder builder = serverPing.asBuilder().maximumPlayers(maintenanceHandler.getMaxPlayers());
-        if (maintenanceHandler.getMaintenanceType() == MaintenanceType.SECURITY || maintenanceHandler.getRank().getWeight() > 0) {
+
+        int protocol = serverPing.getVersion().getProtocol();
+        if (protocol != ProtocolVersion.MINECRAFT_1_8.getProtocol() && protocol != ProtocolVersion.MINECRAFT_1_7_6.getProtocol()) {
+            builder.version(new ServerPing.Version(ProtocolVersion.MINECRAFT_1_8.getProtocol(), "§c1.8.x §8& §c1.7.10 uniquement"));
+        } else if (maintenanceHandler.getMaintenanceType() == MaintenanceType.SECURITY || maintenanceHandler.getRank().getWeight() > 0) {
             builder.version(new ServerPing.Version(ProtocolVersion.UNKNOWN.getProtocol(), "§cMaintenance"));
         }
+
 
         event.setPing(builder.build());
     }

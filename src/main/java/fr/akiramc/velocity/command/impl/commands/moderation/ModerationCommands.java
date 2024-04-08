@@ -268,7 +268,7 @@ public class ModerationCommands {
                             return null;
                         }
 
-                        boolean isStaff = profile.isStaff();
+                        boolean isStaff = profile.getStaff().isStaff();
                         return (isStaff ? "§8[§cS§8]" : "") + profile.getRanks().getActiveGrant().getRank().getPrefix().substring(0, 2) +
                                 player.getUsername();
                     })
@@ -300,5 +300,71 @@ public class ModerationCommands {
                 .append(Component.text(server.get().getServerInfo().getName(), NamedTextColor.YELLOW))
                 .append(Component.text(".", NamedTextColor.WHITE))
         );
+    }
+
+    @Command(names = "sendall", weight = RankWeight.MOD)
+    public void sendAll(CommandSource source, @Param(name = "from") String from, @Param(name = "to") String to) {
+        Player sender = (Player) source;
+
+        Optional<RegisteredServer> fromServer = velocityEngine.getServer().getServer(from);
+        if (fromServer.isEmpty()) {
+            sender.sendMessage(CC.error("Le serveur de départ n'existe pas"));
+            return;
+        }
+
+        Optional<RegisteredServer> toServer = velocityEngine.getServer().getServer(to);
+        if (toServer.isEmpty()) {
+            sender.sendMessage(CC.error("Le serveur d'arrivée n'existe pas"));
+            return;
+        }
+
+        for (Player allPlayer : velocityEngine.getServer().getAllPlayers()) {
+            if (allPlayer.getCurrentServer().isEmpty() || !allPlayer.getCurrentServer().get().getServerInfo().getName().equalsIgnoreCase(from)) {
+                continue;
+            }
+
+            allPlayer.createConnectionRequest(toServer.get()).fireAndForget();
+        }
+
+        sender.sendMessage(CC.prefix()
+                .append(Component.text("Vous avez envoyé tous les joueurs du serveur ", NamedTextColor.WHITE))
+                .append(Component.text(from, NamedTextColor.YELLOW))
+                .append(Component.text(" sur le serveur ", NamedTextColor.WHITE))
+                .append(Component.text(to, NamedTextColor.YELLOW))
+                .append(Component.text(".", NamedTextColor.WHITE))
+        );
+    }
+
+    @Command(names = "socialspy", weight = RankWeight.MOD_TEST)
+    public void socialSpy(CommandSource source) {
+        Player player = (Player) source;
+
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        if (profile == null) {
+            return;
+        }
+
+        profile.getStaff().setSocialSpy(!profile.getStaff().isSocialSpy());
+        velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
+        player.sendMessage(CC.prefix()
+                .append(Component.text("Vous avez ", NamedTextColor.WHITE))
+                .append(Component.text(profile.getStaff().isSocialSpy() ? "activé" : "désactivé", profile.getStaff().isSocialSpy() ? NamedTextColor.GREEN : NamedTextColor.RED))
+                .append(Component.text(" le socialspy.", NamedTextColor.WHITE)));
+    }
+
+    @Command(names = {"staffchat", "sc"}, weight = RankWeight.MOD_TEST)
+    public void staffchat(CommandSource source) {
+        Player player = (Player) source;
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        if (profile == null) {
+            return;
+        }
+
+        profile.getStaff().setStaffChat(!profile.getStaff().isStaffChat());
+        velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
+        player.sendMessage(CC.prefix()
+                .append(Component.text("Vous avez ", NamedTextColor.WHITE))
+                .append(Component.text(profile.getStaff().isStaffChat() ? "activé" : "désactivé", profile.getStaff().isStaffChat() ? NamedTextColor.GREEN : NamedTextColor.RED))
+                .append(Component.text(" le staffchat.", NamedTextColor.WHITE)));
     }
 }

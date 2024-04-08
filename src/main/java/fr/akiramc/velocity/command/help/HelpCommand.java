@@ -139,7 +139,7 @@ public class HelpCommand {
         } else {
             next.append(Component.text("§8[§e§l»§6§l»§8]"));
             next.hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, Component.text(
-                    "§6§l» §eCliquez-ici pour accéder à la page " + (page + 1))));
+                    "§f§l» §eCliquez-ici pour accéder à la page " + (page + 1))));
             next.clickEvent(ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/" + command + " help " + (page + 1)));
         }
 

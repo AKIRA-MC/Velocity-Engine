@@ -1,9 +1,17 @@
 package fr.akiramc.velocity.command.impl.subcommands;
 
+import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.proxy.Player;
 import fr.akiramc.shared.guild.*;
+import fr.akiramc.shared.guild.modules.data.GuildData;
+import fr.akiramc.shared.guild.modules.member.GuildMember;
+import fr.akiramc.shared.guild.modules.member.GuildRole;
+import fr.akiramc.shared.guild.modules.member.prestige.GuildPrestige;
+import fr.akiramc.shared.guild.modules.member.prestige.PrestigeType;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.coins.ProfileCoins;
 import fr.akiramc.shared.protocol.impl.GuildMenuPacket;
+import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.MainCommand;
 import fr.akiramc.velocity.command.annotations.Param;
@@ -58,7 +66,9 @@ public class GuildCommand {
             return;
         }
 
-        if (profile.getCoins() < 5_000) {
+        ProfileCoins coins = profile.getCoins();
+
+        if (coins.getCoins() < 5_000) {
             sender.sendMessage(CC.error("Vous n'avez pas assez de coins pour créer une guilde."));
             return;
         }
@@ -68,7 +78,7 @@ public class GuildCommand {
             return;
         }
 
-        profile.setCoins(profile.getCoins() - 5_000);
+        coins.setCoins(coins.getCoins() - 5_000);
         ClientGuild guild = new ClientGuild(sender.getUniqueId(), name, tag);
         profile.setGuildId(guild.getId());
 
@@ -545,5 +555,222 @@ public class GuildCommand {
                         .append(Component.text("Votre guilde a été dissoute.", NamedTextColor.RED)));
             });
         }
+    }
+
+    @SubCommand(names = {"delete"}, weight = RankWeight.RESP)
+    public void delete(CommandSource source, @Param(name = "nom") String name) {
+        ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
+
+        UUID guildId = guildHandler.getNameToId().get(name.toLowerCase());
+        if (guildId == null) {
+            source.sendMessage(CC.error("Cette guilde n'existe pas."));
+            return;
+        }
+
+        source.sendMessage(CC.prefix()
+                .append(Component.text("Vous avez dissous votre guilde.", NamedTextColor.RED)));
+
+        guildHandler.loadGuild(guildId, guild -> {
+            guildHandler.deleteGuild(guild);
+            for (GuildMember member : guild.getMembers()) {
+                velocityEngine.getServer().getPlayer(member.getUniqueId()).ifPresent(player -> {
+                    Profile targetProfile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
+                    targetProfile.setGuildId(null);
+                    velocityEngine.getClientAPI().getProfileHandler().saveProfile(targetProfile);
+
+                    player.sendMessage(CC.prefix()
+                            .append(Component.text("Votre guilde a été dissoute.", NamedTextColor.RED)));
+                });
+            }
+        });
+    }
+
+    @SubCommand(names = {"addexperience"}, weight = RankWeight.RESP)
+    public void addExperience(CommandSource source, @Param(name = "nom") String name, @Param(name = "exp") int exp) {
+        ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
+
+        UUID guildId = guildHandler.getNameToId().get(name.toLowerCase());
+        if (guildId == null) {
+            source.sendMessage(CC.error("Cette guilde n'existe pas."));
+            return;
+        }
+
+
+        guildHandler.loadGuild(guildId, guild -> {
+            GuildData data = guild.getData();
+            data.addExperience(exp);
+
+            if(data.getExperience() >= data.getExperienceNeeded()) {
+                data.setLevel(data.getLevel() + 1);
+                data.setExperience(0);
+            }
+
+            guildHandler.saveGuild(guild);
+            source.sendMessage(CC.prefix()
+                    .append(Component.text("Vous avez ajouté ", NamedTextColor.GREEN))
+                    .append(Component.text(exp, NamedTextColor.WHITE))
+                    .append(Component.text(" d'expérience à la guilde ", NamedTextColor.GREEN))
+                    .append(Component.text(guild.getName(), NamedTextColor.WHITE))
+                    .append(Component.text(".", NamedTextColor.GREEN)));
+        });
+    }
+
+    @SubCommand(names = {"removeexperience"}, weight = RankWeight.RESP)
+    public void removeExperience(CommandSource source, @Param(name = "nom") String name, @Param(name = "exp") int exp) {
+        ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
+
+        UUID guildId = guildHandler.getNameToId().get(name.toLowerCase());
+        if (guildId == null) {
+            source.sendMessage(CC.error("Cette guilde n'existe pas."));
+            return;
+        }
+
+        guildHandler.loadGuild(guildId, guild -> {
+            GuildData data = guild.getData();
+            data.removeExperience(exp);
+
+            if(data.getExperience() < 0) {
+                data.setExperience(0);
+            }
+
+            guildHandler.saveGuild(guild);
+            source.sendMessage(CC.prefix()
+                    .append(Component.text("Vous avez retiré ", NamedTextColor.RED))
+                    .append(Component.text(exp, NamedTextColor.WHITE))
+                    .append(Component.text(" d'expérience à la guilde ", NamedTextColor.RED))
+                    .append(Component.text(guild.getName(), NamedTextColor.WHITE))
+                    .append(Component.text(".", NamedTextColor.RED)));
+        });
+    }
+
+    @SubCommand(names = {"addlevel"}, weight = RankWeight.RESP)
+    public void addLevel(CommandSource source, @Param(name = "nom") String name, @Param(name = "level") int level) {
+        ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
+
+        UUID guildId = guildHandler.getNameToId().get(name.toLowerCase());
+        if (guildId == null) {
+            source.sendMessage(CC.error("Cette guilde n'existe pas."));
+            return;
+        }
+
+        guildHandler.loadGuild(guildId, guild -> {
+            GuildData data = guild.getData();
+            data.addLevel(level);
+            data.setExperience(0);
+            guildHandler.saveGuild(guild);
+            source.sendMessage(CC.prefix()
+                    .append(Component.text("Vous avez ajouté ", NamedTextColor.GREEN))
+                    .append(Component.text(level, NamedTextColor.WHITE))
+                    .append(Component.text(" niveaux à la guilde ", NamedTextColor.GREEN))
+                    .append(Component.text(guild.getName(), NamedTextColor.WHITE))
+                    .append(Component.text(".", NamedTextColor.GREEN)));
+        });
+    }
+
+    @SubCommand(names = {"removelevel"}, weight = RankWeight.RESP)
+    public void removeLevel(CommandSource source, @Param(name = "nom") String name, @Param(name = "level") int level) {
+        ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
+
+        UUID guildId = guildHandler.getNameToId().get(name.toLowerCase());
+        if (guildId == null) {
+            source.sendMessage(CC.error("Cette guilde n'existe pas."));
+            return;
+        }
+
+        guildHandler.loadGuild(guildId, guild -> {
+            GuildData data = guild.getData();
+            data.removeLevel(level);
+            data.setExperience(0);
+
+            if (data.getLevel() < 1) {
+                data.setLevel(1);
+            }
+
+            guildHandler.saveGuild(guild);
+            source.sendMessage(CC.prefix()
+                    .append(Component.text("Vous avez retiré ", NamedTextColor.RED))
+                    .append(Component.text(level, NamedTextColor.WHITE))
+                    .append(Component.text(" niveaux à la guilde ", NamedTextColor.RED))
+                    .append(Component.text(guild.getName(), NamedTextColor.WHITE))
+                    .append(Component.text(".", NamedTextColor.RED)));
+        });
+    }
+
+    @SubCommand(names = {"addprestige"}, weight = RankWeight.RESP)
+    public void addPrestige(CommandSource source, @Param(name = "nom") String name, @Param(name = "member", completePlayers = true) String member, @Param(name = "exp") int exp) {
+        ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
+
+        UUID guildId = guildHandler.getNameToId().get(name.toLowerCase());
+        if (guildId == null) {
+            source.sendMessage(CC.error("Cette guilde n'existe pas."));
+            return;
+        }
+
+        guildHandler.loadGuild(guildId, guild -> {
+            UUID memberId = velocityEngine.getClientAPI().getProfileHandler().getUniqueId(member);
+            if (memberId == null) {
+                source.sendMessage(CC.error("Ce joueur n'existe pas."));
+                return;
+            }
+
+            GuildMember guildMember = guild.getMember(memberId);
+            if (guildMember == null) {
+                source.sendMessage(CC.error("Ce joueur n'est pas dans cette guilde."));
+                return;
+            }
+
+            GuildPrestige prestige = guildMember.getPrestige();
+            prestige.addPrestigeExperience(exp);
+            if(prestige.getPrestigeExperience() >= PrestigeType.OBSIDIAN_I.getExperienceNeeded()) {
+                prestige.setPrestigeExperience(PrestigeType.OBSIDIAN_I.getExperienceNeeded());
+            }
+            guildHandler.saveGuild(guild);
+
+            source.sendMessage(CC.prefix()
+                    .append(Component.text("Vous avez ajouté ", NamedTextColor.GREEN))
+                    .append(Component.text(exp, NamedTextColor.WHITE))
+                    .append(Component.text(" d'expérience de prestige à ", NamedTextColor.GREEN))
+                    .append(Component.text(member, NamedTextColor.WHITE))
+                    .append(Component.text(".", NamedTextColor.GREEN)));
+        });
+    }
+
+    @SubCommand(names = {"removeprestige"}, weight = RankWeight.RESP)
+    public void removePrestige(CommandSource source, @Param(name = "nom") String name, @Param(name = "member", completePlayers = true) String member, @Param(name = "exp") int exp) {
+        ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
+
+        UUID guildId = guildHandler.getNameToId().get(name.toLowerCase());
+        if (guildId == null) {
+            source.sendMessage(CC.error("Cette guilde n'existe pas."));
+            return;
+        }
+
+        guildHandler.loadGuild(guildId, guild -> {
+            UUID memberId = velocityEngine.getClientAPI().getProfileHandler().getUniqueId(member);
+            if (memberId == null) {
+                source.sendMessage(CC.error("Ce joueur n'existe pas."));
+                return;
+            }
+
+            GuildMember guildMember = guild.getMember(memberId);
+            if (guildMember == null) {
+                source.sendMessage(CC.error("Ce joueur n'est pas dans cette guilde."));
+                return;
+            }
+
+            GuildPrestige prestige = guildMember.getPrestige();
+            prestige.removePrestigeExperience(exp);
+            if(prestige.getPrestigeExperience() < 0) {
+                prestige.setPrestigeExperience(0);
+            }
+            guildHandler.saveGuild(guild);
+
+            source.sendMessage(CC.prefix()
+                    .append(Component.text("Vous avez retiré ", NamedTextColor.RED))
+                    .append(Component.text(exp, NamedTextColor.WHITE))
+                    .append(Component.text(" d'expérience de prestige à ", NamedTextColor.RED))
+                    .append(Component.text(member, NamedTextColor.WHITE))
+                    .append(Component.text(".", NamedTextColor.RED)));
+        });
     }
 }

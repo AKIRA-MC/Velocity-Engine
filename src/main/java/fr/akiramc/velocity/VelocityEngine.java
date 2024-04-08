@@ -108,11 +108,18 @@ public class VelocityEngine {
         String defaultHead = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDM2YTc2MjQ2M" +
                 "Dc2NDlkMWJlNzQ3MTlhNmViNTIwMDIzYjY3ZDVjYTRkYjkzY2Y1MGQ0MmVhNWE3MTVkNjNiIn19fQ==";
 
+        clientAPI.getStatisticsHandler().getStatisticsMap().clear();
+        profileHandler.getPlayersCache().clear();
+        profileHandler.getNameToUUIDCache().clear();
+        profileHandler.getUuidToNameCache().clear();
+        profileHandler.getNameToTextureCache().clear();
+        profileHandler.getDiscordToUUIDCache().clear();
+
         mongoHandler.getProfileCollection().findAll(ClientProfile.class).subscribe(profile -> {
             String name = profile.getName();
             UUID uuid = profile.getUniqueId();
             long lastSeen = profile.getLastSeen();
-            String texture = profile.getTexture();
+            String texture = profile.getTextureValue();
             String discordId = profile.getDiscordId();
 
             profileHandler.getNameToUUIDCache().putAsync(name.toLowerCase(), uuid);
@@ -133,6 +140,9 @@ public class VelocityEngine {
         ClientAPI clientAPI = this.getClientAPI();
         ClientGuildHandler guildHandler = clientAPI.getGuildHandler();
         MongoHandler mongoHandler = clientAPI.getMongoHandler();
+
+        guildHandler.getGuilds().clear();
+        guildHandler.getNameToId().clear();
 
         mongoHandler.getGuildCollection().findAll(ClientGuild.class).subscribe(clientGuild -> {
             IMap<UUID, ClientGuild> map = guildHandler.getGuilds();
@@ -213,6 +223,7 @@ public class VelocityEngine {
         commandHandler.registerCommandWithSubCommands(new RankCommand(this));
         commandHandler.registerCommandWithSubCommands(new CoinsCommand(this));
         commandHandler.registerCommandWithSubCommands(new HostsCommand(this));
+        commandHandler.registerCommandWithSubCommands(new PrestigeCommand(this));
         commandHandler.registerCommandWithSubCommands(new AltsCommand(this));
         commandHandler.registerCommandWithSubCommands(new MaintenanceCommand(this));
 
