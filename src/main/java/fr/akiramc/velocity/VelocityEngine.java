@@ -49,6 +49,7 @@ import fr.akiramc.velocity.staff.StaffHandler;
 import fr.akiramc.velocity.updater.BroadcastThread;
 import fr.akiramc.velocity.updater.MuteUpdaterThread;
 import fr.akiramc.velocity.updater.NetworkUpdaterThread;
+import fr.akiramc.velocity.util.action.ActionBarHandler;
 import fr.akiramc.velocity.util.concurrent.CombinedExecutor;
 import fr.akiramc.velocity.util.scheduler.EngineSchedulerHandler;
 import lombok.Getter;
@@ -77,6 +78,7 @@ public class VelocityEngine {
     private final CommandHandler commandHandler;
     private final MaintenanceHandler maintenanceHandler;
 
+    private ActionBarHandler actionBarHandler;
     private EngineSchedulerHandler schedulerHandler;
     private QueueThread queueThread;
 
@@ -190,6 +192,7 @@ public class VelocityEngine {
         new MuteUpdaterThread(this);
         new BroadcastThread(this);
 
+        this.actionBarHandler = new ActionBarHandler(this);
         this.schedulerHandler = new EngineSchedulerHandler(this);
         this.queueThread = new QueueThread(clientAPI);
     }
