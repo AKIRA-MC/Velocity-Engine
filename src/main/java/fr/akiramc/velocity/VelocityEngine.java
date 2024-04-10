@@ -194,7 +194,7 @@ public class VelocityEngine {
 
         this.actionBarHandler = new ActionBarHandler(this);
         this.schedulerHandler = new EngineSchedulerHandler(this);
-        this.queueThread = new QueueThread(clientAPI);
+        this.queueThread = new QueueThread(this, clientAPI);
     }
 
     private void registerDefaultServers() {

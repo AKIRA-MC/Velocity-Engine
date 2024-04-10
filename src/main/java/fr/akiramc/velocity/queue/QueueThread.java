@@ -16,22 +16,26 @@ import fr.akiramc.shared.server.bukkit.queue.impl.GameServerQueue;
 import fr.akiramc.shared.server.bukkit.queue.impl.UHCServerQueue;
 import fr.akiramc.shared.server.protocol.queue.QueueUpdatePacket;
 import fr.akiramc.velocity.VelocityEngine;
+import fr.akiramc.velocity.util.action.ActionBarValue;
 import fr.akiramc.velocity.util.scheduler.Scheduler;
 import net.kyori.adventure.text.Component;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
 public class QueueThread extends Thread {
 
+    private final VelocityEngine velocityEngine;
     private final ClientAPI api;
     private final QueueHandler queueHandler;
     private final ServerHandler serverHandler;
 
-    public QueueThread(ClientAPI api) {
+    public QueueThread(VelocityEngine velocityEngine, ClientAPI api) {
         super("Akira - Queue Thread");
 
+        this.velocityEngine = velocityEngine;
         this.api = api;
         this.queueHandler = api.getQueueHandler();
         this.serverHandler = api.getServerHandler();
@@ -47,14 +51,27 @@ public class QueueThread extends Thread {
     public void run() {
         while (!isInterrupted()) {
             for (QueuePlayer player : queueHandler.getQueues().stream().map(ServerQueue::getPlayers).flatMap(Collection::stream).toList()) {
-                Component actionBar = getPlayerActionBar(player.getUniqueId());
+                /*Component actionBar = getPlayerActionBar(player.getUniqueId());
 
                 if (actionBar == null) {
                     continue;
                 }
 
                 VelocityEngine.getInstance().getServer().getPlayer(player.getUniqueId())
-                        .ifPresent(velocityPlayer -> velocityPlayer.sendActionBar(actionBar));
+                        .ifPresent(velocityPlayer -> velocityPlayer.sendActionBar(actionBar));*/
+
+                List<ActionBarValue> actionBars = getActionBars(player.getUniqueId());
+
+                if(actionBars.isEmpty()){
+                    continue;
+                }
+
+                velocityEngine.getServer().getPlayer(player.getUniqueId())
+                        .ifPresent(velocityPlayer -> {
+                            for (ActionBarValue actionBar : actionBars) {
+                                velocityEngine.getActionBarHandler().addActionBarValue(velocityPlayer, actionBar);
+                            }
+                        });
             }
 
             for (GameServerQueue queue : queueHandler.getGameQueues()) {
@@ -186,6 +203,23 @@ public class QueueThread extends Thread {
         }
 
         return text.isEmpty() ? null : Component.text(text.toString());
+    }
+
+    private List<ActionBarValue> getActionBars(UUID uuid) {
+        List<ActionBarValue> values = new ArrayList<>();
+        for (ServerQueue queue : queueHandler.getQueues(uuid)) {
+
+            String group = queue.getId();
+            if (queue instanceof GameServerQueue) {
+                group = MiniGameGameMode.getGameMode(group).getCustomName();
+            }
+
+            int position = queue.getPosition(uuid);
+            int size = queue.getSize();
+
+            values.add(new ActionBarValue(queue.getId(), "§e§l" + group + " §fPosition §a" + position + "§f/§a" + size));
+        }
+        return values;
     }
 
     private boolean containsIgnoreCase(Collection<String> list, String string) {
