@@ -2,7 +2,6 @@ package fr.akiramc.velocity.util.action;
 
 import com.velocitypowered.api.proxy.Player;
 import fr.akiramc.velocity.VelocityEngine;
-import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 
 import java.util.*;
@@ -55,15 +54,18 @@ public class ActionBarHandler {
         List<ActionBarValue> actionBarSorted = new ArrayList<>(this.actionBarValues.get(player.getUniqueId()));
         actionBarSorted.sort(Comparator.comparing(ActionBarValue::getName));
 
+        for (ActionBarValue actionBarValue : actionBarSorted) {
+            if (!actionBarValue.isPermanent() && System.currentTimeMillis() - actionBarValue.getTime() > 1500) {
+                removeActionBarValue(player, actionBarValue.getId());
+            }
+        }
+
         if (actionBarSorted.isEmpty()) {
             return null;
         }
+
         StringBuilder stringBuilder = new StringBuilder("§8» ");
         for (ActionBarValue actionBarValue : actionBarSorted) {
-            if (!actionBarValue.isPermanent() && System.currentTimeMillis() - actionBarValue.getTime() > 3 * 1000) {
-                removeActionBarValue(player, actionBarValue.getId());
-                continue;
-            }
 
             if (stringBuilder.toString().length() > 4) {
                 stringBuilder.append(" §8┃ ");
