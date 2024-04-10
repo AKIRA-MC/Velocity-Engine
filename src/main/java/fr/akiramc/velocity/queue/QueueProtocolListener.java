@@ -53,8 +53,10 @@ public class QueueProtocolListener implements PacketListener {
         if (serverQueue != null) {
             serverQueue.removePlayer(packet.getUniqueId());
 
-            VelocityEngine.getInstance().getServer().getPlayer(packet.getUniqueId()).ifPresent(player -> {
-                player.sendActionBar(Component.empty());
+            VelocityEngine velocityEngine = VelocityEngine.getInstance();
+
+            velocityEngine.getServer().getPlayer(packet.getUniqueId()).ifPresent(player -> {
+                velocityEngine.getActionBarHandler().removeActionBarValue(player, packet.getGroup());
             });
 
         }
