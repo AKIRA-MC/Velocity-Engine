@@ -30,9 +30,9 @@ jobs:
             echo "No coding style errors found."
           fi
 
-  deploy:
+  build:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    name: Deploy to Nexus Repository
+    name: Build with Maven
     needs: [ coding-style ]
     runs-on: ubuntu-latest
     steps:
@@ -95,13 +95,13 @@ jobs:
             </mirrors>
           </settings>
           EOF
-      - name: Deploy to Nexus Repository
-        run: mvn deploy --settings settings.xml
-      - name: Check Deployment Status
+      - name: Build with Maven
+        run: mvn package --settings settings.xml
+      - name: Check Build Status
         run: |
           if [ $? -eq 0 ]; then
-            echo "Deployment to Nexus Repository successful."
+            echo "Build with Maven was successful."
           else
-            echo "::error::Deployment to Nexus Repository failed."
+            echo "::error::Build with Maven failed."
             exit 1
           fi
