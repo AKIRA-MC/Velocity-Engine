@@ -18,7 +18,8 @@ public class CoinsCommand {
     private final VelocityEngine velocityEngine;
 
     @SubCommand(names = "add", weight = RankWeight.RESP)
-    public void addCoins(CommandSource commandSource, @Param(name = "player") Player target, @Param(name = "amount") int amount, @Param(name = "multiplier", baseValue = "false") boolean multiplier) {
+    public void addCoins(CommandSource commandSource, @Param(name = "player") Player target, @Param(name = "amount") int amount,
+                         @Param(name = "multiplier", baseValue = "false") boolean multiplier) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(target.getUniqueId());
 
         if (profile == null) {
@@ -42,7 +43,7 @@ public class CoinsCommand {
 
         ProfileCoins coins = profile.getCoins();
         coins.setCoins(amount);
-        if(coins.getCoins() < 0) {
+        if (coins.getCoins() < 0) {
             coins.setCoins(0);
         }
         velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
@@ -60,7 +61,7 @@ public class CoinsCommand {
 
         ProfileCoins coins = profile.getCoins();
         coins.setCoins(coins.getCoins() - amount);
-        if(coins.getCoins() < 0) {
+        if (coins.getCoins() < 0) {
             coins.setCoins(0);
         }
         velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
@@ -93,7 +94,7 @@ public class CoinsCommand {
 
         ProfileCoins coins = profile.getCoins();
         coins.setMultiplier(amount);
-        if(coins.getMultiplier() < 1) {
+        if (coins.getMultiplier() < 1) {
             coins.setMultiplier(1);
         }
         velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
@@ -111,7 +112,7 @@ public class CoinsCommand {
 
         ProfileCoins coins = profile.getCoins();
         coins.setMultiplier(coins.getMultiplier() - amount);
-        if(coins.getMultiplier() < 1) {
+        if (coins.getMultiplier() < 1) {
             coins.setMultiplier(1);
         }
         velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);

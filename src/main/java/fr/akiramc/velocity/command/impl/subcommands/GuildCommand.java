@@ -595,12 +595,11 @@ public class GuildCommand {
             return;
         }
 
-
         guildHandler.loadGuild(guildId, guild -> {
             GuildData data = guild.getData();
             data.addExperience(exp);
 
-            if(data.getExperience() >= data.getExperienceNeeded()) {
+            if (data.getExperience() >= data.getExperienceNeeded()) {
                 data.setLevel(data.getLevel() + 1);
                 data.setExperience(0);
             }
@@ -629,7 +628,7 @@ public class GuildCommand {
             GuildData data = guild.getData();
             data.removeExperience(exp);
 
-            if(data.getExperience() < 0) {
+            if (data.getExperience() < 0) {
                 data.setExperience(0);
             }
 
@@ -697,7 +696,8 @@ public class GuildCommand {
     }
 
     @SubCommand(names = {"addprestige"}, weight = RankWeight.RESP)
-    public void addPrestige(CommandSource source, @Param(name = "nom") String name, @Param(name = "member", completePlayers = true) String member, @Param(name = "exp") int exp) {
+    public void addPrestige(CommandSource source, @Param(name = "nom") String name, @Param(name = "member", completePlayers = true) String member,
+                            @Param(name = "exp") int exp) {
         ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
 
         UUID guildId = guildHandler.getNameToId().get(name.toLowerCase());
@@ -721,7 +721,7 @@ public class GuildCommand {
 
             GuildPrestige prestige = guildMember.getPrestige();
             prestige.addPrestigeExperience(exp);
-            if(prestige.getPrestigeExperience() >= PrestigeType.OBSIDIAN_I.getExperienceNeeded()) {
+            if (prestige.getPrestigeExperience() >= PrestigeType.OBSIDIAN_I.getExperienceNeeded()) {
                 prestige.setPrestigeExperience(PrestigeType.OBSIDIAN_I.getExperienceNeeded());
             }
             guildHandler.saveGuild(guild);
@@ -736,7 +736,8 @@ public class GuildCommand {
     }
 
     @SubCommand(names = {"removeprestige"}, weight = RankWeight.RESP)
-    public void removePrestige(CommandSource source, @Param(name = "nom") String name, @Param(name = "member", completePlayers = true) String member, @Param(name = "exp") int exp) {
+    public void removePrestige(CommandSource source, @Param(name = "nom") String name, @Param(name = "member", completePlayers = true) String member,
+                               @Param(name = "exp") int exp) {
         ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
 
         UUID guildId = guildHandler.getNameToId().get(name.toLowerCase());
@@ -760,7 +761,7 @@ public class GuildCommand {
 
             GuildPrestige prestige = guildMember.getPrestige();
             prestige.removePrestigeExperience(exp);
-            if(prestige.getPrestigeExperience() < 0) {
+            if (prestige.getPrestigeExperience() < 0) {
                 prestige.setPrestigeExperience(0);
             }
             guildHandler.saveGuild(guild);

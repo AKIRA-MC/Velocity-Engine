@@ -85,11 +85,7 @@ public class QueueThread extends Thread {
                         continue;
                     }
 
-                    if (server.getOnlinePlayers() >= server.getMaxPlayers()) {
-                        continue;
-                    }
-
-                    if(server.isHostedGame()){
+                    if (server.isHostedGame() || server.getOnlinePlayers() >= server.getMaxPlayers()) {
                         continue;
                     }
 

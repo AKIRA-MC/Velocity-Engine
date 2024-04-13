@@ -85,7 +85,8 @@ public class StaffHandler {
         }
     }
 
-    public void sendSocialSpyMessage(Rank playerRank, String playerPrefix, Profile playerProfile, Rank targetRank, String targetPrefix, Profile targetProfile, String message){
+    public void sendSocialSpyMessage(Rank playerRank, String playerPrefix, Profile playerProfile, Rank targetRank, String targetPrefix,
+                                     Profile targetProfile, String message) {
         for (Player allPlayer : velocityEngine.getServer().getAllPlayers()) {
             Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(allPlayer.getUniqueId());
             if (profile == null) {

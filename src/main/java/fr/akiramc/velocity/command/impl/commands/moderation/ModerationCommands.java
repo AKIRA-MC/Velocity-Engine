@@ -348,7 +348,8 @@ public class ModerationCommands {
         velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
         player.sendMessage(CC.prefix()
                 .append(Component.text("Vous avez ", NamedTextColor.WHITE))
-                .append(Component.text(profile.getStaff().isSocialSpy() ? "activé" : "désactivé", profile.getStaff().isSocialSpy() ? NamedTextColor.GREEN : NamedTextColor.RED))
+                .append(Component.text(profile.getStaff().isSocialSpy() ? "activé" : "désactivé", profile.getStaff().isSocialSpy() ?
+                        NamedTextColor.GREEN : NamedTextColor.RED))
                 .append(Component.text(" le socialspy.", NamedTextColor.WHITE)));
     }
 
@@ -364,7 +365,8 @@ public class ModerationCommands {
         velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
         player.sendMessage(CC.prefix()
                 .append(Component.text("Vous avez ", NamedTextColor.WHITE))
-                .append(Component.text(profile.getStaff().isStaffChat() ? "activé" : "désactivé", profile.getStaff().isStaffChat() ? NamedTextColor.GREEN : NamedTextColor.RED))
+                .append(Component.text(profile.getStaff().isStaffChat() ? "activé" : "désactivé", profile.getStaff().isStaffChat() ?
+                        NamedTextColor.GREEN : NamedTextColor.RED))
                 .append(Component.text(" le staffchat.", NamedTextColor.WHITE)));
     }
 }

@@ -11,13 +11,13 @@ import java.util.Map;
 public class BooleanType implements PType<Boolean> {
 
     private static final Map<String, Boolean> BOOLEAN_MAP = Map.of(
-        "true", true,
-        "false", false
+            "true", true,
+            "false", false
     );
 
     @Override
     public Boolean transform(CommandSource sender, String string) {
-        if(!BOOLEAN_MAP.containsKey(string.toLowerCase())) {
+        if (!BOOLEAN_MAP.containsKey(string.toLowerCase())) {
             sender.sendMessage(CC.error("Ce boolean n'est pas valide."));
             return null;
         }

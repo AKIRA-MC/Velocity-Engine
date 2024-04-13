@@ -379,7 +379,6 @@ public class GlobalListener {
             builder.version(new ServerPing.Version(ProtocolVersion.UNKNOWN.getProtocol(), "§cMaintenance"));
         }
 
-
         event.setPing(builder.build());
     }
 }

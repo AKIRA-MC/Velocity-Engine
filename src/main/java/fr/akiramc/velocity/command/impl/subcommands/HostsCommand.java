@@ -39,7 +39,7 @@ public class HostsCommand {
         }
 
         profile.setHosts(amount);
-        if(profile.getHosts() < 0) {
+        if (profile.getHosts() < 0) {
             profile.setHosts(0);
         }
         velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
@@ -56,7 +56,7 @@ public class HostsCommand {
         }
 
         profile.setHosts(profile.getHosts() - amount);
-        if(profile.getHosts() < 0) {
+        if (profile.getHosts() < 0) {
             profile.setHosts(0);
         }
         velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
