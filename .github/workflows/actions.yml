@@ -46,7 +46,7 @@ jobs:
           wget https://static.akiramc.fr/settings.xml -O settings.xml
           wget https://static.akiramc.fr/settings.sh -O settings.sh
           chmod +x settings.sh
-          ./settings.sh "${{ secrets.NEXUS_USERNAME }}" "${{ secrets.NEXUS_PASSWORD }}"
+          ./settings.sh "${{ secrets.NEXUS_USER_NAME }}" "${{ secrets.NEXUS_USER_PASSWORD }}"
       - name: Build with Maven
         run: mvn package --settings settings.xml
       - name: Check Deployment Status
