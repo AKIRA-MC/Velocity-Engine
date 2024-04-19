@@ -28,6 +28,7 @@ import fr.akiramc.shared.server.protocol.queue.QueueCreatePacket;
 import fr.akiramc.shared.server.protocol.queue.RemovePlayerQueuePacket;
 import fr.akiramc.shared.server.protocol.send.SendPlayerPacket;
 import fr.akiramc.velocity.command.CommandHandler;
+import fr.akiramc.velocity.command.impl.commands.disguise.DisguiseCommand;
 import fr.akiramc.velocity.command.impl.commands.ip.IpsCommand;
 import fr.akiramc.velocity.command.impl.commands.link.LinkCommand;
 import fr.akiramc.velocity.command.impl.commands.message.MessageCommands;
@@ -233,6 +234,7 @@ public class VelocityEngine {
         commandHandler.registerCommands(new QueueCommands(this));
         commandHandler.registerCommands(new IpsCommand(this));
         commandHandler.registerCommands(new ModerationCommands(this));
+        commandHandler.registerCommands(new DisguiseCommand(this));
     }
 
     private void registerPackets() {

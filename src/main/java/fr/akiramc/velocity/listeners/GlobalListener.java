@@ -22,6 +22,7 @@ import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.disguise.ProfileDisguise;
 import fr.akiramc.shared.profile.modules.friend.ProfileFriend;
 import fr.akiramc.shared.profile.modules.rank.ProfileGrant;
 import fr.akiramc.shared.profile.modules.rank.ProfileRanks;
@@ -321,6 +322,9 @@ public class GlobalListener {
         if (staff.isStaff()) {
             staff.setStaff(false);
         }
+
+        ProfileDisguise disguise = profile.getDisguise();
+        disguise.setDisguised(false);
 
         profileHandler.saveProfile(profile);
 

@@ -160,7 +160,7 @@ public class ModerationCommands {
                                 return null;
                             }
 
-                            return profile.getRanks().getActiveGrant().getRank().getPrefix().substring(0, 2) + player.getUsername();
+                            return profile.getDisplayPrefix().substring(0, 2) + player.getUsername();
                         })
                         .filter(Objects::nonNull)
                         .collect(Collectors.joining("§7,§f "))

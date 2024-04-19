@@ -20,16 +20,14 @@ public class PlayerType implements PType<Player> {
             return (null);
         }
 
-        Optional<Player> player = VelocityEngine.getInstance().getServer().getPlayer(source);
-
-        if (player.isEmpty()) {
-            if (sender instanceof Player) {
-                sender.sendMessage(CC.error("Ce joueur n'est pas connecté."));
+        for (Player allPlayer : VelocityEngine.getInstance().getServer().getAllPlayers()) {
+            if (allPlayer.getUsername().equalsIgnoreCase(source)) {
+                return allPlayer;
             }
-            return null;
         }
 
-        return player.get();
+        sender.sendMessage(CC.error("Ce joueur n'est pas connecté."));
+        return null;
     }
 
     @Override

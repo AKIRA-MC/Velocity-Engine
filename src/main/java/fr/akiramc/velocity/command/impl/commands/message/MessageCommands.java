@@ -139,22 +139,22 @@ public class MessageCommands {
     }
 
     private void sendMessage(Profile playerProfile, Player player, Profile targetProfile, Player target, String message) {
-        Rank playerRank = playerProfile.getRanks().getActiveGrant().getRank();
-        Rank targetRank = targetProfile.getRanks().getActiveGrant().getRank();
+        Rank playerRank = playerProfile.getDisplayRank();
+        Rank targetRank = targetProfile.getDisplayRank();
 
         String playerPrefix = playerRank.getPrefix() + (playerRank.isSpaceAfterPrefix() ? " " : "");
         String targetPrefix = targetRank.getPrefix() + (targetRank.isSpaceAfterPrefix() ? " " : "");
 
         TextComponent.Builder playerComponent = Component.text()
-                .append(CC.fromLegacy(playerPrefix + playerProfile.getName()))
-                .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/msg " + playerProfile.getName() + " "))
+                .append(CC.fromLegacy(playerPrefix + playerProfile.getDisplayName()))
+                .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/msg " + playerProfile.getDisplayName() + " "))
                 .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.prefix()
                         .append(Component.text("Cliquez pour répondre à ce message.", NamedTextColor.GRAY))
                         .build()));
 
         TextComponent.Builder targetComponent = Component.text()
-                .append(CC.fromLegacy(targetPrefix + targetProfile.getName()))
-                .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/msg " + targetProfile.getName() + " "))
+                .append(CC.fromLegacy(targetPrefix + targetProfile.getDisplayName()))
+                .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/msg " + targetProfile.getDisplayName() + " "))
                 .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.prefix()
                         .append(Component.text("Cliquez pour répondre à ce message.", NamedTextColor.GRAY))
                         .build()));
