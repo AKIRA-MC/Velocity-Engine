@@ -87,7 +87,7 @@ public class FriendCommand {
                 .append(Component.text(" [").color(NamedTextColor.DARK_GRAY))
                 .append(Component.text("✔").color(NamedTextColor.GREEN))
                 .append(Component.text("]").color(NamedTextColor.DARK_GRAY))
-                .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/friend accept " + playerProfile.getName()))
+                .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/friend accept " + playerProfile.getDisplayName()))
                 .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.prefix()
                         .append(Component.text("Accepter ", NamedTextColor.GREEN))
                         .append(Component.text("la demande d'amis.", NamedTextColor.WHITE))
@@ -98,7 +98,7 @@ public class FriendCommand {
                 .append(Component.text(" [").color(NamedTextColor.DARK_GRAY))
                 .append(Component.text("✖").color(NamedTextColor.RED))
                 .append(Component.text("]").color(NamedTextColor.DARK_GRAY))
-                .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/friend deny " + playerProfile.getName()))
+                .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/friend deny " + playerProfile.getDisplayName()))
                 .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.prefix()
                         .append(Component.text("Refuser ", NamedTextColor.RED))
                         .append(Component.text("la demande d'amis.", NamedTextColor.WHITE))
@@ -107,7 +107,7 @@ public class FriendCommand {
 
         TextComponent message = CC.prefix()
                 .append(Component.text("Vous avez reçu une demande d'ami de ", NamedTextColor.WHITE))
-                .append(Component.text(playerProfile.getName(), NamedTextColor.GREEN))
+                .append(Component.text(playerProfile.getDisplayName(), NamedTextColor.GREEN))
                 .append(Component.text(".", NamedTextColor.WHITE))
                 .append(accept)
                 .append(deny)
@@ -195,13 +195,13 @@ public class FriendCommand {
 
             player.sendMessage(CC.prefix()
                     .append(Component.text("Vous êtes désormais ami avec ", NamedTextColor.WHITE))
-                    .append(Component.text(profile.getName(), NamedTextColor.GREEN))
+                    .append(Component.text(profile.getDisplayName(), NamedTextColor.GREEN))
                     .append(Component.text(".", NamedTextColor.WHITE)));
 
             velocityEngine.getServer().getPlayer(profile.getUniqueId()).ifPresent(targetPlayer -> {
                 targetPlayer.sendMessage(CC.prefix()
                         .append(Component.text("Vous êtes désormais ami avec ", NamedTextColor.WHITE))
-                        .append(Component.text(playerProfile.getName(), NamedTextColor.GREEN))
+                        .append(Component.text(playerProfile.getDisplayName(), NamedTextColor.GREEN))
                         .append(Component.text(".", NamedTextColor.WHITE)));
             });
         });
