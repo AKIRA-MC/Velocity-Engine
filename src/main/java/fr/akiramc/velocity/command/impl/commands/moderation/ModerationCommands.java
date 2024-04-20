@@ -73,6 +73,39 @@ public class ModerationCommands {
         );
     }
 
+    @Command(names = "whois", weight = RankWeight.MOD_TEST)
+    public void whoIs(CommandSource source, @Param(name = "joueur") Player target) {
+        Player sender = (Player) source;
+
+        if (target.getCurrentServer().isEmpty()) {
+            sender.sendMessage(CC.error("Ce joueur n'est pas connecté sur un serveur"));
+            return;
+        }
+
+        Profile profile = API.getProfileHandler().getProfile(target.getUniqueId());
+        if (profile == null) {
+            sender.sendMessage(CC.error("Ce joueur n'existe pas"));
+            return;
+        }
+
+        if (profile.isDisguiseProfile()) {
+            UUID realId = velocityEngine.getClientAPI().getProfileHandler().getDisguiseToRealProfile().get(profile.getUniqueId());
+            if (realId != null) {
+                sender.sendMessage(CC.prefix()
+                        .append(Component.text(target.getUsername(), NamedTextColor.RED))
+                        .append(Component.text(" est ", NamedTextColor.WHITE))
+                        .append(Component.text("disguisé", NamedTextColor.GREEN))
+                        .append(Component.text(" en ", NamedTextColor.WHITE))
+                        .append(Component.text(API.getProfileHandler().getProfile(realId).getName(), NamedTextColor.RED))
+                );
+            } else {
+                sender.sendMessage(CC.error("Une erreur est survenue lors de la recherche du vrai joueur"));
+            }
+        } else {
+            sender.sendMessage(CC.error("Ce joueur n'est pas un disguise"));
+        }
+    }
+
     @Command(names = {"playerteleport", "ptp"}, weight = RankWeight.MOD_TEST)
     public void playerTeleport(CommandSource source, @Param(name = "joueur") Player target) {
         Player sender = (Player) source;

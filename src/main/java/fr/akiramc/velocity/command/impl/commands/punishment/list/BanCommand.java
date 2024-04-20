@@ -53,6 +53,11 @@ public class BanCommand {
             return;
         }
 
+        if (profile.isDisguiseProfile()) {
+            source.sendMessage(CC.error("Ce joueur est un disguise §7(§4/§cwhois " + profile.getName() + "§7 §cpour plus d'informations§7)"));
+            return;
+        }
+
         if (source instanceof Player player) {
             Profile playerProfile = API.getProfileHandler().getProfile(player.getUniqueId());
             int targetWeight = profile.getRanks().getActiveGrant().getRank().getWeight();
@@ -114,6 +119,11 @@ public class BanCommand {
         Profile profile = API.getProfileHandler().loadProfile(playerName);
         if (profile == null) {
             source.sendMessage(CC.error("Ce joueur n'existe pas."));
+            return;
+        }
+
+        if (profile.isDisguiseProfile()) {
+            source.sendMessage(CC.error("Ce joueur est un disguise §7(§4/§cwhois " + profile.getName() + "§7 §cpour plus d'informations§7)"));
             return;
         }
 

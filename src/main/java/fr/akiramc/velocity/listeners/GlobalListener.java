@@ -12,8 +12,8 @@ import com.velocitypowered.api.event.connection.PreLoginEvent;
 import com.velocitypowered.api.event.player.PlayerChatEvent;
 import com.velocitypowered.api.event.proxy.ProxyPingEvent;
 import com.velocitypowered.api.network.ProtocolVersion;
+import com.velocitypowered.api.proxy.InboundConnection;
 import com.velocitypowered.api.proxy.Player;
-import com.velocitypowered.api.proxy.server.RegisteredServer;
 import com.velocitypowered.api.proxy.server.ServerPing;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
@@ -28,9 +28,9 @@ import fr.akiramc.shared.profile.modules.rank.ProfileGrant;
 import fr.akiramc.shared.profile.modules.rank.ProfileRanks;
 import fr.akiramc.shared.profile.modules.staff.ProfileStaff;
 import fr.akiramc.shared.profile.modules.twofactor.TwoFactorHandler;
+import fr.akiramc.shared.protocol.impl.disguise.PlayerDisguisePacket;
 import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.Rank;
-import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.maintenance.MaintenanceHandler;
 import fr.akiramc.velocity.maintenance.MaintenanceType;
@@ -41,7 +41,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
-import java.util.Optional;
+import java.util.UUID;
 
 @RequiredArgsConstructor
 public class GlobalListener {
@@ -299,6 +299,13 @@ public class GlobalListener {
             return;
         }
 
+        boolean stillOnline = velocityEngine.getServer().getAllPlayers().stream()
+                .filter(target -> target.getUniqueId().equals(player.getUniqueId()))
+                .anyMatch(InboundConnection::isActive);
+        if (stillOnline) {
+            return;
+        }
+
         for (ProfileFriend friend : profile.getFriends().getFriends()) {
             boolean online = velocityEngine.getClientAPI().getServerHandler().isPlayerOnline(friend.getUniqueId());
 
@@ -325,6 +332,16 @@ public class GlobalListener {
 
         ProfileDisguise disguise = profile.getDisguise();
         disguise.setDisguised(false);
+
+        String name = disguise.getName();
+        UUID uniqueId = disguise.getUniqueId();
+
+        profileHandler.saveProfile(profile);
+        profileHandler.getDisguiseFakeProfilesUniqueId().remove(uniqueId);
+        profileHandler.getDisguiseFakeProfiles().remove(name.toLowerCase());
+
+        API.getProtocolHandler().sendPacket(new PlayerDisguisePacket(player.getUniqueId(), name, uniqueId,
+                null, null, -1));
 
         profileHandler.saveProfile(profile);
 

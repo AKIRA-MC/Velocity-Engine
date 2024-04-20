@@ -46,22 +46,16 @@ public class DisguiseCommand {
             return;
         }
 
-        String name = profileDisguise.getName();
-        UUID uniqueId = profileDisguise.getUniqueId();
-
-        profileDisguise.setDisguised(false);
+        profileDisguise.setDisguised(true);
+        profileDisguise.setDisguiseOnUpdate(true);
 
         ClientProfileHandler profileHandler = velocityEngine.getClientAPI().getProfileHandler();
         profileHandler.saveProfile(profile);
-        profileHandler.getDisguiseFakeProfilesUniqueId().remove(uniqueId);
-        profileHandler.getDisguiseFakeProfiles().remove(name.toLowerCase());
 
         GameProfile gameProfile = sender.getGameProfile();
         ReflectionUtils.setValue(gameProfile, true, "name", profile.getName());
-
         API.getProtocolHandler().sendPacket(new PlayerDisguisePacket(sender.getUniqueId(), profileDisguise.getName(), profileDisguise.getUniqueId(),
                 null, null, -1));
-        //API.getProtocolHandler().sendPacket(new BukkitDisguisePacket(sender.getUniqueId(), realName));
 
         sender.sendMessage(CC.error("Vous avez enlevé votre disguise."));
         sender.sendMessage(LegacyComponentSerializer.legacyAmpersand().deserialize(
@@ -99,11 +93,11 @@ public class DisguiseCommand {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(sender.getUniqueId());
         if (profile.getDisguise().isDisguised()) {
             ProfileDisguise profileDisguise = profile.getDisguise();
-            String realName = profile.getName();
             String dName = profileDisguise.getName();
             UUID dUniqueId = profileDisguise.getUniqueId();
 
-            profileDisguise.setDisguised(false);
+            profileDisguise.setDisguised(true);
+            profileDisguise.setDisguiseOnUpdate(true);
 
             ClientProfileHandler profileHandler = velocityEngine.getClientAPI().getProfileHandler();
             profileHandler.saveProfile(profile);
@@ -112,7 +106,6 @@ public class DisguiseCommand {
             ReflectionUtils.setValue(gameProfile, true, "name", profile.getName());
             API.getProtocolHandler().sendPacket(new PlayerDisguisePacket(sender.getUniqueId(), dName, dUniqueId,
                     null, null, -1));
-            //API.getProtocolHandler().sendPacket(new BukkitDisguisePacket(sender.getUniqueId(), realName));
         }
 
         UUID uniqueId;
@@ -144,7 +137,8 @@ public class DisguiseCommand {
         }
 
         ProfileDisguise profileDisguise = profile.getDisguise();
-        profileDisguise.setDisguised(true);
+        profileDisguise.setDisguised(false);
+        profileDisguise.setDisguiseOnUpdate(true);
         profileDisguise.setUniqueId(uniqueId);
         profileDisguise.setName(name);
         profileDisguise.setTextureValue(textureValue);
