@@ -8,6 +8,7 @@ import com.velocitypowered.api.proxy.server.ServerInfo;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.disguise.ProfileDisguise;
 import fr.akiramc.shared.punishment.ClientPunishment;
 import fr.akiramc.shared.punishment.ClientPunishmentModification;
 import fr.akiramc.shared.rank.Rank;
@@ -88,21 +89,17 @@ public class ModerationCommands {
             return;
         }
 
-        if (profile.isDisguiseProfile()) {
-            UUID realId = velocityEngine.getClientAPI().getProfileHandler().getDisguiseToRealProfile().get(profile.getUniqueId());
-            if (realId != null) {
-                sender.sendMessage(CC.prefix()
-                        .append(Component.text(target.getUsername(), NamedTextColor.RED))
-                        .append(Component.text(" est ", NamedTextColor.WHITE))
-                        .append(Component.text("disguisé", NamedTextColor.GREEN))
-                        .append(Component.text(" en ", NamedTextColor.WHITE))
-                        .append(Component.text(API.getProfileHandler().getProfile(realId).getName(), NamedTextColor.RED))
-                );
-            } else {
-                sender.sendMessage(CC.error("Une erreur est survenue lors de la recherche du vrai joueur"));
-            }
+        ProfileDisguise disguise = profile.getDisguise();
+        if (disguise.isDisguised() || disguise.isDisguiseOnUpdate()) {
+            sender.sendMessage(CC.prefix()
+                    .append(Component.text(profile.getName(), NamedTextColor.RED))
+                    .append(Component.text(" est ", NamedTextColor.WHITE))
+                    .append(Component.text("disguisé", NamedTextColor.GREEN))
+                    .append(Component.text(" en ", NamedTextColor.WHITE))
+                    .append(Component.text(disguise.getName(), NamedTextColor.RED))
+            );
         } else {
-            sender.sendMessage(CC.error("Ce joueur n'est pas un disguise"));
+            sender.sendMessage(CC.error("Ce joueur n'est pas disguise"));
         }
     }
 

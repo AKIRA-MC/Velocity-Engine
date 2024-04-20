@@ -15,6 +15,7 @@ import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.proxy.InboundConnection;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.server.ServerPing;
+import com.velocitypowered.api.util.GameProfile;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.guild.ClientGuildHandler;
@@ -36,7 +37,9 @@ import fr.akiramc.velocity.maintenance.MaintenanceHandler;
 import fr.akiramc.velocity.maintenance.MaintenanceType;
 import fr.akiramc.velocity.player.PlayerHandler;
 import fr.akiramc.velocity.util.CC;
+import fr.akiramc.velocity.util.ReflectionUtils;
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -288,6 +291,7 @@ public class GlobalListener {
     }
 
     @Subscribe
+    @SneakyThrows
     public void onQuit(DisconnectEvent event) {
         Player player = event.getPlayer();
 
@@ -330,20 +334,22 @@ public class GlobalListener {
             staff.setStaff(false);
         }
 
+        /* disguise start */
         ProfileDisguise disguise = profile.getDisguise();
-        disguise.setDisguised(false);
+        disguise.setDisguised(true);
+        disguise.setDisguiseOnUpdate(true);
 
         String name = disguise.getName();
         UUID uniqueId = disguise.getUniqueId();
 
-        profileHandler.saveProfile(profile);
-        profileHandler.getDisguiseFakeProfilesUniqueId().remove(uniqueId);
-        profileHandler.getDisguiseFakeProfiles().remove(name.toLowerCase());
+        GameProfile gameProfile = player.getGameProfile();
+        ReflectionUtils.setValue(gameProfile, true, "name", profile.getName());
 
         API.getProtocolHandler().sendPacket(new PlayerDisguisePacket(player.getUniqueId(), name, uniqueId,
                 null, null, -1));
-
         profileHandler.saveProfile(profile);
+        /* disguise end */
+
 
         // the map is <Integer, UUID> so remove the entry with the player unique id
         if (profileHandler.hasCode(player.getUniqueId())) {

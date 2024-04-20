@@ -35,21 +35,29 @@ public class DisguiseCommand {
     @Command(names = {"undisguise", "und", "ud"}, weight = RankWeight.VIP_PLUS, async = true)
     public void undisguise(Player sender) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(sender.getUniqueId());
-        if (!profile.getDisguise().isDisguised()) {
-            sender.sendMessage(CC.error("Vous n'êtes pas disguise."));
+        ProfileDisguise profileDisguise = profile.getDisguise();
+        ClientProfileHandler profileHandler = velocityEngine.getClientAPI().getProfileHandler();
+        if (profileDisguise.isDisguiseOnUpdate() && !profileDisguise.isDisguised()) {
+            profileDisguise.setDisguiseOnUpdate(false);
+            profileDisguise.setDisguised(false);
+            profileHandler.saveProfile(profile);
+
+            GameProfile gameProfile = sender.getGameProfile();
+            ReflectionUtils.setValue(gameProfile, true, "name", profile.getName());
+            API.getProtocolHandler().sendPacket(new PlayerDisguisePacket(sender.getUniqueId(), profileDisguise.getName(), profileDisguise.getUniqueId(),
+                    null, null, -1));
+
+            sender.sendMessage(CC.error("Vous avez enlevé votre disguise."));
             return;
         }
 
-        ProfileDisguise profileDisguise = profile.getDisguise();
-        if (!profileDisguise.isDisguised()) {
+        if (!profile.getDisguise().isDisguised()) {
             sender.sendMessage(CC.error("Vous n'êtes pas disguise."));
             return;
         }
 
         profileDisguise.setDisguised(true);
         profileDisguise.setDisguiseOnUpdate(true);
-
-        ClientProfileHandler profileHandler = velocityEngine.getClientAPI().getProfileHandler();
         profileHandler.saveProfile(profile);
 
         GameProfile gameProfile = sender.getGameProfile();
@@ -87,6 +95,11 @@ public class DisguiseCommand {
 
         if (velocityEngine.getClientAPI().getProfileHandler().hasProfile(name)) {
             sender.sendMessage(CC.error("Un joueur avec ce pseudo s'est déjà connecté."));
+            return;
+        }
+
+        if (velocityEngine.getClientAPI().getProfileHandler().getDisguiseFakeProfiles().containsKey(name.toLowerCase())) {
+            sender.sendMessage(CC.error("Un joueur avec ce pseudo est déjà disguise."));
             return;
         }
 
@@ -133,6 +146,11 @@ public class DisguiseCommand {
 
         if (!sender.isActive()) {
             sender.sendMessage(CC.error("Vous devez être connecté pour utiliser cette commande."));
+            return;
+        }
+
+        if (velocityEngine.getClientAPI().getProfileHandler().getDisguiseFakeProfiles().containsKey(name.toLowerCase())) {
+            sender.sendMessage(CC.error("Un joueur avec ce pseudo est déjà disguise."));
             return;
         }
 
