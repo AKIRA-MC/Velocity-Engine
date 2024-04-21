@@ -350,7 +350,6 @@ public class GlobalListener {
         profileHandler.saveProfile(profile);
         /* disguise end */
 
-
         // the map is <Integer, UUID> so remove the entry with the player unique id
         if (profileHandler.hasCode(player.getUniqueId())) {
             profileHandler.getDiscordCodeToUUIDCache().entrySet().stream()
