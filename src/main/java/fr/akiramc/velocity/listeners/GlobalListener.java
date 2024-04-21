@@ -336,8 +336,8 @@ public class GlobalListener {
 
         /* disguise start */
         ProfileDisguise disguise = profile.getDisguise();
-        disguise.setDisguised(true);
-        disguise.setDisguiseOnUpdate(true);
+        disguise.setDisguised(false);
+        disguise.setDisguiseOnUpdate(false);
 
         String name = disguise.getName();
         UUID uniqueId = disguise.getUniqueId();

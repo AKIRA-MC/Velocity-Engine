@@ -104,7 +104,7 @@ public class DisguiseCommand {
         }
 
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(sender.getUniqueId());
-        if (profile.getDisguise().isDisguised()) {
+        if (profile.getDisguise().isDisguised() || profile.getDisguise().isDisguiseOnUpdate()) {
             ProfileDisguise profileDisguise = profile.getDisguise();
             String dName = profileDisguise.getName();
             UUID dUniqueId = profileDisguise.getUniqueId();
