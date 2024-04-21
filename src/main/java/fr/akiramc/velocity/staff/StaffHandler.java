@@ -105,9 +105,9 @@ public class StaffHandler {
             }
 
             allPlayer.sendMessage(CC.prefix()
-                    .append(Component.text("SocialSpy ", NamedTextColor.GRAY))
+                    .append(Component.text("SocialSpy ", NamedTextColor.YELLOW))
                     .append(CC.fromLegacy(playerPrefix + playerProfile.getName()))
-                    .append(Component.text(" à ", NamedTextColor.DARK_GRAY))
+                    .append(Component.text(" à ", NamedTextColor.YELLOW))
                     .append(CC.fromLegacy(targetPrefix + targetProfile.getName()))
                     .append(Component.text(" » ", NamedTextColor.DARK_GRAY))
                     .append(Component.text(message, NamedTextColor.WHITE)));

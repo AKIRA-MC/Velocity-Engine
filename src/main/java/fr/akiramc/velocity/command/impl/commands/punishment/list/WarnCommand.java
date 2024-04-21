@@ -11,10 +11,10 @@ import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.Command;
 import fr.akiramc.velocity.command.annotations.Param;
+import fr.akiramc.velocity.command.impl.commands.punishment.PunishmentCommands;
 import fr.akiramc.velocity.util.CC;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.title.Title;
@@ -80,9 +80,16 @@ public class WarnCommand {
                 .append(Component.text("WARN", NamedTextColor.DARK_RED, TextDecoration.BOLD))
                 .append(Component.text(" «", NamedTextColor.GRAY));
         Component subtitle = Component.text("Regardez votre chat", NamedTextColor.RED);
-        velocityEngine.getServer().getPlayer(profile.getUniqueId()).ifPresent(player -> {
-            player.showTitle(Title.title(title, subtitle));
 
+        String punisherDisplay = source instanceof Player player
+                ? API.getProfileHandler().getProfile(player.getUniqueId()).getRanks().getColor() + player.getUsername()
+                : "§cConsole";
+        String punishedDisplay = profile.getRanks().getColor() + profile.getName();
+        Component message = CC.fromLegacy(" §8» " + punishedDisplay + "§f a été §bwarn §fpar " + punisherDisplay + "§f pour §b" + reason + "§f.");
+        velocityEngine.getServer().getPlayer(profile.getUniqueId()).ifPresent(player -> {
+            PunishmentCommands.broadcastToServer(message, player, velocityEngine);
+
+            player.showTitle(Title.title(title, subtitle));
             player.sendMessage(CC.prefix()
                     .append(Component.text("Vous avez été ", NamedTextColor.WHITE))
                     .append(Component.text("warn ", NamedTextColor.RED))
@@ -92,24 +99,5 @@ public class WarnCommand {
                     .append(Component.text(reason, NamedTextColor.RED))
                     .append(Component.text(".", NamedTextColor.WHITE)));
         });
-
-        HoverEvent<Component> hoverEvent = HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, Component.empty()
-                .append(Component.text("(", NamedTextColor.WHITE))
-                .append(Component.text("!", NamedTextColor.GREEN))
-                .append(Component.text(") ", NamedTextColor.WHITE))
-                .append(Component.text("Raison : ", NamedTextColor.WHITE))
-                .append(Component.text(punishment.getReason(), NamedTextColor.GREEN)));
-
-        velocityEngine.getServer().sendMessage(CC.prefix()
-                .append(Component.text("Le joueur ", NamedTextColor.WHITE))
-                .append(Component.text(profile.getName(), NamedTextColor.GREEN))
-                .append(Component.text(" a été ", NamedTextColor.WHITE))
-                .append(Component.text("warn ", NamedTextColor.GREEN))
-                .append(Component.text("par ", NamedTextColor.WHITE))
-                .append(Component.text(source instanceof Player player ? player.getUsername() : "Console", NamedTextColor.GREEN))
-                .append(Component.text(". ", NamedTextColor.WHITE))
-                .append(Component.text("(", NamedTextColor.WHITE).hoverEvent(hoverEvent))
-                .append(Component.text("!", NamedTextColor.GREEN, TextDecoration.BOLD).hoverEvent(hoverEvent))
-                .append(Component.text(")", NamedTextColor.WHITE).hoverEvent(hoverEvent)));
     }
 }

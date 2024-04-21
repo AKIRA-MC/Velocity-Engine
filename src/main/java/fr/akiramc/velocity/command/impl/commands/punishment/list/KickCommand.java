@@ -10,12 +10,10 @@ import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.Command;
 import fr.akiramc.velocity.command.annotations.Param;
+import fr.akiramc.velocity.command.impl.commands.punishment.PunishmentCommands;
 import fr.akiramc.velocity.util.CC;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.HoverEvent;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
 
 import java.util.UUID;
 
@@ -62,23 +60,11 @@ public class KickCommand {
 
         target.disconnect(velocityEngine.getStaffHandler().getKickComponent(punishment));
 
-        HoverEvent<Component> hoverEvent = HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, Component.empty()
-                .append(Component.text("(", NamedTextColor.WHITE))
-                .append(Component.text("!", NamedTextColor.AQUA))
-                .append(Component.text(") ", NamedTextColor.WHITE))
-                .append(Component.text("Raison : ", NamedTextColor.WHITE))
-                .append(Component.text(punishment.getReason(), NamedTextColor.AQUA)));
-
-        velocityEngine.getServer().sendMessage(CC.prefix()
-                .append(Component.text("Le joueur ", NamedTextColor.WHITE))
-                .append(Component.text(profile.getName(), NamedTextColor.AQUA))
-                .append(Component.text(" a été ", NamedTextColor.WHITE))
-                .append(Component.text("kick ", NamedTextColor.AQUA))
-                .append(Component.text("par ", NamedTextColor.WHITE))
-                .append(Component.text(source instanceof Player player ? player.getUsername() : "Console", NamedTextColor.AQUA))
-                .append(Component.text(". ", NamedTextColor.WHITE))
-                .append(Component.text("(", NamedTextColor.WHITE).hoverEvent(hoverEvent))
-                .append(Component.text("!", NamedTextColor.AQUA, TextDecoration.BOLD).hoverEvent(hoverEvent))
-                .append(Component.text(")", NamedTextColor.WHITE).hoverEvent(hoverEvent)));
+        String punisherDisplay = source instanceof Player player
+                ? API.getProfileHandler().getProfile(player.getUniqueId()).getRanks().getColor() + player.getUsername()
+                : "§cConsole";
+        String punishedDisplay = profile.getRanks().getColor() + profile.getName();
+        Component message = CC.fromLegacy(" §8» " + punishedDisplay + "§f a été §3kick §fpar " + punisherDisplay + "§f pour §3" + reason + "§f.");
+        PunishmentCommands.broadcastToServer(message, target, velocityEngine);
     }
 }

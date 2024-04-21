@@ -2,6 +2,7 @@ package fr.akiramc.velocity.command.impl.commands.punishment.list;
 
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.proxy.Player;
+import com.velocitypowered.api.proxy.server.ServerInfo;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.punishment.ClientPunishmentModification;
@@ -13,13 +14,12 @@ import fr.akiramc.shared.util.TimeUtil;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.Command;
 import fr.akiramc.velocity.command.annotations.Param;
+import fr.akiramc.velocity.command.impl.commands.punishment.PunishmentCommands;
 import fr.akiramc.velocity.player.VelocityPlayer;
 import fr.akiramc.velocity.util.CC;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
 
 import java.util.UUID;
 
@@ -78,37 +78,21 @@ public class MuteCommand {
         Punishment punishment = punishmentHandler.createPunishment(PunishmentType.MUTE, profile.getUniqueId(), executor, reason, duration);
         punishmentHandler.addPunishment(punishment);
 
+        String punisherDisplay = source instanceof Player player
+                ? API.getProfileHandler().getProfile(player.getUniqueId()).getRanks().getColor() + player.getUsername()
+                : "§cConsole";
+        String punishedDisplay = profile.getRanks().getColor() + profile.getName();
+        Component message = CC.fromLegacy(" §8» " + punishedDisplay + "§f a été §6mute §fpar " + punisherDisplay + "§f pour §6" +
+                reason + " §fpour une durée " + (duration == -1 ? "§6permanente" : "§6" + TimeUtil.formattedDuration(duration)) + "§f.");
         velocityEngine.getServer().getPlayer(profile.getUniqueId()).ifPresent(player -> {
+            PunishmentCommands.broadcastToServer(message, player, velocityEngine);
+
             VelocityPlayer velocityPlayer = velocityEngine.getPlayerHandler().getPlayer(player);
 
             if (velocityPlayer != null) {
                 velocityPlayer.setMute(punishment);
             }
         });
-
-        HoverEvent<Component> hoverEvent = HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, Component.empty()
-                .append(Component.text("(", NamedTextColor.WHITE))
-                .append(Component.text("!", NamedTextColor.DARK_AQUA))
-                .append(Component.text(") ", NamedTextColor.WHITE))
-                .append(Component.text("Cette sanction a une durée ", NamedTextColor.WHITE))
-                .append(Component.text(punishment.getDuration() == -1L ? "" : "de ", NamedTextColor.WHITE))
-                .append(Component.text(punishment.getDuration() == -1L ? "permanente" :
-                        TimeUtil.compactedDuration(punishment.getDuration()), NamedTextColor.DARK_AQUA))
-                .append(Component.text(" (", NamedTextColor.GRAY))
-                .append(Component.text(punishment.getReason(), NamedTextColor.DARK_AQUA))
-                .append(Component.text(")", NamedTextColor.GRAY)));
-
-        velocityEngine.getServer().sendMessage(CC.prefix()
-                .append(Component.text("Le joueur ", NamedTextColor.WHITE))
-                .append(Component.text(profile.getName(), NamedTextColor.DARK_AQUA))
-                .append(Component.text(" a été ", NamedTextColor.WHITE))
-                .append(Component.text("mute ", NamedTextColor.DARK_AQUA))
-                .append(Component.text("par ", NamedTextColor.WHITE))
-                .append(Component.text(source instanceof Player player ? player.getUsername() : "Console", NamedTextColor.DARK_AQUA))
-                .append(Component.text(". ", NamedTextColor.WHITE))
-                .append(Component.text("(", NamedTextColor.WHITE).hoverEvent(hoverEvent))
-                .append(Component.text("!", NamedTextColor.DARK_AQUA, TextDecoration.BOLD).hoverEvent(hoverEvent))
-                .append(Component.text(")", NamedTextColor.WHITE).hoverEvent(hoverEvent)));
     }
 
     @Command(names = "unmute", weight = RankWeight.MOD_TEST)
