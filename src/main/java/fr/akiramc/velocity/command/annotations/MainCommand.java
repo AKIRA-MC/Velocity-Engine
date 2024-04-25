@@ -43,6 +43,4 @@ public @interface MainCommand {
      * @return permet de définir l'usage de la command
      */
     String usage() default "none";
-
-    String[] helpElements() default {};
 }

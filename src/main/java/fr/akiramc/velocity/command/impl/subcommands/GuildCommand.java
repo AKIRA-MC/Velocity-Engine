@@ -28,21 +28,11 @@ import net.kyori.adventure.text.format.TextDecoration;
 import java.util.UUID;
 
 @RequiredArgsConstructor
-@MainCommand(names = {"guild", "g"}, helpCommand = "help", displayName = "Guildes", helpElements = {
-        "create",
-        "invite",
-        "info",
-        "join",
-        "leave",
-        "kick",
-        "promote",
-        "demote",
-        "disband",
-})
+@MainCommand(names = {"guild", "g"}, helpCommand = "help", displayName = "Guildes")
 public class GuildCommand {
     private final VelocityEngine velocityEngine;
 
-    @SubCommand(names = "create", description = "Créer une guilde")
+    @SubCommand(names = "create", description = "Créer une guilde", priority = 1)
     public void createGuild(Player sender, @Param(name = "nom") String name, @Param(name = "tag") String tag) {
         if (name.length() < 3) {
             sender.sendMessage(CC.error("Le nom de la guilde doit faire au moins 3 caractères."));
@@ -103,7 +93,7 @@ public class GuildCommand {
         sender.sendMessage(Component.empty());
     }
 
-    @SubCommand(names = "invite", description = "Inviter un joueur")
+    @SubCommand(names = "invite", description = "Inviter un joueur", priority = 2)
     public void invitePlayer(Player sender, @Param(name = "joueur") Player target) {
         ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(sender.getUniqueId());
@@ -174,7 +164,7 @@ public class GuildCommand {
                 .append(deny));
     }
 
-    @SubCommand(names = "accept", description = "Accepter une invitation")
+    @SubCommand(names = "accept", description = "Accepter une invitation", priority = 3)
     public void acceptInvite(Player sender, @Param(name = "guilde") String name) {
         ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(sender.getUniqueId());
@@ -222,7 +212,7 @@ public class GuildCommand {
         });
     }
 
-    @SubCommand(names = "deny", description = "Refuser une invitation")
+    @SubCommand(names = "deny", description = "Refuser une invitation", priority = 4)
     public void denyInvite(Player sender, @Param(name = "guilde") String name) {
         ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
 
@@ -248,7 +238,7 @@ public class GuildCommand {
         });
     }
 
-    @SubCommand(names = {"info", "list"}, description = "Information d'une guilde")
+    @SubCommand(names = {"info", "list"}, description = "Information d'une guilde", priority = 5)
     public void seeGuildInformation(Player sender,
                                     @Param(name = "nom/joueur", completePlayers = true, baseValue = "$self") String name) {
         if (name.equals("$self")) {
@@ -287,7 +277,7 @@ public class GuildCommand {
         });
     }
 
-    @SubCommand(names = "leave", description = "Quitter une guilde")
+    @SubCommand(names = "leave", description = "Quitter une guilde", priority = 6)
     public void leaveGuild(Player sender) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(sender.getUniqueId());
         if (profile.getGuildId() == null) {
@@ -323,7 +313,7 @@ public class GuildCommand {
         });
     }
 
-    @SubCommand(names = "kick", description = "Expulser un joueur de la guilde")
+    @SubCommand(names = "kick", description = "Expulser un joueur de la guilde", priority = 7)
     public void kickPlayer(Player sender, @Param(name = "target", completePlayers = true) String target) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(sender.getUniqueId());
         if (profile.getGuildId() == null) {
@@ -372,7 +362,7 @@ public class GuildCommand {
         });
     }
 
-    @SubCommand(names = "promote", description = "Promouvoir un joueur")
+    @SubCommand(names = "promote", description = "Promouvoir un joueur", priority = 8)
     public void promoteMember(Player sender, @Param(name = "membre", completePlayers = true) String member) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(sender.getUniqueId());
         Guild guild = profile.getGuild();
@@ -427,7 +417,7 @@ public class GuildCommand {
         }
     }
 
-    @SubCommand(names = "demote", description = "Rétrograder un joueur")
+    @SubCommand(names = "demote", description = "Rétrograder un joueur", priority = 9)
     public void demoteMember(Player sender, @Param(name = "membre", completePlayers = true) String member) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(sender.getUniqueId());
         Guild guild = profile.getGuild();
@@ -476,7 +466,7 @@ public class GuildCommand {
         }
     }
 
-    @SubCommand(names = "settag", description = "Changer le tag d'un membre")
+    @SubCommand(names = "settag", description = "Changer le tag d'un membre", priority = 10)
     public void setTag(Player sender, @Param(name = "membre", completePlayers = true) String member,
                        @Param(name = "tag", wildcard = true) String tag) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(sender.getUniqueId());
@@ -525,7 +515,7 @@ public class GuildCommand {
         }
     }
 
-    @SubCommand(names = "disband", description = "Dissoudre la guilde")
+    @SubCommand(names = "disband", description = "Dissoudre la guilde", priority = 11)
     public void disband(Player sender) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(sender.getUniqueId());
         Guild guild = profile.getGuild();

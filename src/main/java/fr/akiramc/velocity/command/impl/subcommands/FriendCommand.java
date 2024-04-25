@@ -19,28 +19,11 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import java.util.UUID;
 
 @RequiredArgsConstructor
-@MainCommand(names = {"a", "ami", "amis", "friend", "f", "friends"}, displayName = "Amis", helpCommand = "help", helpElements = {
-        "add",
-        "list",
-        "requests",
-        "remove",
-        "accept",
-        "deny"
-})
+@MainCommand(names = {"a", "ami", "amis", "friend", "f", "friends"}, displayName = "Amis", helpCommand = "help")
 public class FriendCommand {
     private final VelocityEngine velocityEngine;
 
-    @SubCommand(names = "list", description = "Liste d'amis")
-    public void friendList(Player player) {
-        API.getProtocolHandler().sendPacket(new FriendListMenuPacket(player.getUniqueId(), false));
-    }
-
-    @SubCommand(names = "requests", description = "Requêtes d'amis")
-    public void requestsList(Player player) {
-        API.getProtocolHandler().sendPacket(new FriendListMenuPacket(player.getUniqueId(), true));
-    }
-
-    @SubCommand(names = "add", description = "Ajouter un ami")
+    @SubCommand(names = "add", description = "Ajouter un ami", priority = 1)
     public void addFriend(Player player, @Param(name = "joueur") Player target) {
         Profile playerProfile = API.getProfileHandler().getProfile(player.getUniqueId());
         Profile targetProfile = API.getProfileHandler().getProfile(target.getUniqueId());
@@ -116,7 +99,17 @@ public class FriendCommand {
         target.sendMessage(message);
     }
 
-    @SubCommand(names = "remove", description = "Supprimer un ami")
+    @SubCommand(names = "list", description = "Votre liste d'amis", priority = 2)
+    public void friendList(Player player) {
+        API.getProtocolHandler().sendPacket(new FriendListMenuPacket(player.getUniqueId(), false));
+    }
+
+    @SubCommand(names = "requests", description = "Requêtes d'amis", priority = 3)
+    public void requestsList(Player player) {
+        API.getProtocolHandler().sendPacket(new FriendListMenuPacket(player.getUniqueId(), true));
+    }
+
+    @SubCommand(names = "remove", description = "Supprimer un ami", priority = 4)
     public void removeFriend(Player player, @Param(name = "joueur") String pseudo) {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         if (profile == null) {
@@ -151,7 +144,7 @@ public class FriendCommand {
                 .append(Component.text(" de votre liste d'amis.", NamedTextColor.WHITE)));
     }
 
-    @SubCommand(names = "accept", description = "Accepter une demande")
+    @SubCommand(names = "accept", description = "Accepter une demande", priority = 5)
     public void acceptRequest(Player player, @Param(name = "joueur") String pseudo) {
         Profile playerProfile = API.getProfileHandler().getProfile(player.getUniqueId());
         if (playerProfile == null) {
@@ -207,7 +200,7 @@ public class FriendCommand {
         });
     }
 
-    @SubCommand(names = "deny", description = "Refuser une demande")
+    @SubCommand(names = "deny", description = "Refuser une demande", priority = 6)
     public void denyRequest(Player sender, @Param(name = "joueur") String pseudo) {
         Profile playerProfile = API.getProfileHandler().getProfile(sender.getUniqueId());
         if (playerProfile == null) {

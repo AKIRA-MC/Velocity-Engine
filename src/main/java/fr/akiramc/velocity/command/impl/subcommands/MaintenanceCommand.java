@@ -1,6 +1,8 @@
 package fr.akiramc.velocity.command.impl.subcommands;
 
 import com.velocitypowered.api.command.CommandSource;
+import com.velocitypowered.api.proxy.Player;
+import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.velocity.VelocityEngine;
@@ -70,9 +72,16 @@ public class MaintenanceCommand {
         }
     }
 
-    @SubCommand(names = "whitelist", description = "Whitelist un joueur", weight = RankWeight.ADMIN)
+    @SubCommand(names = "whitelist", description = "Whitelist un joueur")
     public void whitelist(CommandSource source, @Param(name = "player") String player) {
         MaintenanceHandler maintenanceHandler = velocityEngine.getMaintenanceHandler();
+        if (source instanceof Player sender) {
+            Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(sender.getUniqueId());
+            if (!profile.getRanks().hasPermission(RankWeight.ADMIN) && profile.getRanks().getActiveGrants().stream()
+                    .noneMatch(profileGrant -> profileGrant.getRank().getId().equals("bypass"))) {
+                source.sendMessage(CC.error("Vous n'avez pas la permission d'exécuter cette commande."));
+            }
+        }
 
         if (maintenanceHandler.getWhitelist().contains(player.toLowerCase())) {
             maintenanceHandler.getWhitelist().remove(player.toLowerCase());

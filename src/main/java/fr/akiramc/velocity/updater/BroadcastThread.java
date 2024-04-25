@@ -1,19 +1,14 @@
 package fr.akiramc.velocity.updater;
 
 import fr.akiramc.velocity.VelocityEngine;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
 
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
 public class BroadcastThread extends Thread {
     public static final List<Collection<TextComponent.Builder>> COMPONENTS = List.of(
-            Arrays.asList(
+            /*Arrays.asList(
                     Component.text(),
                     Component.text()
                             .append(Component.text("┃ ", NamedTextColor.DARK_GRAY, TextDecoration.BOLD))
@@ -25,7 +20,7 @@ public class BroadcastThread extends Thread {
                             .append(Component.text(" Postuler]", NamedTextColor.AQUA))
                             .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.OPEN_URL, "https://akiramc.fr/recrutements")),
                     Component.text()
-            )
+            )*/
     );
 
     private final VelocityEngine velocityEngine;
@@ -41,6 +36,10 @@ public class BroadcastThread extends Thread {
     @Override
     public void run() {
         while (true) {
+            if (COMPONENTS.isEmpty()) {
+                return;
+            }
+
             if (index >= COMPONENTS.size()) {
                 index = 0;
             }

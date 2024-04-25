@@ -13,20 +13,16 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 @RequiredArgsConstructor
-@MainCommand(names = {"i", "ignore"}, displayName = "Ignorer", helpCommand = "help", helpElements = {
-        "list",
-        "add",
-        "remove"
-})
+@MainCommand(names = {"i", "ignore"}, displayName = "Ignorer", helpCommand = "help")
 public class IgnoreCommand {
     private final VelocityEngine velocityEngine;
 
-    @SubCommand(names = "list", description = "Liste des joueurs ignorés")
+    @SubCommand(names = "list", description = "Liste des joueurs ignorés", priority = 1)
     public void ignoreList(Player player) {
         velocityEngine.getClientAPI().getProtocolHandler().sendPacket(new IgnoreListMenuPacket(player.getUniqueId()));
     }
 
-    @SubCommand(names = "add", description = "Bloquer un joueur")
+    @SubCommand(names = "add", description = "Bloquer un joueur", priority = 2)
     public void ignoreAdd(Player player, @Param(name = "joueur") Player target) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
         if (profile == null) {
@@ -53,7 +49,7 @@ public class IgnoreCommand {
                 .append(Component.text(".", NamedTextColor.WHITE)));
     }
 
-    @SubCommand(names = "remove", description = "Débloquer un joueur")
+    @SubCommand(names = "remove", description = "Débloquer un joueur", priority = 3)
     public void ignoreRemove(Player player, @Param(name = "joueur") String target) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
         if (profile == null) {

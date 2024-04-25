@@ -19,7 +19,7 @@ import java.util.List;
 public class MaintenanceHandler {
     private final VelocityEngine velocityEngine;
 
-    private MaintenanceType maintenanceType = MaintenanceType.SECURITY;
+    private MaintenanceType maintenanceType = MaintenanceType.RANK;
     private Rank rank;
 
     private final List<String> whitelist = new ArrayList<>();
@@ -29,7 +29,7 @@ public class MaintenanceHandler {
     public MaintenanceHandler(VelocityEngine velocityEngine) {
         this.velocityEngine = velocityEngine;
 
-        this.rank = API.getRankHandler().getDefaultGrant().getRank();
+        this.rank = API.getRankHandler().getRank("bypass");
     }
 
     public void updateOnlinePlayers() {
