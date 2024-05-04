@@ -16,7 +16,7 @@ import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 
 @RequiredArgsConstructor
-@MainCommand(names = "maintenance", helpCommand = "help", displayName = "Maintenance", weight = RankWeight.ADMIN)
+@MainCommand(names = "maintenance", helpCommand = "help", displayName = "Maintenance")
 public class MaintenanceCommand {
     private final VelocityEngine velocityEngine;
 
