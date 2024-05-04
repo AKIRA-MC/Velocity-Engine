@@ -12,9 +12,7 @@ import fr.akiramc.velocity.util.CC;
 import net.kyori.adventure.text.Component;
 
 public class PunishmentCommands {
-    public PunishmentCommands(VelocityEngine velocityEngine) {
-        CommandHandler commandHandler = velocityEngine.getCommandHandler();
-
+    public static void registerCommands(VelocityEngine velocityEngine, CommandHandler commandHandler) {
         commandHandler.registerCommands(new BanCommand(velocityEngine));
         commandHandler.registerCommands(new MuteCommand(velocityEngine));
         commandHandler.registerCommands(new KickCommand(velocityEngine));

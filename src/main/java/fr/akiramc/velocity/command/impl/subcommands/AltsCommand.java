@@ -83,9 +83,10 @@ public class AltsCommand {
 
         velocityEngine.getClientAPI().getMongoHandler().getProfileCollection()
                 .findAll(ClientProfile.class)
-                .subscribe(it -> {
-                    it.getAlts().refresh();
-                    velocityEngine.getClientAPI().getProfileHandler().saveProfile(it);
-                }, null, () -> source.sendMessage(CC.prefix().append(Component.text("Vous avez refresh les alts des joueurs."))));
+                .subscribe(clientProfile -> {
+                    clientProfile.updateAlts();
+                    velocityEngine.getClientAPI().getProfileHandler().forceSaveProfile(clientProfile);
+                }, null, () -> source.sendMessage(CC.prefix().append(Component.text("Vous avez refresh les alts des " +
+                        "joueurs."))));
     }
 }

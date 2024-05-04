@@ -159,7 +159,7 @@ public class VelocityEngine {
         mongoHandler.getWhitelistedIPsCollection().findAll().map(document -> document.get("_id")).subscribe(o -> {
             String id = (String) o;
 
-            antiVPNHandler.getWhitelistedIps().add(id);
+            antiVPNHandler.getWhitelistedIps().put(id, true);
         });
     }
 
@@ -225,16 +225,16 @@ public class VelocityEngine {
         commandHandler.registerCommandWithSubCommands(new CoinsCommand(this));
         commandHandler.registerCommandWithSubCommands(new HostsCommand(this));
         commandHandler.registerCommandWithSubCommands(new PrestigeCommand(this));
-        commandHandler.registerCommandWithSubCommands(new AltsCommand(this));
+        //commandHandler.registerCommandWithSubCommands(new AltsCommand(this));
         commandHandler.registerCommandWithSubCommands(new MaintenanceCommand(this));
 
         commandHandler.registerCommands(new MessageCommands(this));
-        commandHandler.registerCommands(new PunishmentCommands(this));
         commandHandler.registerCommands(new LinkCommand(this));
         commandHandler.registerCommands(new QueueCommands(this));
         commandHandler.registerCommands(new IpsCommand(this));
         commandHandler.registerCommands(new ModerationCommands(this));
         commandHandler.registerCommands(new DisguiseCommand(this));
+        PunishmentCommands.registerCommands(this, commandHandler);
     }
 
     private void registerPackets() {

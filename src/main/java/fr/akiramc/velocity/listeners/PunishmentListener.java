@@ -27,7 +27,7 @@ public class PunishmentListener {
         Player player = event.getPlayer();
 
         PunishmentHandler punishmentHandler = velocityEngine.getClientAPI().getPunishmentHandler();
-        Punishment punishment = punishmentHandler.getActivePunishment(player.getUniqueId(), PunishmentType.BAN);
+        Punishment punishment = punishmentHandler.getActivePunishmentWithAlts(player.getUniqueId(), PunishmentType.BAN);
         StaffHandler staffHandler = velocityEngine.getStaffHandler();
         if (punishment != null) {
             event.setResult(ResultedEvent.ComponentResult.denied(staffHandler.getBanComponent(player.getUniqueId(), punishment)));

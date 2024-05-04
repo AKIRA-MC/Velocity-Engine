@@ -111,16 +111,17 @@ public class GlobalListener {
             profile = profileHandler.loadProfile(player.getUniqueId());
             profileHandler.getOnlineProfilesMap().put(profile.getUniqueId(), profile);
 
-            velocityEngine.getLogger().info("Loaded profile " + player.getUsername() + " with success.");
-
             profile.setLastSeen(System.currentTimeMillis());
             if (!profile.getName().equals(player.getUsername())) {
                 profile.setName(player.getUsername());
                 profileHandler.getUuidToNameCache().putAsync(player.getUniqueId(), player.getUsername().toLowerCase());
                 profileHandler.getNameToUUIDCache().putAsync(player.getUsername().toLowerCase(), player.getUniqueId());
             }
-            profile.setNewIp(player.getRemoteAddress().getAddress().getHostAddress());
-            profileHandler.saveProfile(profile);
+            if (profile.setNewIp(player.getRemoteAddress().getAddress().getHostAddress())) {
+                profileHandler.forceSaveProfile(profile);
+            } else {
+                profileHandler.saveProfile(profile);
+            }
 
             // load guild
             ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
