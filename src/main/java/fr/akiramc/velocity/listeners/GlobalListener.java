@@ -347,7 +347,7 @@ public class GlobalListener {
         ReflectionUtils.setValue(gameProfile, true, "name", profile.getName());
 
         API.getProtocolHandler().sendPacket(new PlayerDisguisePacket(player.getUniqueId(), name, uniqueId,
-                null, null, -1));
+                null, null, -1, -1));
         profileHandler.saveProfile(profile);
         /* disguise end */
 

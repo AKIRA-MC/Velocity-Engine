@@ -45,7 +45,7 @@ public class DisguiseCommand {
             GameProfile gameProfile = sender.getGameProfile();
             ReflectionUtils.setValue(gameProfile, true, "name", profile.getName());
             API.getProtocolHandler().sendPacket(new PlayerDisguisePacket(sender.getUniqueId(), profileDisguise.getName(), profileDisguise.getUniqueId(),
-                    null, null, -1));
+                    null, null, -1, -1));
 
             sender.sendMessage(CC.error("Vous avez enlevé votre disguise."));
             return;
@@ -63,7 +63,7 @@ public class DisguiseCommand {
         GameProfile gameProfile = sender.getGameProfile();
         ReflectionUtils.setValue(gameProfile, true, "name", profile.getName());
         API.getProtocolHandler().sendPacket(new PlayerDisguisePacket(sender.getUniqueId(), profileDisguise.getName(), profileDisguise.getUniqueId(),
-                null, null, -1));
+                null, null, -1, -1));
 
         sender.sendMessage(CC.error("Vous avez enlevé votre disguise."));
         sender.sendMessage(LegacyComponentSerializer.legacyAmpersand().deserialize(
@@ -118,7 +118,7 @@ public class DisguiseCommand {
             GameProfile gameProfile = sender.getGameProfile();
             ReflectionUtils.setValue(gameProfile, true, "name", profile.getName());
             API.getProtocolHandler().sendPacket(new PlayerDisguisePacket(sender.getUniqueId(), dName, dUniqueId,
-                    null, null, -1));
+                    null, null, -1, -1));
         }
 
         UUID uniqueId;
@@ -167,8 +167,9 @@ public class DisguiseCommand {
         ReflectionUtils.setValue(gameProfile, true, "name", name);
 
         long firstConnection = 1703959728000L + (long) (Math.random() * (System.currentTimeMillis() - 1703959728000L));
+        long randomPlaytime = 4 * 60 * 60 * 1000 + (long) (Math.random() * (2 * 24 * 60 * 60 * 1000 - 4 * 60 * 60 * 1000));
         API.getProtocolHandler().sendPacket(new PlayerDisguisePacket(sender.getUniqueId(), name, uniqueId,
-                textureValue, textureSignature, firstConnection));
+                textureValue, textureSignature, firstConnection, randomPlaytime));
         //API.getProtocolHandler().sendPacket(new BukkitDisguisePacket(sender.getUniqueId(), name));
 
         sender.sendMessage(CC.fromLegacyPrefix("Vous êtes désormais disguise en §a" + name + "§f."));
