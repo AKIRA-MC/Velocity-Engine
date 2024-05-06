@@ -134,6 +134,7 @@ public class DisguiseCommand {
                     .get(0).getAsJsonObject();
             textureValue = texture.get("value").getAsString();
             textureSignature = texture.get("signature").getAsString();
+            name = texture.get("name").getAsString();
         } catch (Exception e) {
             sender.sendMessage(CC.error("Impossible de trouver un joueur avec ce pseudo."));
             return;
