@@ -2,6 +2,8 @@ package fr.akiramc.velocity.command.impl.commands.punishment.list;
 
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.proxy.Player;
+import com.velocitypowered.api.proxy.ServerConnection;
+import com.velocitypowered.api.proxy.server.ServerInfo;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.punishment.Punishment;
@@ -65,6 +67,9 @@ public class KickCommand {
                 : "§cConsole";
         String punishedDisplay = profile.getRanks().getColor() + profile.getName();
         Component message = CC.fromLegacy(" §8» " + punishedDisplay + "§f a été §3kick §fpar " + punisherDisplay + "§f pour §3" + reason + "§f.");
-        PunishmentCommands.broadcastToServer(message, target, velocityEngine);
+
+        ServerConnection connection = target.getCurrentServer().orElse(null);
+        ServerInfo server = connection != null ? connection.getServerInfo() : null;
+        PunishmentCommands.broadcastToServer(message, server, velocityEngine);
     }
 }

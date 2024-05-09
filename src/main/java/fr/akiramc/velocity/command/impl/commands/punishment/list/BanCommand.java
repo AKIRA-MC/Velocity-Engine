@@ -2,10 +2,10 @@ package fr.akiramc.velocity.command.impl.commands.punishment.list;
 
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.proxy.Player;
+import com.velocitypowered.api.proxy.ServerConnection;
 import com.velocitypowered.api.proxy.server.ServerInfo;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.punishment.ClientPunishmentModification;
 import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.punishment.PunishmentHandler;
 import fr.akiramc.shared.punishment.PunishmentType;
@@ -18,8 +18,8 @@ import fr.akiramc.velocity.command.impl.commands.punishment.PunishmentCommands;
 import fr.akiramc.velocity.util.CC;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 
+import java.util.Optional;
 import java.util.UUID;
 
 @RequiredArgsConstructor
@@ -83,53 +83,12 @@ public class BanCommand {
         String punishedDisplay = profile.getRanks().getColor() + profile.getName();
         Component message = CC.fromLegacy(" §8» " + punishedDisplay + "§f a été §cbanni §fpar " + punisherDisplay + "§f pour §c" +
                 reason + " §fpour une durée " + (duration == -1 ? "§cpermanente" : "§c" + TimeUtil.formattedDuration(duration)) + "§f.");
-        velocityEngine.getServer().getPlayer(profile.getUniqueId()).ifPresent(player -> {
-            PunishmentCommands.broadcastToServer(message, player, velocityEngine);
+        velocityEngine.getServer().getPlayer(profile.getUniqueId()).ifPresent(player ->
+                player.disconnect(velocityEngine.getStaffHandler().getBanComponent(player.getUniqueId(), punishment)));
 
-            player.disconnect(velocityEngine.getStaffHandler().getBanComponent(player.getUniqueId(), punishment));
-        });
-    }
-
-    @Command(names = "unban", weight = RankWeight.MOD)
-    public void unbanPlayer(CommandSource source, @Param(name = "joueur", completePlayers = true) String playerName,
-                            @Param(name = "raison") String reason) {
-        if (source instanceof Player player) {
-            Profile playerProfile = API.getProfileHandler().getProfile(player.getUniqueId());
-            if (!playerProfile.getRanks().isModerator()) {
-                source.sendMessage(CC.error("Vous n'avez pas accès à cette commande."));
-                return;
-            }
-        }
-
-        Profile profile = API.getProfileHandler().loadProfile(playerName);
-        if (profile == null) {
-            source.sendMessage(CC.error("Ce joueur n'existe pas."));
-            return;
-        }
-
-        if (profile.isDisguiseProfile()) {
-            source.sendMessage(CC.error("Ce joueur est un disguise §7(§4/§cwhois " + profile.getName() + "§7 §cpour plus d'informations§7)"));
-            return;
-        }
-
-        PunishmentHandler punishmentHandler = API.getPunishmentHandler();
-        Punishment punishment = punishmentHandler.getActivePunishment(profile.getUniqueId(), PunishmentType.BAN);
-        if (punishment == null) {
-            source.sendMessage(CC.error("Ce joueur n'a pas de bannissement en cours."));
-            return;
-        }
-
-        UUID modifier = source instanceof Player player ? player.getUniqueId() : new UUID(0, 0);
-        punishment.addModification(new ClientPunishmentModification(modifier, reason, 1000, punishment.getDuration()));
-        punishmentHandler.updatePunishment(punishment);
-
-        velocityEngine.getServer().sendMessage(CC.prefix()
-                .append(Component.text("Le joueur ", NamedTextColor.WHITE))
-                .append(Component.text(profile.getName(), NamedTextColor.RED))
-                .append(Component.text(" a été ", NamedTextColor.WHITE))
-                .append(Component.text("débanni ", NamedTextColor.RED))
-                .append(Component.text("par ", NamedTextColor.WHITE))
-                .append(Component.text(source instanceof Player player ? player.getUsername() : "Console", NamedTextColor.RED))
-                .append(Component.text(".", NamedTextColor.WHITE)));
+        Optional<Player> optPlayer = velocityEngine.getServer().getPlayer(profile.getUniqueId());
+        ServerConnection connection = optPlayer.flatMap(Player::getCurrentServer).orElse(null);
+        ServerInfo server = connection != null ? connection.getServerInfo() : null;
+        PunishmentCommands.broadcastToServer(message, server, velocityEngine);
     }
 }

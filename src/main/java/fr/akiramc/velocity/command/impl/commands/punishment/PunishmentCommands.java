@@ -11,6 +11,8 @@ import fr.akiramc.velocity.command.impl.commands.punishment.list.WarnCommand;
 import fr.akiramc.velocity.util.CC;
 import net.kyori.adventure.text.Component;
 
+import java.util.Optional;
+
 public class PunishmentCommands {
     public static void registerCommands(VelocityEngine velocityEngine, CommandHandler commandHandler) {
         commandHandler.registerCommands(new BanCommand(velocityEngine));
@@ -19,11 +21,10 @@ public class PunishmentCommands {
         commandHandler.registerCommands(new WarnCommand(velocityEngine));
     }
 
-    public static void broadcastToServer(Component banMessage, Player player, VelocityEngine velocityEngine) {
-        ServerInfo serverInfo = player.getCurrentServer().isPresent() ? player.getCurrentServer().get().getServerInfo() : null;
+    public static void broadcastToServer(Component banMessage, ServerInfo server, VelocityEngine velocityEngine) {
         for (Player allPlayer : velocityEngine.getServer().getAllPlayers()) {
             ServerInfo allPlayerServer = allPlayer.getCurrentServer().isPresent() ? allPlayer.getCurrentServer().get().getServerInfo() : null;
-            if (serverInfo != null && serverInfo.equals(allPlayerServer)) {
+            if (server != null && server.equals(allPlayerServer)) {
                 allPlayer.sendMessage(banMessage);
             } else if (velocityEngine.getClientAPI().getProfileHandler().getProfile(allPlayer.getUniqueId()).getRanks().isModerator()) {
                 allPlayer.sendMessage(Component.empty().append(CC.fromLegacy("§8[§cS§8]").append(banMessage)));

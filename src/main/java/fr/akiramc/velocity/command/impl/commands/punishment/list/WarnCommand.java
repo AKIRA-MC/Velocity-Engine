@@ -2,6 +2,8 @@ package fr.akiramc.velocity.command.impl.commands.punishment.list;
 
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.proxy.Player;
+import com.velocitypowered.api.proxy.ServerConnection;
+import com.velocitypowered.api.proxy.server.ServerInfo;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.punishment.Punishment;
@@ -19,25 +21,12 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.title.Title;
 
+import java.util.Optional;
 import java.util.UUID;
 
 @RequiredArgsConstructor
 public class WarnCommand {
     private final VelocityEngine velocityEngine;
-
-    @Command(names = "debugpunishments", weight = RankWeight.ADMIN)
-    public void debugPunishments(Player source, @Param(name = "joueur") Player target) {
-        Profile profile = API.getProfileHandler().getProfile(target.getUniqueId());
-
-        if (profile == null) {
-            source.sendMessage(CC.error("Ce joueur n'existe pas"));
-            return;
-        }
-
-        for (int i = 0; i < 100; i++) {
-            warnPlayer(source, target, "Debug");
-        }
-    }
 
     @Command(names = "warn", weight = RankWeight.MOD_TEST)
     public void warnPlayer(CommandSource source, @Param(name = "joueur") Player target, @Param(name = "raison", wildcard = true) String reason) {
@@ -87,8 +76,6 @@ public class WarnCommand {
         String punishedDisplay = profile.getRanks().getColor() + profile.getName();
         Component message = CC.fromLegacy(" §8» " + punishedDisplay + "§f a été §bwarn §fpar " + punisherDisplay + "§f pour §b" + reason + "§f.");
         velocityEngine.getServer().getPlayer(profile.getUniqueId()).ifPresent(player -> {
-            PunishmentCommands.broadcastToServer(message, player, velocityEngine);
-
             player.showTitle(Title.title(title, subtitle));
             player.sendMessage(CC.prefix()
                     .append(Component.text("Vous avez été ", NamedTextColor.WHITE))
@@ -99,5 +86,10 @@ public class WarnCommand {
                     .append(Component.text(reason, NamedTextColor.RED))
                     .append(Component.text(".", NamedTextColor.WHITE)));
         });
+
+        Optional<Player> optPlayer = velocityEngine.getServer().getPlayer(profile.getUniqueId());
+        ServerConnection connection = optPlayer.flatMap(Player::getCurrentServer).orElse(null);
+        ServerInfo server = connection != null ? connection.getServerInfo() : null;
+        PunishmentCommands.broadcastToServer(message, server, velocityEngine);
     }
 }
