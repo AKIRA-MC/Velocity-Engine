@@ -6,9 +6,11 @@ import com.velocitypowered.api.proxy.ServerConnection;
 import com.velocitypowered.api.util.GameProfile;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.mongo.MongoCollection;
+import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
-import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.profile.modules.disguise.ProfileDisguise;
+import fr.akiramc.shared.profile.modules.disguise.ClientProfileDisguise;
+import fr.akiramc.shared.protocol.ProtocolHandler;
+import fr.akiramc.shared.protocol.impl.disguise.BukkitDisguisePacket;
 import fr.akiramc.shared.protocol.impl.disguise.PlayerDisguisePacket;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.velocity.VelocityEngine;
@@ -18,14 +20,11 @@ import fr.akiramc.velocity.util.CC;
 import fr.akiramc.velocity.util.ReflectionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
-import net.kyori.adventure.title.Title;
 
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 @RequiredArgsConstructor
 public class DisguiseCommand {
@@ -34,45 +33,41 @@ public class DisguiseCommand {
     @SneakyThrows
     @Command(names = {"undisguise", "und", "ud"}, weight = RankWeight.VIP_PLUS, async = true)
     public void undisguise(Player sender) {
-        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(sender.getUniqueId());
-        ProfileDisguise profileDisguise = profile.getDisguise();
-        ClientProfileHandler profileHandler = velocityEngine.getClientAPI().getProfileHandler();
-        if (profileDisguise.isDisguiseOnUpdate() && !profileDisguise.isDisguised()) {
-            profileDisguise.setDisguiseOnUpdate(false);
-            profileDisguise.setDisguised(false);
-            profileHandler.saveProfile(profile);
-
-            GameProfile gameProfile = sender.getGameProfile();
-            ReflectionUtils.setValue(gameProfile, true, "name", profile.getName());
-            API.getProtocolHandler().sendPacket(new PlayerDisguisePacket(sender.getUniqueId(), profileDisguise.getName(), profileDisguise.getUniqueId(),
-                    null, null, -1, -1));
-
-            sender.sendMessage(CC.error("Vous avez enlevé votre disguise."));
+        Optional<ServerConnection> playerServer = sender.getCurrentServer();
+        if (playerServer.isPresent() && !playerServer.get().getServerInfo().getName().startsWith("Lobby-")) {
+            sender.sendMessage(CC.error("Vous devez être dans le lobby pour utiliser cette commande."));
             return;
         }
+
+        ClientProfile profile = (ClientProfile) velocityEngine.getClientAPI().getProfileHandler().getProfile(sender.getUniqueId());
+        ClientProfileDisguise profileDisguise = profile.getDisguise();
+        ClientProfileHandler profileHandler = velocityEngine.getClientAPI().getProfileHandler();
+        UUID oldUniqueId = profileDisguise.getUniqueId();
 
         if (!profile.getDisguise().isDisguised()) {
             sender.sendMessage(CC.error("Vous n'êtes pas disguise."));
             return;
         }
 
-        profileDisguise.setDisguised(true);
-        profileDisguise.setDisguiseOnUpdate(true);
+        UUID fakeUniqueId = profileDisguise.getUniqueId();
+        String fakeName = profileDisguise.getName();
+
+        profileDisguise.setDisguised(false);
+        profileDisguise.setUniqueId(profile.getUniqueId());
+        profileDisguise.setName(profile.getName());
+        profileDisguise.setTextureValue(profile.getTextureValue());
+        profileDisguise.setTextureSignature(profile.getTextureSignature());
         profileHandler.saveProfile(profile);
 
         GameProfile gameProfile = sender.getGameProfile();
         ReflectionUtils.setValue(gameProfile, true, "name", profile.getName());
-        API.getProtocolHandler().sendPacket(new PlayerDisguisePacket(sender.getUniqueId(), profileDisguise.getName(), profileDisguise.getUniqueId(),
-                null, null, -1, -1));
 
-        sender.sendMessage(CC.error("Vous avez enlevé votre disguise."));
-        sender.sendMessage(LegacyComponentSerializer.legacyAmpersand().deserialize(
-                " §8» §fVous devez changer de serveur pour que votre disguise soit enlevé complètement."
-        ));
-        sender.showTitle(Title.title(
-                CC.fromLegacy("§4§l⚠ §c§lDisguise §4§l⚠"),
-                CC.fromLegacy("§7Changez de serveur pour §aactualiser")
-        ));
+        ProtocolHandler protocolHandler = API.getProtocolHandler();
+        protocolHandler.sendPacket(new PlayerDisguisePacket(sender.getUniqueId(), fakeName, fakeUniqueId));
+        protocolHandler.sendPacket(new BukkitDisguisePacket(sender.getUniqueId(), profileDisguise, oldUniqueId));
+
+        sender.sendMessage(CC.error("Vous avez enlevé votre §4disguise§c."));
+        sender.sendMessage(CC.fromLegacy(" §4⚠ §fVous devez §achanger §fde serveur pour actualiser votre §cskin§f de votre point de vue."));
     }
 
     @SneakyThrows
@@ -103,23 +98,7 @@ public class DisguiseCommand {
             return;
         }
 
-        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(sender.getUniqueId());
-        if (profile.getDisguise().isDisguised() || profile.getDisguise().isDisguiseOnUpdate()) {
-            ProfileDisguise profileDisguise = profile.getDisguise();
-            String dName = profileDisguise.getName();
-            UUID dUniqueId = profileDisguise.getUniqueId();
-
-            profileDisguise.setDisguised(true);
-            profileDisguise.setDisguiseOnUpdate(true);
-
-            ClientProfileHandler profileHandler = velocityEngine.getClientAPI().getProfileHandler();
-            profileHandler.saveProfile(profile);
-
-            GameProfile gameProfile = sender.getGameProfile();
-            ReflectionUtils.setValue(gameProfile, true, "name", profile.getName());
-            API.getProtocolHandler().sendPacket(new PlayerDisguisePacket(sender.getUniqueId(), dName, dUniqueId,
-                    null, null, -1, -1));
-        }
+        ClientProfile profile = (ClientProfile) velocityEngine.getClientAPI().getProfileHandler().getProfile(sender.getUniqueId());
 
         UUID uniqueId;
         String textureValue;
@@ -154,9 +133,15 @@ public class DisguiseCommand {
             return;
         }
 
-        ProfileDisguise profileDisguise = profile.getDisguise();
-        profileDisguise.setDisguised(false);
-        profileDisguise.setDisguiseOnUpdate(true);
+        ProtocolHandler protocolHandler = API.getProtocolHandler();
+        ClientProfileDisguise profileDisguise = profile.getDisguise();
+        if (profileDisguise.isDisguised()) {
+            protocolHandler.sendPacket(new PlayerDisguisePacket(sender.getUniqueId(), profileDisguise.getName(), profileDisguise.getUniqueId()));
+        }
+
+        UUID oldUniqueId = profileDisguise.isDisguised() ? profileDisguise.getUniqueId() : sender.getUniqueId();
+
+        profileDisguise.setDisguised(true);
         profileDisguise.setUniqueId(uniqueId);
         profileDisguise.setName(name);
         profileDisguise.setTextureValue(textureValue);
@@ -168,27 +153,13 @@ public class DisguiseCommand {
 
         long firstConnection = 1703959728000L + (long) (Math.random() * (System.currentTimeMillis() - 1703959728000L));
         long randomPlaytime = 4 * 60 * 60 * 1000 + (long) (Math.random() * (2 * 24 * 60 * 60 * 1000 - 4 * 60 * 60 * 1000));
-        API.getProtocolHandler().sendPacket(new PlayerDisguisePacket(sender.getUniqueId(), name, uniqueId,
-                textureValue, textureSignature, firstConnection, randomPlaytime));
-        //API.getProtocolHandler().sendPacket(new BukkitDisguisePacket(sender.getUniqueId(), name));
+
+        protocolHandler.sendPacket(new PlayerDisguisePacket(sender.getUniqueId(), name, uniqueId, textureValue, textureSignature,
+                firstConnection, randomPlaytime));
+        protocolHandler.sendPacket(new BukkitDisguisePacket(sender.getUniqueId(), profileDisguise, oldUniqueId));
 
         sender.sendMessage(CC.fromLegacyPrefix("Vous êtes désormais disguise en §a" + name + "§f."));
-        sender.sendMessage(LegacyComponentSerializer.legacyAmpersand().deserialize(
-                " §8» §fVous devez changer de serveur pour que votre disguise soit visible."
-        ));
-        sender.showTitle(Title.title(
-                CC.fromLegacy("§4§l⚠ §c§lDisguise §4§l⚠"),
-                CC.fromLegacy("§7Changez de serveur pour §aactualiser")
-        ));
-
-        velocityEngine.getServer().getScheduler().buildTask(velocityEngine, () -> {
-            if (sender.isActive()) {
-                sender.showTitle(Title.title(
-                        CC.fromLegacy(" "),
-                        CC.fromLegacy(" ")
-                ));
-            }
-        }).delay(2, TimeUnit.SECONDS);
+        sender.sendMessage(CC.fromLegacy(" §4⚠ §fVous devez §achanger §fde serveur pour actualiser votre §cskin§f de votre point de vue."));
     }
 
     private static String formatUuidString(String uuidString) {

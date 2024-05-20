@@ -90,7 +90,7 @@ public class ModerationCommands {
         }
 
         ProfileDisguise disguise = profile.getDisguise();
-        if (disguise.isDisguised() || disguise.isDisguiseOnUpdate()) {
+        if (disguise.isDisguised()) {
             sender.sendMessage(CC.prefix()
                     .append(Component.text(profile.getName(), NamedTextColor.RED))
                     .append(Component.text(" est ", NamedTextColor.WHITE))
