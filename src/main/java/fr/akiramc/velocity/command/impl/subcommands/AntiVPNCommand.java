@@ -1,7 +1,7 @@
 package fr.akiramc.velocity.command.impl.subcommands;
 
 import com.velocitypowered.api.command.CommandSource;
-import fr.akiramc.shared.antivpn.AntiVPNHandler;
+import fr.akiramc.shared.connection.ConnectionHandler;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.velocity.VelocityEngine;
@@ -20,7 +20,7 @@ public class AntiVPNCommand {
 
     @SubCommand(names = "addip", weight = RankWeight.ADMIN)
     public void addWhitelist(CommandSource source, @Param(name = "ip") String ip) {
-        AntiVPNHandler vpnHandler = velocityEngine.getClientAPI().getAntiVPNHandler();
+        ConnectionHandler vpnHandler = velocityEngine.getClientAPI().getConnectionHandler();
 
         if (vpnHandler.isWhitelisted(ip)) {
             source.sendMessage(CC.error("Cette adresse IP est déjà whitelist."));
@@ -36,7 +36,7 @@ public class AntiVPNCommand {
 
     @SubCommand(names = "removeip", weight = RankWeight.ADMIN)
     public void removeWhitelist(CommandSource source, @Param(name = "ip") String ip) {
-        AntiVPNHandler vpnHandler = velocityEngine.getClientAPI().getAntiVPNHandler();
+        ConnectionHandler vpnHandler = velocityEngine.getClientAPI().getConnectionHandler();
 
         if (!vpnHandler.isWhitelisted(ip)) {
             source.sendMessage(CC.error("Cette adresse IP n'est pas whitelist."));
@@ -52,7 +52,7 @@ public class AntiVPNCommand {
 
     @SubCommand(names = "addplayer", weight = RankWeight.ADMIN, async = true)
     public void addWhitelistPlayer(CommandSource source, @Param(name = "player") String player) {
-        AntiVPNHandler vpnHandler = velocityEngine.getClientAPI().getAntiVPNHandler();
+        ConnectionHandler vpnHandler = velocityEngine.getClientAPI().getConnectionHandler();
 
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().loadProfile(player);
 
@@ -75,7 +75,7 @@ public class AntiVPNCommand {
 
     @SubCommand(names = "removeplayer", weight = RankWeight.ADMIN, async = true)
     public void removeWhitelistPlayer(CommandSource source, @Param(name = "player") String player) {
-        AntiVPNHandler vpnHandler = velocityEngine.getClientAPI().getAntiVPNHandler();
+        ConnectionHandler vpnHandler = velocityEngine.getClientAPI().getConnectionHandler();
 
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().loadProfile(player);
 

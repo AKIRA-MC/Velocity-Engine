@@ -76,13 +76,13 @@ public class CommandHandler {
                 if (paramAnnotation != null) {
                     Class<?> paramClass = method.getParameterTypes()[parameterIndex];
                     if (!this.typesMap.containsKey(paramClass)) {
-                        velocityEngine.getLogger().severe("[CommandHandler] Class '" + paramClass.getSimpleName() + ".class' " +
-                                "does not have an assigned type adapter (did you register it?)");
+                        velocityEngine.getLogger().error("[CommandHandler] Class '{}.class' does not have an assigned type adapter " +
+                                "(did you register it?)", paramClass.getSimpleName());
                         return;
                     }
                 } else {
-                    velocityEngine.getLogger().warning("[CommandHandler] Method '" + method.getName() + "' has a parameter " +
-                            "without a @Param annotation.");
+                    velocityEngine.getLogger().error("[CommandHandler] Method '{}' has a parameter without a @Param " +
+                            "annotation.", method.getName());
                     return;
                 }
             }
@@ -137,13 +137,13 @@ public class CommandHandler {
             if (paramAnnotation != null) {
                 Class<?> paramClass = method.getParameterTypes()[parameterIndex];
                 if (!this.typesMap.containsKey(paramClass)) {
-                    velocityEngine.getLogger().severe("[CommandHandler] Class '" + paramClass.getSimpleName() + ".class' " +
+                    velocityEngine.getLogger().error("[CommandHandler] Class '" + paramClass.getSimpleName() + ".class' " +
                             "does not have an assigned type adapter (did you register it?)");
                     return;
                 }
                 parameterData.add(new PData(paramAnnotation, paramClass));
             } else {
-                velocityEngine.getLogger().warning("[CommandHandler] Method '" + method.getName() + "' has a parameter " +
+                velocityEngine.getLogger().error("[CommandHandler] Method '" + method.getName() + "' has a parameter " +
                         "without a @Param annotation.");
                 return;
             }

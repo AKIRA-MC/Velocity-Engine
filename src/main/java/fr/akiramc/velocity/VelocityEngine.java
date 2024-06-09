@@ -13,7 +13,7 @@ import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.server.ServerInfo;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
-import fr.akiramc.shared.antivpn.ClientAntiVPNHandler;
+import fr.akiramc.shared.connection.ClientConnectionHandler;
 import fr.akiramc.shared.guild.ClientGuild;
 import fr.akiramc.shared.guild.ClientGuildHandler;
 import fr.akiramc.shared.mongo.MongoHandler;
@@ -153,7 +153,7 @@ public class VelocityEngine {
     }
 
     private void loadWhitelistedIPs() {
-        ClientAntiVPNHandler antiVPNHandler = clientAPI.getAntiVPNHandler();
+        ClientConnectionHandler antiVPNHandler = clientAPI.getConnectionHandler();
         MongoHandler mongoHandler = clientAPI.getMongoHandler();
 
         mongoHandler.getWhitelistedIPsCollection().findAll().map(document -> document.get("_id")).subscribe(o -> {

@@ -140,7 +140,6 @@ public class StaffHandler {
                 .append(Component.text(executorName, NamedTextColor.RED))
                 .append(Component.newline())
                 .append(Component.newline())
-                .append(Component.newline())
                 .append(Component.text("» ", NamedTextColor.DARK_GRAY))
                 .append(Component.text("Expire le : ", NamedTextColor.GRAY))
                 .append(Component.text(punishment.getExpirationDate() == -1L ? "Jamais" :

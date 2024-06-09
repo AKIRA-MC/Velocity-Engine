@@ -55,7 +55,7 @@ public class GlobalListener {
         String ip = event.getPlayer().getRemoteAddress().getAddress().getHostAddress();
         ClientAPI client = velocityEngine.getClientAPI();
 
-        client.getAntiVPNHandler().checkIp(event.getPlayer().getUniqueId(), ip, result -> {
+        client.getConnectionHandler().checkIp(event.getPlayer().getUniqueId(), ip, result -> {
             if (result.isVPN()) {
                 event.setResult(ResultedEvent.ComponentResult.denied(
                         Component.text("Les VPNs et Proxys ne sont pas autorisés sur le serveur.", NamedTextColor.RED)
