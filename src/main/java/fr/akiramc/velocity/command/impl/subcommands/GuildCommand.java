@@ -2,12 +2,11 @@ package fr.akiramc.velocity.command.impl.subcommands;
 
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.proxy.Player;
-import fr.akiramc.shared.guild.*;
-import fr.akiramc.shared.guild.modules.data.GuildData;
+import fr.akiramc.shared.guild.ClientGuild;
+import fr.akiramc.shared.guild.ClientGuildHandler;
+import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.guild.modules.member.GuildMember;
 import fr.akiramc.shared.guild.modules.member.GuildRole;
-import fr.akiramc.shared.guild.modules.member.prestige.GuildPrestige;
-import fr.akiramc.shared.guild.modules.member.prestige.PrestigeType;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.coins.ProfileCoins;
 import fr.akiramc.shared.protocol.impl.GuildMenuPacket;
@@ -108,11 +107,11 @@ public class GuildCommand {
             sender.sendMessage(CC.error("Vous n'êtes pas le chef de votre guilde."));
             return;
         }
-//
-//        if (guild.getMembers().size() >= 10) {
-//            sender.sendMessage(CC.error("Votre guilde est pleine."));
-//            return;
-//        }
+
+        if (guild.getMembers().size() >= guild.getSlot()) {
+            sender.sendMessage(CC.error("Votre guilde est pleine."));
+            return;
+        }
 
         if (guild.getMember(target.getUniqueId()) != null) {
             sender.sendMessage(CC.error("Ce joueur est déjà dans votre guilde."));
@@ -558,7 +557,7 @@ public class GuildCommand {
         }
 
         source.sendMessage(CC.prefix()
-                .append(Component.text("Vous avez dissous votre guilde.", NamedTextColor.RED)));
+                .append(Component.text("Vous avez dissous la guilde " + name + ".", NamedTextColor.RED)));
 
         guildHandler.loadGuild(guildId, guild -> {
             guildHandler.deleteGuild(guild);
@@ -586,12 +585,12 @@ public class GuildCommand {
         }
 
         guildHandler.loadGuild(guildId, guild -> {
-            GuildData data = guild.getData();
-            data.addExperience(exp);
+            guild.setExperience(guild.getExperience() + exp);
 
-            if (data.getExperience() >= data.getExperienceNeeded()) {
-                data.setLevel(data.getLevel() + 1);
-                data.setExperience(0);
+            if (guild.getExperience() >= guild.getExperienceNeeded()) {
+                guild.setLevel(guild.getLevel() + 1);
+                guild.setExperienceNeeded(guild.calculateExperienceNeeded(guild.getLevel()));
+                guild.setExperience(0);
             }
 
             guildHandler.saveGuild(guild);
@@ -615,11 +614,10 @@ public class GuildCommand {
         }
 
         guildHandler.loadGuild(guildId, guild -> {
-            GuildData data = guild.getData();
-            data.removeExperience(exp);
+            guild.setExperience(guild.getExperience() - exp);
 
-            if (data.getExperience() < 0) {
-                data.setExperience(0);
+            if (guild.getExperience() < 0) {
+                guild.setExperience(0);
             }
 
             guildHandler.saveGuild(guild);
@@ -643,9 +641,10 @@ public class GuildCommand {
         }
 
         guildHandler.loadGuild(guildId, guild -> {
-            GuildData data = guild.getData();
-            data.addLevel(level);
-            data.setExperience(0);
+            guild.setLevel(guild.getLevel() + level);
+            guild.setExperienceNeeded(guild.calculateExperienceNeeded(guild.getLevel()));
+            guild.setExperience(0);
+
             guildHandler.saveGuild(guild);
             source.sendMessage(CC.prefix()
                     .append(Component.text("Vous avez ajouté ", NamedTextColor.GREEN))
@@ -667,12 +666,11 @@ public class GuildCommand {
         }
 
         guildHandler.loadGuild(guildId, guild -> {
-            GuildData data = guild.getData();
-            data.removeLevel(level);
-            data.setExperience(0);
+            guild.setLevel(guild.getLevel() - level);
+            guild.setExperience(0);
 
-            if (data.getLevel() < 1) {
-                data.setLevel(1);
+            if (guild.getLevel() < 1) {
+                guild.setLevel(1);
             }
 
             guildHandler.saveGuild(guild);
@@ -681,86 +679,6 @@ public class GuildCommand {
                     .append(Component.text(level, NamedTextColor.WHITE))
                     .append(Component.text(" niveaux à la guilde ", NamedTextColor.RED))
                     .append(Component.text(guild.getName(), NamedTextColor.WHITE))
-                    .append(Component.text(".", NamedTextColor.RED)));
-        });
-    }
-
-    @SubCommand(names = {"addprestige"}, weight = RankWeight.RESP)
-    public void addPrestige(CommandSource source, @Param(name = "nom") String name, @Param(name = "member", completePlayers = true) String member,
-                            @Param(name = "exp") int exp) {
-        ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
-
-        UUID guildId = guildHandler.getNameToId().get(name.toLowerCase());
-        if (guildId == null) {
-            source.sendMessage(CC.error("Cette guilde n'existe pas."));
-            return;
-        }
-
-        guildHandler.loadGuild(guildId, guild -> {
-            UUID memberId = velocityEngine.getClientAPI().getProfileHandler().getUniqueId(member);
-            if (memberId == null) {
-                source.sendMessage(CC.error("Ce joueur n'existe pas."));
-                return;
-            }
-
-            GuildMember guildMember = guild.getMember(memberId);
-            if (guildMember == null) {
-                source.sendMessage(CC.error("Ce joueur n'est pas dans cette guilde."));
-                return;
-            }
-
-            GuildPrestige prestige = guildMember.getPrestige();
-            prestige.addPrestigeExperience(exp);
-            if (prestige.getPrestigeExperience() >= PrestigeType.OBSIDIAN_I.getExperienceNeeded()) {
-                prestige.setPrestigeExperience(PrestigeType.OBSIDIAN_I.getExperienceNeeded());
-            }
-            guildHandler.saveGuild(guild);
-
-            source.sendMessage(CC.prefix()
-                    .append(Component.text("Vous avez ajouté ", NamedTextColor.GREEN))
-                    .append(Component.text(exp, NamedTextColor.WHITE))
-                    .append(Component.text(" d'expérience de prestige à ", NamedTextColor.GREEN))
-                    .append(Component.text(member, NamedTextColor.WHITE))
-                    .append(Component.text(".", NamedTextColor.GREEN)));
-        });
-    }
-
-    @SubCommand(names = {"removeprestige"}, weight = RankWeight.RESP)
-    public void removePrestige(CommandSource source, @Param(name = "nom") String name, @Param(name = "member", completePlayers = true) String member,
-                               @Param(name = "exp") int exp) {
-        ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
-
-        UUID guildId = guildHandler.getNameToId().get(name.toLowerCase());
-        if (guildId == null) {
-            source.sendMessage(CC.error("Cette guilde n'existe pas."));
-            return;
-        }
-
-        guildHandler.loadGuild(guildId, guild -> {
-            UUID memberId = velocityEngine.getClientAPI().getProfileHandler().getUniqueId(member);
-            if (memberId == null) {
-                source.sendMessage(CC.error("Ce joueur n'existe pas."));
-                return;
-            }
-
-            GuildMember guildMember = guild.getMember(memberId);
-            if (guildMember == null) {
-                source.sendMessage(CC.error("Ce joueur n'est pas dans cette guilde."));
-                return;
-            }
-
-            GuildPrestige prestige = guildMember.getPrestige();
-            prestige.removePrestigeExperience(exp);
-            if (prestige.getPrestigeExperience() < 0) {
-                prestige.setPrestigeExperience(0);
-            }
-            guildHandler.saveGuild(guild);
-
-            source.sendMessage(CC.prefix()
-                    .append(Component.text("Vous avez retiré ", NamedTextColor.RED))
-                    .append(Component.text(exp, NamedTextColor.WHITE))
-                    .append(Component.text(" d'expérience de prestige à ", NamedTextColor.RED))
-                    .append(Component.text(member, NamedTextColor.WHITE))
                     .append(Component.text(".", NamedTextColor.RED)));
         });
     }
