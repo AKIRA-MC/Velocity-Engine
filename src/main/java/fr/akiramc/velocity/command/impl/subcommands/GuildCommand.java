@@ -108,7 +108,7 @@ public class GuildCommand {
             return;
         }
 
-        if (guild.getMembers().size() >= guild.getSlot()) {
+        if (guild.getMembers().size() >= guild.getSlots()) {
             sender.sendMessage(CC.error("Votre guilde est pleine."));
             return;
         }
