@@ -1,6 +1,8 @@
 package fr.akiramc.velocity.queue;
 
+import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
+import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.server.ServerHandler;
 import fr.akiramc.shared.server.bukkit.impl.game.GameServerData;
 import fr.akiramc.shared.server.bukkit.impl.game.MiniGameGameMode;
@@ -124,8 +126,10 @@ public class QueueThread extends Thread {
                             continue;
                         }
 
-                        if (!server.getHostUniqueId().equals(player.getUniqueId())
-                                && !containsIgnoreCase(server.getWhitelist(), player.getName())) {
+                        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+                        boolean whitelisted = server.isWhitelisted(player.getName())
+                                || (profile != null && server.isWhitelisted(profile.getDisplayName()));
+                        if (!server.getHostUniqueId().equals(player.getUniqueId()) && !whitelisted) {
                             continue;
                         }
 
