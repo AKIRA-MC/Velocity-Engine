@@ -3,6 +3,7 @@ package fr.akiramc.velocity.queue;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.server.ClientServerHandler;
 import fr.akiramc.shared.server.ServerHandler;
 import fr.akiramc.shared.server.bukkit.impl.game.GameServerData;
 import fr.akiramc.shared.server.bukkit.impl.game.MiniGameGameMode;
@@ -24,16 +25,14 @@ import net.kyori.adventure.text.Component;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
-public class QueueThread extends Thread {
-
+public class QueueThread {
     private final ClientAPI api;
     private final QueueHandler queueHandler;
-    private final ServerHandler serverHandler;
+    private final ClientServerHandler serverHandler;
 
     public QueueThread(ClientAPI api) {
-        super("Akira - Queue Thread");
-
         this.api = api;
         this.queueHandler = api.getQueueHandler();
         this.serverHandler = api.getServerHandler();
@@ -42,129 +41,121 @@ public class QueueThread extends Thread {
             queueHandler.addQueue(new ClientGameServerQueue(gameMode.getServiceName()));
         }
 
-        this.start();
+        serverHandler.getClientAPI().getExecutorService().scheduleAtFixedRate(this::run, 0, 550, TimeUnit.MILLISECONDS);
     }
 
-    @Override
     public void run() {
-        while (!isInterrupted()) {
-            for (QueuePlayer player : queueHandler.getQueues().stream().map(ServerQueue::getPlayers).flatMap(Collection::stream).toList()) {
-                Component actionBar = getPlayerActionBar(player.getUniqueId());
+        for (QueuePlayer player : queueHandler.getQueues().stream().map(ServerQueue::getPlayers).flatMap(Collection::stream).toList()) {
+            Component actionBar = getPlayerActionBar(player.getUniqueId());
 
-                if (actionBar == null) {
-                    continue;
-                }
-
-                VelocityEngine.getInstance().getServer().getPlayer(player.getUniqueId())
-                        .ifPresent(velocityPlayer -> velocityPlayer.sendActionBar(actionBar));
+            if (actionBar == null) {
+                continue;
             }
 
-            for (GameServerQueue queue : queueHandler.getGameQueues()) {
-                if (queue.shouldCreateServer()) {
-                    ClientGameServerQueue clientQueue = (ClientGameServerQueue) queue;
+            VelocityEngine.getInstance().getServer().getPlayer(player.getUniqueId())
+                    .ifPresent(velocityPlayer -> velocityPlayer.sendActionBar(actionBar));
+        }
 
-                    if (clientQueue.isServerInCreation()) {
-                        continue;
-                    }
+        for (GameServerQueue queue : queueHandler.getGameQueues()) {
+            if (queue.shouldCreateServer()) {
+                ClientGameServerQueue clientQueue = (ClientGameServerQueue) queue;
 
-                    clientQueue.setServerInCreation(true);
-
-                    api.getServerHandler().createServer(clientQueue.getId(), false, (port, serverName) ->
-                            new Scheduler.Builder()
-                                    .asTimerTask(20L)
-                                    .addSupplierCanceller(() -> serverHandler.getServer(port) != null, () ->
-                                            clientQueue.setServerInCreation(false))
-                                    .run());
-                }
-
-                if (queue.getPlayers().isEmpty()) {
+                if (clientQueue.isServerInCreation()) {
                     continue;
                 }
 
-                String sendTo = null;
-                for (GameServerData server : queue.getServers()) {
-                    if (server.getGameState() != MiniGameGameState.WAITING && server.getGameState() != MiniGameGameState.STARTING) {
-                        continue;
-                    }
+                clientQueue.setServerInCreation(true);
 
-                    if (server.isHostedGame() || server.getOnlinePlayers() >= server.getMaxPlayers()) {
-                        continue;
-                    }
-
-                    sendTo = server.getId();
-                    break;
-                }
-
-                if (sendTo == null) {
-                    continue;
-                }
-
-                QueuePlayer player = queue.pollPlayer();
-
-                if (player != null) {
-                    serverHandler.sendPlayer(player.getUniqueId(), sendTo);
-                }
+                api.getServerHandler().createServer(clientQueue.getId(), false, (port, serverName) ->
+                        new Scheduler.Builder()
+                                .asTimerTask(20L)
+                                .addSupplierCanceller(() -> serverHandler.getServer(port) != null, () ->
+                                        clientQueue.setServerInCreation(false))
+                                .run());
             }
 
-            for (UHCServerQueue queue : queueHandler.getUHCQueues()) {
-                UHCServerData server = queue.getServerData();
-
-                if (server == null) {
-                    queueHandler.removeQueue(queue.getId());
-                    continue;
-                }
-
-                if (server.isWhitelisted()) {
-                    for (QueuePlayer player : queue.getPlayers()) {
-                        if (server.getPlayers().contains(player.getUniqueId())) {
-                            serverHandler.sendPlayer(player.getUniqueId(), server.getId());
-                            queue.removePlayer(player.getUniqueId());
-                            continue;
-                        }
-
-                        if (server.getHostUniqueId() == null) {
-                            continue;
-                        }
-
-                        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-                        boolean whitelisted = server.isWhitelisted(player.getName())
-                                || (profile != null && server.isWhitelisted(profile.getDisplayName()));
-                        if (!server.getHostUniqueId().equals(player.getUniqueId()) && !whitelisted) {
-                            continue;
-                        }
-
-                        serverHandler.sendPlayer(player.getUniqueId(), server.getId());
-                        queue.removePlayer(player.getUniqueId());
-                    }
-
-                    continue;
-                }
-
-                if ((server.getStatus() == UHCStatus.STARTING || server.getStatus() == UHCStatus.WAITING)
-                        && server.getOnlinePlayers() >= server.getMaxPlayers()) {
-                    continue;
-                }
-
-                if (queue.getPlayers().isEmpty()) {
-                    continue;
-                }
-
-                QueuePlayer player = queue.pollPlayer();
-                if (player != null) {
-                    serverHandler.sendPlayer(player.getUniqueId(), server.getId());
-                }
+            if (queue.getPlayers().isEmpty()) {
+                continue;
             }
 
-            List<ClientGameServerQueue> gameQueues = queueHandler.getGameQueues().stream().map(queue -> (ClientGameServerQueue) queue).toList();
-            List<ClientUHCServerQueue> uhcQueues = queueHandler.getUHCQueues().stream().map(queue -> (ClientUHCServerQueue) queue).toList();
+            String sendTo = null;
+            for (GameServerData server : queue.getServers()) {
+                if (server.getGameState() != MiniGameGameState.WAITING && server.getGameState() != MiniGameGameState.STARTING) {
+                    continue;
+                }
 
-            api.getProtocolHandler().sendPacket(new QueueUpdatePacket(gameQueues, uhcQueues));
+                if (server.isHostedGame() || server.getOnlinePlayers() >= server.getMaxPlayers()) {
+                    continue;
+                }
 
-            try {
-                sleep(550L);
-            } catch (InterruptedException ignored) {
+                sendTo = server.getId();
+                break;
+            }
+
+            if (sendTo == null) {
+                continue;
+            }
+
+            QueuePlayer player = queue.pollPlayer();
+
+            if (player != null) {
+                serverHandler.sendPlayer(player.getUniqueId(), sendTo);
             }
         }
+
+        for (UHCServerQueue queue : queueHandler.getUHCQueues()) {
+            UHCServerData server = queue.getServerData();
+
+            if (server == null) {
+                queueHandler.removeQueue(queue.getId());
+                continue;
+            }
+
+            if (server.isWhitelisted()) {
+                for (QueuePlayer player : queue.getPlayers()) {
+                    if (server.getPlayers().contains(player.getUniqueId())) {
+                        serverHandler.sendPlayer(player.getUniqueId(), server.getId());
+                        queue.removePlayer(player.getUniqueId());
+                        continue;
+                    }
+
+                    if (server.getHostUniqueId() == null) {
+                        continue;
+                    }
+
+                    Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+                    boolean whitelisted = server.isWhitelisted(player.getName())
+                            || (profile != null && server.isWhitelisted(profile.getDisplayName()));
+                    if (!server.getHostUniqueId().equals(player.getUniqueId()) && !whitelisted) {
+                        continue;
+                    }
+
+                    serverHandler.sendPlayer(player.getUniqueId(), server.getId());
+                    queue.removePlayer(player.getUniqueId());
+                }
+
+                continue;
+            }
+
+            if ((server.getStatus() == UHCStatus.STARTING || server.getStatus() == UHCStatus.WAITING)
+                    && server.getOnlinePlayers() >= server.getMaxPlayers()) {
+                continue;
+            }
+
+            if (queue.getPlayers().isEmpty()) {
+                continue;
+            }
+
+            QueuePlayer player = queue.pollPlayer();
+            if (player != null) {
+                serverHandler.sendPlayer(player.getUniqueId(), server.getId());
+            }
+        }
+
+        List<ClientGameServerQueue> gameQueues = queueHandler.getGameQueues().stream().map(queue -> (ClientGameServerQueue) queue).toList();
+        List<ClientUHCServerQueue> uhcQueues = queueHandler.getUHCQueues().stream().map(queue -> (ClientUHCServerQueue) queue).toList();
+
+        api.getProtocolHandler().sendPacket(new QueueUpdatePacket(gameQueues, uhcQueues));
     }
 
     private Component getPlayerActionBar(UUID uuid) {
@@ -186,9 +177,5 @@ public class QueueThread extends Thread {
         }
 
         return text.isEmpty() ? null : Component.text(text.toString());
-    }
-
-    private boolean containsIgnoreCase(Collection<String> list, String string) {
-        return list.stream().anyMatch(s -> s.equalsIgnoreCase(string));
     }
 }

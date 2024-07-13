@@ -5,38 +5,31 @@ import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.player.VelocityPlayer;
 
-public class MuteUpdaterThread extends Thread {
+import java.util.concurrent.TimeUnit;
+
+public class MuteUpdaterThread {
     private final VelocityEngine velocityEngine;
 
     public MuteUpdaterThread(VelocityEngine velocityEngine) {
         this.velocityEngine = velocityEngine;
 
-        this.start();
+        velocityEngine.getExecutorService().scheduleAtFixedRate(this::run, 0, 5, TimeUnit.SECONDS);
     }
 
-    @Override
     public void run() {
-        while (true) {
-            for (VelocityPlayer value : velocityEngine.getPlayerHandler().getPlayers().values()) {
-                if (value.getExpirationDate() == -1L || value.getReason() == null) {
-                    continue;
-                }
-
-                Punishment activePunishment = velocityEngine.getClientAPI().getPunishmentHandler()
-                        .getActivePunishment(value.getPlayer().getUniqueId(), PunishmentType.MUTE);
-                if (activePunishment == null) {
-                    value.removeMute();
-                    continue;
-                }
-
-                value.setMute(activePunishment);
+        for (VelocityPlayer value : velocityEngine.getPlayerHandler().getPlayers().values()) {
+            if (value.getExpirationDate() == -1L || value.getReason() == null) {
+                continue;
             }
 
-            try {
-                Thread.sleep(5 * 1000L);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
+            Punishment activePunishment = velocityEngine.getClientAPI().getPunishmentHandler()
+                    .getActivePunishment(value.getPlayer().getUniqueId(), PunishmentType.MUTE);
+            if (activePunishment == null) {
+                value.removeMute();
+                continue;
             }
+
+            value.setMute(activePunishment);
         }
     }
 }
