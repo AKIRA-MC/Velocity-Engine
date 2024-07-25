@@ -44,10 +44,18 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
+import java.util.Arrays;
 import java.util.UUID;
 
 @RequiredArgsConstructor
 public class GlobalListener {
+    public static final int MAX_VALUE = Arrays.stream(ProtocolVersion.values())
+            .map(ProtocolVersion::getProtocol)
+            .max(Integer::compareTo)
+            .orElse(0);
+    public static final String MIN_VERSION = "1.8.x";
+    public static final String MAX_VERSION = "1.18.x";
+
     private final VelocityEngine velocityEngine;
 
     @Subscribe(order = PostOrder.LAST)
@@ -378,9 +386,9 @@ public class GlobalListener {
     public void onPreLogin(PreLoginEvent event) {
         ProtocolVersion protocolVersion = event.getConnection().getProtocolVersion();
 
-        if (protocolVersion != ProtocolVersion.MINECRAFT_1_8 && protocolVersion != ProtocolVersion.MINECRAFT_1_7_6) {
+        if (protocolVersion.getProtocol() < 47 || protocolVersion.getProtocol() > MAX_VALUE) {
             event.setResult(PreLoginEvent.PreLoginComponentResult.denied(
-                    Component.text("Vous devez vous connecter en 1.8.x. ou 1.7.10.", NamedTextColor.RED)
+                    Component.text("Vous ne pouvez que vous connecter de la version " + MIN_VERSION + " à " + MAX_VERSION + ".", NamedTextColor.RED)
                             .append(Component.newline())
                             .append(Component.text("Veuillez changer de version et réessayer.", NamedTextColor.GRAY))
                             .append(Component.newline())
@@ -399,8 +407,8 @@ public class GlobalListener {
         ServerPing.Builder builder = serverPing.asBuilder().maximumPlayers(maintenanceHandler.getMaxPlayers());
 
         int protocol = serverPing.getVersion().getProtocol();
-        if (protocol != ProtocolVersion.MINECRAFT_1_8.getProtocol() && protocol != ProtocolVersion.MINECRAFT_1_7_6.getProtocol()) {
-            builder.version(new ServerPing.Version(ProtocolVersion.MINECRAFT_1_8.getProtocol(), "§c1.8.x §8& §c1.7.10 uniquement"));
+        if (protocol < 47 || protocol > MAX_VALUE) {
+            builder.version(new ServerPing.Version(ProtocolVersion.MINECRAFT_1_8.getProtocol(), "§c" + MIN_VERSION + " §8à §c" + MAX_VERSION + " uniquement"));
         } else if (maintenanceHandler.getMaintenanceType() == MaintenanceType.SECURITY || maintenanceHandler.getRank().getWeight() > 0) {
             builder.version(new ServerPing.Version(ProtocolVersion.UNKNOWN.getProtocol(), "§cMaintenance"));
         }
