@@ -246,7 +246,7 @@ public class GlobalListener {
                 player.sendMessage(CC.prefix()
                         .append(Component.text("Vous avez un total de ", NamedTextColor.WHITE))
                         .append(Component.text(onlinePlayers, NamedTextColor.GREEN))
-                        .append(Component.text(" ami(s) en ligne.", NamedTextColor.WHITE))
+                        .append(Component.text(" ami" + (onlinePlayers == 1 ? "" : "s") + " en ligne.", NamedTextColor.WHITE))
                         .build());
             }
 
@@ -261,7 +261,7 @@ public class GlobalListener {
                 player.sendMessage(CC.prefix()
                         .append(Component.text("Vous avez un total de ", NamedTextColor.WHITE))
                         .append(Component.text(warns, NamedTextColor.RED))
-                        .append(Component.text(" warn(s) actifs.", NamedTextColor.WHITE))
+                        .append(Component.text(" avertissement" + (warns == 1 ? "" : "s") + " actifs.", NamedTextColor.WHITE))
                         .build());
             }
 
@@ -272,7 +272,7 @@ public class GlobalListener {
                     player.sendMessage(CC.prefix()
                             .append(Component.text("Vous avez un total de ", NamedTextColor.WHITE))
                             .append(Component.text(totalReports, NamedTextColor.RED))
-                            .append(Component.text(" report(s) en attente.", NamedTextColor.WHITE))
+                            .append(Component.text(" signalement" + (totalReports == 1 ? "" : "s") + " en attente.", NamedTextColor.WHITE))
                             .build());
                 }
             }
