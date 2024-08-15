@@ -66,7 +66,7 @@ public class QueueThread {
 
                 clientQueue.setServerInCreation(true);
 
-                api.getServerHandler().createServer(clientQueue.getId(), false, (port, serverName) ->
+                api.getServerHandler().createServer(clientQueue.getId(), false, true, true, (port, serverName) ->
                         new Scheduler.Builder()
                                 .asTimerTask(20L)
                                 .addSupplierCanceller(() -> serverHandler.getServer(port) != null, () ->
