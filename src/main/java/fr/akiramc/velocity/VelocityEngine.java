@@ -22,11 +22,14 @@ import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.protocol.impl.staff.StaffBroadcastPacket;
 import fr.akiramc.shared.punishment.ClientPunishment;
 import fr.akiramc.shared.punishment.ClientPunishmentHandler;
+import fr.akiramc.shared.server.ClientServerData;
 import fr.akiramc.shared.server.protocol.queue.AddPlayerGameQueuePacket;
 import fr.akiramc.shared.server.protocol.queue.AddPlayerUHCQueuePacket;
 import fr.akiramc.shared.server.protocol.queue.QueueCreatePacket;
 import fr.akiramc.shared.server.protocol.queue.RemovePlayerQueuePacket;
 import fr.akiramc.shared.server.protocol.send.SendPlayerPacket;
+import fr.akiramc.shared.server.protocol.update.ServerCreatePacket;
+import fr.akiramc.shared.server.protocol.update.ServerDeletePacket;
 import fr.akiramc.velocity.command.CommandHandler;
 import fr.akiramc.velocity.command.impl.commands.disguise.DisguiseCommand;
 import fr.akiramc.velocity.command.impl.commands.ip.IpsCommand;
@@ -45,6 +48,8 @@ import fr.akiramc.velocity.maintenance.MaintenanceHandler;
 import fr.akiramc.velocity.player.PlayerHandler;
 import fr.akiramc.velocity.protocol.send.SendPlayerListener;
 import fr.akiramc.velocity.protocol.staff.StaffBroadcastListener;
+import fr.akiramc.velocity.protocol.update.ServerCreateListener;
+import fr.akiramc.velocity.protocol.update.ServerDeleteListener;
 import fr.akiramc.velocity.queue.QueueProtocolListener;
 import fr.akiramc.velocity.queue.QueueThread;
 import fr.akiramc.velocity.staff.StaffHandler;
@@ -55,10 +60,12 @@ import fr.akiramc.velocity.util.concurrent.CombinedExecutor;
 import fr.akiramc.velocity.util.scheduler.EngineSchedulerHandler;
 import lombok.Getter;
 
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import java.util.logging.Logger;
 
 @Getter
@@ -87,12 +94,12 @@ public class VelocityEngine {
     public VelocityEngine(ProxyServer server, Logger logger) {
         instance = this;
 
-        API.setImplementation(this.clientAPI = new ClientAPI(server.getBoundAddress().getPort(), logger));
+        API.setImplementation(this.clientAPI = new ClientAPI(InetAddress.getLoopbackAddress().getHostAddress(), server.getBoundAddress().getPort(), logger));
 
         this.server = server;
         this.logger = logger;
 
-        this.executorService = MoreExecutors.listeningDecorator(new CombinedExecutor("Bukkit-Engine"));
+        this.executorService = MoreExecutors.listeningDecorator(new CombinedExecutor("Velocity-Engine"));
         this.playerHandler = new PlayerHandler(this);
         this.commandHandler = new CommandHandler(this);
         this.staffHandler = new StaffHandler(this);
@@ -201,6 +208,13 @@ public class VelocityEngine {
     private void registerDefaultServers() {
         ServerInfo buildServer = new ServerInfo("Build", InetSocketAddress.createUnresolved("127.0.0.1", 25501));
         server.registerServer(buildServer);
+
+        server.getScheduler().buildTask(this, () -> {
+            for (ClientServerData serverData : clientAPI.getServerHandler().getServersData().values()) {
+                ServerInfo serverInfo = new ServerInfo(serverData.getId(), InetSocketAddress.createUnresolved(serverData.getIp(), serverData.getPort()));
+                server.registerServer(serverInfo);
+            }
+        }).delay(1, TimeUnit.SECONDS).schedule();
     }
 
     private void registerListeners() {
@@ -243,6 +257,9 @@ public class VelocityEngine {
     private void registerPackets() {
         clientAPI.getProtocolHandler().registerAdapter(StaffBroadcastPacket.class, new StaffBroadcastListener(this));
         clientAPI.getProtocolHandler().registerAdapter(SendPlayerPacket.class, new SendPlayerListener(this));
+
+        clientAPI.getProtocolHandler().registerAdapter(ServerCreatePacket.class, new ServerCreateListener(this));
+        clientAPI.getProtocolHandler().registerAdapter(ServerDeletePacket.class, new ServerDeleteListener(clientAPI.getServerHandler(), this));
 
         QueueProtocolListener queueProtocolListener = new QueueProtocolListener(clientAPI.getQueueHandler());
         clientAPI.getProtocolHandler().registerAdapter(AddPlayerGameQueuePacket.class, queueProtocolListener);
