@@ -102,7 +102,7 @@ public class StaffHandler {
 
             if (rank.getWeight() < playerRank.getWeight() || rank.getWeight() < targetRank.getWeight() ||
                 rank.getWeight() == playerRank.getWeight() || rank.getWeight() == targetRank.getWeight() ||
-                allPlayer.getUniqueId().equals(playerProfile.getUniqueId()) || allPlayer.getUniqueId().equals(targetProfile.getUniqueId())){
+                allPlayer.getUniqueId().equals(playerProfile.getUniqueId()) || allPlayer.getUniqueId().equals(targetProfile.getUniqueId())) {
                 continue;
             }
 

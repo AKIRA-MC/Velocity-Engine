@@ -32,6 +32,7 @@ import fr.akiramc.shared.profile.modules.twofactor.TwoFactorHandler;
 import fr.akiramc.shared.protocol.impl.disguise.PlayerDisguisePacket;
 import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.Rank;
+import fr.akiramc.shared.server.ServerData;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.maintenance.MaintenanceHandler;
 import fr.akiramc.velocity.maintenance.MaintenanceType;
@@ -276,6 +277,24 @@ public class GlobalListener {
                             .build());
                 }
             }
+
+            String lastGameServer = profile.getLastGameServer();
+            if (lastGameServer != null) {
+                velocityEngine.getClientAPI().getServerHandler().getServers().stream()
+                        .filter(server -> server.getServerId().equals(lastGameServer))
+                        .findFirst().ifPresent(serverData -> {
+                            player.sendMessage(CC.prefix()
+                                    .append(Component.text("Vous vous êtes déconnecté du serveur ", NamedTextColor.WHITE))
+                                    .append(Component.text(serverData.getName(), NamedTextColor.RED))
+                                    .append(Component.text(".", NamedTextColor.WHITE))
+                                    .build());
+                            player.sendMessage(CC.prefix()
+                                    .append(Component.text("Pour vous reconnecter, utilisez la commande ", NamedTextColor.WHITE))
+                                    .append(Component.text("/rejoindre", NamedTextColor.RED))
+                                    .append(Component.text(".", NamedTextColor.WHITE))
+                                    .build());
+                        });
+            }
         });
     }
 
@@ -319,18 +338,20 @@ public class GlobalListener {
             return;
         }
 
-        for (ProfileFriend friend : profile.getFriends().getFriends()) {
-            boolean online = velocityEngine.getClientAPI().getServerHandler().isPlayerOnline(friend.getUniqueId());
+        if (event.getLoginStatus() == DisconnectEvent.LoginStatus.SUCCESSFUL_LOGIN) {
+            for (ProfileFriend friend : profile.getFriends().getFriends()) {
+                boolean online = velocityEngine.getClientAPI().getServerHandler().isPlayerOnline(friend.getUniqueId());
 
-            if (online) {
-                velocityEngine.getServer().getPlayer(friend.getUniqueId()).ifPresent(friendPlayer ->
-                        friendPlayer.sendMessage(CC.prefix(NamedTextColor.DARK_PURPLE)
-                                .append(Component.text("Ami ", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD))
-                                .append(Component.text("» ", NamedTextColor.GRAY))
-                                .append(Component.text(player.getUsername(), NamedTextColor.LIGHT_PURPLE))
-                                .append(Component.text(" vient de se ", NamedTextColor.WHITE))
-                                .append(Component.text("déconnecter", NamedTextColor.RED))
-                                .append(Component.text(".", NamedTextColor.WHITE))));
+                if (online) {
+                    velocityEngine.getServer().getPlayer(friend.getUniqueId()).ifPresent(friendPlayer ->
+                            friendPlayer.sendMessage(CC.prefix(NamedTextColor.DARK_PURPLE)
+                                    .append(Component.text("Ami ", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD))
+                                    .append(Component.text("» ", NamedTextColor.GRAY))
+                                    .append(Component.text(player.getUsername(), NamedTextColor.LIGHT_PURPLE))
+                                    .append(Component.text(" vient de se ", NamedTextColor.WHITE))
+                                    .append(Component.text("déconnecter", NamedTextColor.RED))
+                                    .append(Component.text(".", NamedTextColor.WHITE))));
+                }
             }
         }
 
@@ -408,7 +429,8 @@ public class GlobalListener {
 
         int protocol = serverPing.getVersion().getProtocol();
         if (protocol < 47 || protocol > MAX_VALUE) {
-            builder.version(new ServerPing.Version(ProtocolVersion.MINECRAFT_1_8.getProtocol(), "§c" + MIN_VERSION + " §8à §c" + MAX_VERSION + " uniquement"));
+            builder.version(new ServerPing.Version(ProtocolVersion.MINECRAFT_1_8.getProtocol(), "§c" +
+                    MIN_VERSION + " §8à §c" + MAX_VERSION + " uniquement"));
         } else if (maintenanceHandler.getMaintenanceType() == MaintenanceType.SECURITY || maintenanceHandler.getRank().getWeight() > 0) {
             builder.version(new ServerPing.Version(ProtocolVersion.UNKNOWN.getProtocol(), "§cMaintenance"));
         }
