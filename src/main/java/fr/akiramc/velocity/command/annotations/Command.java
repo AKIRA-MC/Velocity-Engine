@@ -19,14 +19,6 @@ public @interface Command {
     int weight() default 0;
 
     /**
-     * Définir la commande asynchrone permet d'exécuter la commande dans un thread séparé.
-     * Si la commande est asynchrone, le thread principal ne sera pas bloqué pendant l'exécution de la commande.
-     *
-     * @return si la commande est asynchrone
-     */
-    boolean async() default false;
-
-    /**
      * Définir la description de la commande permet d'afficher la description de la commande dans la commande d'aide.
      * Si la description est vide, la commande n'apparaitra pas dans la commande d'aide.
      *

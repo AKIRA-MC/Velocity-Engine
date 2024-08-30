@@ -29,12 +29,12 @@ public class MaintenanceHandler {
     public MaintenanceHandler(VelocityEngine velocityEngine) {
         this.velocityEngine = velocityEngine;
 
-        this.rank = API.getRankHandler().getRank("bypass");
+        this.rank = velocityEngine.getClientAPI().getRankHandler().getRank("bypass");
     }
 
     public void updateOnlinePlayers() {
         for (Player allPlayer : velocityEngine.getServer().getAllPlayers()) {
-            Profile profile = API.getProfileHandler().getProfile(allPlayer.getUniqueId());
+            Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(allPlayer.getUniqueId());
             if (profile == null) {
                 allPlayer.disconnect(CC.prefix().append(Component.text("Votre connexion n'a pas pu être validée.", NamedTextColor.RED)).build());
                 continue;

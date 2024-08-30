@@ -189,17 +189,7 @@ public class VelocityCommand implements SimpleCommand {
             }
         }
 
-        if (command.async()) {
-            ForkJoinPool.commonPool().execute(() -> {
-                try {
-                    method.invoke(instance, parameters.toArray());
-                } catch (IllegalAccessException | InvocationTargetException e) {
-                    e.printStackTrace();
-                }
-            });
-        } else {
-            method.invoke(instance, parameters.toArray());
-        }
+        method.invoke(instance, parameters.toArray());
     }
 
     @Override
