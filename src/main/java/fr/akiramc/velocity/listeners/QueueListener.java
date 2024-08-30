@@ -5,7 +5,7 @@ import com.velocitypowered.api.event.connection.DisconnectEvent;
 import fr.akiramc.shared.server.bukkit.queue.QueueHandler;
 import fr.akiramc.shared.server.bukkit.queue.impl.UHCServerQueue;
 import fr.akiramc.velocity.VelocityEngine;
-import fr.akiramc.velocity.util.scheduler.Scheduler;
+import fr.akiramc.velocity.server.scheduler.Scheduler;
 import lombok.RequiredArgsConstructor;
 
 import java.util.UUID;

@@ -1,9 +1,9 @@
-package fr.akiramc.velocity.util.scheduler;
+package fr.akiramc.velocity.server.scheduler;
 
 import com.google.common.base.Preconditions;
 import fr.akiramc.velocity.VelocityEngine;
-import fr.akiramc.velocity.util.scheduler.list.SupplierScheduler;
-import fr.akiramc.velocity.util.scheduler.list.TimeScheduler;
+import fr.akiramc.velocity.server.scheduler.list.SupplierScheduler;
+import fr.akiramc.velocity.server.scheduler.list.TimeScheduler;
 
 import java.util.ArrayList;
 import java.util.List;

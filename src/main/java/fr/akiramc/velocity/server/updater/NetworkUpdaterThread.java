@@ -1,4 +1,4 @@
-package fr.akiramc.velocity.updater;
+package fr.akiramc.velocity.server.updater;
 
 import com.velocitypowered.api.proxy.Player;
 import fr.akiramc.shared.server.protocol.network.NetworkUpdatePacket;

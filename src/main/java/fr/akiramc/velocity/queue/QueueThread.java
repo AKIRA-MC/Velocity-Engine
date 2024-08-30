@@ -4,7 +4,6 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.server.ClientServerHandler;
-import fr.akiramc.shared.server.ServerHandler;
 import fr.akiramc.shared.server.bukkit.impl.game.GameServerData;
 import fr.akiramc.shared.server.bukkit.impl.game.MiniGameGameMode;
 import fr.akiramc.shared.server.bukkit.impl.game.MiniGameGameState;
@@ -19,7 +18,7 @@ import fr.akiramc.shared.server.bukkit.queue.impl.GameServerQueue;
 import fr.akiramc.shared.server.bukkit.queue.impl.UHCServerQueue;
 import fr.akiramc.shared.server.protocol.queue.QueueUpdatePacket;
 import fr.akiramc.velocity.VelocityEngine;
-import fr.akiramc.velocity.util.scheduler.Scheduler;
+import fr.akiramc.velocity.server.scheduler.Scheduler;
 import net.kyori.adventure.text.Component;
 
 import java.util.Collection;

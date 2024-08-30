@@ -1,4 +1,4 @@
-package fr.akiramc.velocity.updater;
+package fr.akiramc.velocity.server.updater;
 
 import fr.akiramc.shared.API;
 import fr.akiramc.velocity.VelocityEngine;

@@ -1,4 +1,4 @@
-package fr.akiramc.velocity.util.scheduler;
+package fr.akiramc.velocity.server.scheduler;
 
 import com.google.common.collect.Sets;
 import fr.akiramc.velocity.VelocityEngine;

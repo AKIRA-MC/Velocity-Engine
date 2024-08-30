@@ -1,7 +1,7 @@
-package fr.akiramc.velocity.util.scheduler.list;
+package fr.akiramc.velocity.server.scheduler.list;
 
-import fr.akiramc.velocity.util.scheduler.AbstractScheduler;
-import fr.akiramc.velocity.util.scheduler.Scheduler;
+import fr.akiramc.velocity.server.scheduler.AbstractScheduler;
+import fr.akiramc.velocity.server.scheduler.Scheduler;
 
 public class TimeScheduler extends AbstractScheduler {
     private final long time;

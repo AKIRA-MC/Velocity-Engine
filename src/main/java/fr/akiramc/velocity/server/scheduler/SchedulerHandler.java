@@ -1,4 +1,4 @@
-package fr.akiramc.velocity.util.scheduler;
+package fr.akiramc.velocity.server.scheduler;
 
 public interface SchedulerHandler {
     Scheduler runTaskTimer(Runnable runnable, long period, long time, AbstractScheduler... schedulers);

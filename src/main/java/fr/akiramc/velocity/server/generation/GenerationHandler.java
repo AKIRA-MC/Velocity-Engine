@@ -1,4 +1,4 @@
-package fr.akiramc.velocity.generation;
+package fr.akiramc.velocity.server.generation;
 
 import eu.cloudnetservice.driver.inject.InjectionLayer;
 import eu.cloudnetservice.driver.provider.CloudServiceProvider;

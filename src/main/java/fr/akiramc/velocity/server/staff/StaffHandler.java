@@ -1,4 +1,4 @@
-package fr.akiramc.velocity.staff;
+package fr.akiramc.velocity.server.staff;
 
 import com.velocitypowered.api.proxy.Player;
 import fr.akiramc.shared.profile.Profile;

@@ -12,7 +12,7 @@ import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.util.TimeUtil;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.player.VelocityPlayer;
-import fr.akiramc.velocity.staff.StaffHandler;
+import fr.akiramc.velocity.server.staff.StaffHandler;
 import fr.akiramc.velocity.util.CC;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;

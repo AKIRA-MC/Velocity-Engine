@@ -1,4 +1,4 @@
-package fr.akiramc.velocity.updater;
+package fr.akiramc.velocity.server.updater;
 
 import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.punishment.PunishmentType;
