@@ -19,6 +19,7 @@ import fr.akiramc.shared.guild.ClientGuildHandler;
 import fr.akiramc.shared.mongo.MongoHandler;
 import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
+import fr.akiramc.shared.protocol.impl.disguise.PlayerDisguisePacket;
 import fr.akiramc.shared.protocol.impl.staff.StaffBroadcastPacket;
 import fr.akiramc.shared.punishment.ClientPunishment;
 import fr.akiramc.shared.punishment.ClientPunishmentHandler;
@@ -31,7 +32,7 @@ import fr.akiramc.shared.server.protocol.send.SendPlayerPacket;
 import fr.akiramc.shared.server.protocol.update.ServerCreatePacket;
 import fr.akiramc.shared.server.protocol.update.ServerDeletePacket;
 import fr.akiramc.velocity.command.CommandHandler;
-import fr.akiramc.velocity.command.impl.commands.disguise.DisguiseCommand;
+import fr.akiramc.velocity.server.disguise.DisguiseCommand;
 import fr.akiramc.velocity.command.impl.commands.ip.IpsCommand;
 import fr.akiramc.velocity.command.impl.commands.link.LinkCommand;
 import fr.akiramc.velocity.command.impl.commands.message.MessageCommands;
@@ -39,7 +40,8 @@ import fr.akiramc.velocity.command.impl.commands.moderation.ModerationCommands;
 import fr.akiramc.velocity.command.impl.commands.punishment.PunishmentCommands;
 import fr.akiramc.velocity.command.impl.commands.queue.QueueCommands;
 import fr.akiramc.velocity.command.impl.subcommands.*;
-import fr.akiramc.velocity.generation.GenerationHandler;
+import fr.akiramc.velocity.server.disguise.VelocityDisguiseListener;
+import fr.akiramc.velocity.server.generation.GenerationHandler;
 import fr.akiramc.velocity.listeners.GlobalListener;
 import fr.akiramc.velocity.listeners.PermissionListener;
 import fr.akiramc.velocity.listeners.PunishmentListener;
@@ -52,12 +54,12 @@ import fr.akiramc.velocity.protocol.update.ServerCreateListener;
 import fr.akiramc.velocity.protocol.update.ServerDeleteListener;
 import fr.akiramc.velocity.queue.QueueProtocolListener;
 import fr.akiramc.velocity.queue.QueueThread;
-import fr.akiramc.velocity.staff.StaffHandler;
-import fr.akiramc.velocity.updater.BroadcastThread;
-import fr.akiramc.velocity.updater.MuteUpdaterThread;
-import fr.akiramc.velocity.updater.NetworkUpdaterThread;
+import fr.akiramc.velocity.server.staff.StaffHandler;
+import fr.akiramc.velocity.server.updater.BroadcastThread;
+import fr.akiramc.velocity.server.updater.MuteUpdaterThread;
+import fr.akiramc.velocity.server.updater.NetworkUpdaterThread;
 import fr.akiramc.velocity.util.concurrent.CombinedExecutor;
-import fr.akiramc.velocity.util.scheduler.EngineSchedulerHandler;
+import fr.akiramc.velocity.server.scheduler.EngineSchedulerHandler;
 import lombok.Getter;
 
 import java.net.InetAddress;
@@ -243,7 +245,6 @@ public class VelocityEngine {
         commandHandler.registerCommandWithSubCommands(new CoinsCommand(this));
         commandHandler.registerCommandWithSubCommands(new HostsCommand(this));
         commandHandler.registerCommandWithSubCommands(new PrestigeCommand(this));
-        //commandHandler.registerCommandWithSubCommands(new AltsCommand(this));
         commandHandler.registerCommandWithSubCommands(new MaintenanceCommand(this));
 
         commandHandler.registerCommands(new MessageCommands(this));
@@ -258,6 +259,7 @@ public class VelocityEngine {
     private void registerPackets() {
         clientAPI.getProtocolHandler().registerAdapter(StaffBroadcastPacket.class, new StaffBroadcastListener(this));
         clientAPI.getProtocolHandler().registerAdapter(SendPlayerPacket.class, new SendPlayerListener(this));
+        clientAPI.getProtocolHandler().registerAdapter(PlayerDisguisePacket.class, new VelocityDisguiseListener(this, clientAPI.getProfileHandler()));
 
         clientAPI.getProtocolHandler().registerAdapter(ServerCreatePacket.class, new ServerCreateListener(this));
         clientAPI.getProtocolHandler().registerAdapter(ServerDeletePacket.class, new ServerDeleteListener(clientAPI.getServerHandler(), this));
@@ -267,5 +269,6 @@ public class VelocityEngine {
         clientAPI.getProtocolHandler().registerAdapter(AddPlayerUHCQueuePacket.class, queueProtocolListener);
         clientAPI.getProtocolHandler().registerAdapter(QueueCreatePacket.class, queueProtocolListener);
         clientAPI.getProtocolHandler().registerAdapter(RemovePlayerQueuePacket.class, queueProtocolListener);
+
     }
 }

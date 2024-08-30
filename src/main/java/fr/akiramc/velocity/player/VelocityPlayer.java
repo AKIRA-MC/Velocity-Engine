@@ -22,6 +22,8 @@ public class VelocityPlayer {
     private String reason;
     private UUID punisherId; // todo everywhere
 
+    private long latestDisguise = -1L;
+
     public VelocityPlayer(Player player) {
         this.player = player;
 
@@ -40,8 +42,6 @@ public class VelocityPlayer {
     }
 
     public void setMute(Punishment punishment) {
-        Preconditions.checkArgument(punishment.getType() == PunishmentType.MUTE, "Punishment must be a mute");
-
         this.expirationDate = punishment.getExpirationDate();
         this.reason = punishment.getReason();
         this.punisherId = punishment.getPlayer();
