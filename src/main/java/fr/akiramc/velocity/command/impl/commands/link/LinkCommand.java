@@ -10,7 +10,7 @@ import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.Command;
 import fr.akiramc.velocity.command.annotations.Param;
 import fr.akiramc.velocity.util.CC;
-import fr.akiramc.velocity.util.scheduler.Scheduler;
+import fr.akiramc.velocity.server.scheduler.Scheduler;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -29,7 +29,7 @@ public class LinkCommand {
         player.sendMessage(CC.fromLegacyPrefix("Hashed ip is: §a" + HashUtils.hash(ip)));
     }
 
-    @Command(names = "linkallmatches", weight = RankWeight.ADMIN, async = true)
+    @Command(names = "linkallmatches", weight = RankWeight.ADMIN)
     public void linkAllMatches(Player player) {
         if (!ClientAPI.DEV) {
             player.sendMessage(CC.error("This command is only available in dev mode."));
