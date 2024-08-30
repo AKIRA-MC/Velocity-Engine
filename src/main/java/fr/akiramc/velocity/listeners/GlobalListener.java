@@ -23,16 +23,15 @@ import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.profile.modules.disguise.ProfileDisguise;
+import fr.akiramc.shared.profile.modules.disguise.ClientProfileDisguise;
 import fr.akiramc.shared.profile.modules.friend.ProfileFriend;
-import fr.akiramc.shared.profile.modules.rank.ProfileGrant;
 import fr.akiramc.shared.profile.modules.rank.ProfileRanks;
 import fr.akiramc.shared.profile.modules.staff.ProfileStaff;
 import fr.akiramc.shared.profile.modules.twofactor.TwoFactorHandler;
+import fr.akiramc.shared.protocol.ProtocolHandler;
 import fr.akiramc.shared.protocol.impl.disguise.PlayerDisguisePacket;
 import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.Rank;
-import fr.akiramc.shared.server.ServerData;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.maintenance.MaintenanceHandler;
 import fr.akiramc.velocity.maintenance.MaintenanceType;
@@ -260,40 +259,11 @@ public class GlobalListener {
 
             if (warns > 0) {
                 player.sendMessage(CC.prefix()
-                        .append(Component.text("Vous avez un total de ", NamedTextColor.WHITE))
-                        .append(Component.text(warns, NamedTextColor.RED))
-                        .append(Component.text(" avertissement" + (warns == 1 ? "" : "s") + " actifs.", NamedTextColor.WHITE))
+                        .append(Component.text('⚠', NamedTextColor.DARK_RED))
+                        .append(Component.text("Vous avez ", NamedTextColor.WHITE))
+                        .append(Component.text(warns + " avertissement" + (warns == 1 ? "" : "s"), NamedTextColor.RED))
+                        .append(Component.text(" actifs.", NamedTextColor.WHITE))
                         .build());
-            }
-
-            ProfileGrant activeGrant = profile.getRanks().getActiveGrant();
-            if (activeGrant.getRank().isModerator()) {
-                int totalReports = velocityEngine.getClientAPI().getReportHandler().getReports().size();
-                if (totalReports > 0) {
-                    player.sendMessage(CC.prefix()
-                            .append(Component.text("Vous avez un total de ", NamedTextColor.WHITE))
-                            .append(Component.text(totalReports, NamedTextColor.RED))
-                            .append(Component.text(" signalement" + (totalReports == 1 ? "" : "s") + " en attente.", NamedTextColor.WHITE))
-                            .build());
-                }
-            }
-
-            String lastGameServer = profile.getLastGameServer();
-            if (lastGameServer != null) {
-                velocityEngine.getClientAPI().getServerHandler().getServers().stream()
-                        .filter(server -> server.getServerId().equals(lastGameServer))
-                        .findFirst().ifPresent(serverData -> {
-                            player.sendMessage(CC.prefix()
-                                    .append(Component.text("Vous vous êtes déconnecté du serveur ", NamedTextColor.WHITE))
-                                    .append(Component.text(serverData.getName(), NamedTextColor.RED))
-                                    .append(Component.text(".", NamedTextColor.WHITE))
-                                    .build());
-                            player.sendMessage(CC.prefix()
-                                    .append(Component.text("Pour vous reconnecter, utilisez la commande ", NamedTextColor.WHITE))
-                                    .append(Component.text("/rejoindre", NamedTextColor.RED))
-                                    .append(Component.text(".", NamedTextColor.WHITE))
-                                    .build());
-                        });
             }
         });
     }
@@ -364,18 +334,22 @@ public class GlobalListener {
             staff.setStaff(false);
         }
 
-        /* disguise start */
-        ProfileDisguise disguise = profile.getDisguise();
-        disguise.setDisguised(false);
-
-        String name = disguise.getName();
-        UUID uniqueId = disguise.getUniqueId();
-
         GameProfile gameProfile = player.getGameProfile();
         ReflectionUtils.setValue(gameProfile, true, "name", profile.getName());
 
-        API.getProtocolHandler().sendPacket(new PlayerDisguisePacket(player.getUniqueId(), name, uniqueId,
-                null, null, -1, -1));
+        ClientProfileDisguise profileDisguise = profile.getDisguise();
+        UUID oldUniqueId = profileDisguise.getUniqueId();
+        String oldName = profileDisguise.getName();
+
+        profileDisguise.setDisguised(false);
+        profileDisguise.setUniqueId(profile.getUniqueId());
+        profileDisguise.setName(profile.getName());
+        profileDisguise.setTextureValue(profile.getTextureValue());
+        profileDisguise.setTextureSignature(profile.getTextureSignature());
+        profileHandler.saveProfile(profile);
+
+        ProtocolHandler protocolHandler = API.getProtocolHandler();
+        protocolHandler.sendPacket(new PlayerDisguisePacket(player.getUniqueId(), oldName, oldUniqueId, oldUniqueId, profileDisguise));
         profileHandler.saveProfile(profile);
         /* disguise end */
 
