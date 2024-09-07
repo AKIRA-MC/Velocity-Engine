@@ -81,6 +81,7 @@ public class MaintenanceCommand {
                     .noneMatch(profileGrant -> profileGrant.getRank().getId().equals("bypass"))) {
                 source.sendMessage(CC.error("Vous n'avez pas la permission d'exécuter cette commande."));
             }
+            return;
         }
 
         if (maintenanceHandler.getWhitelist().contains(player.toLowerCase())) {
