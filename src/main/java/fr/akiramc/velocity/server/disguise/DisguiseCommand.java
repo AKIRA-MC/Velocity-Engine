@@ -59,6 +59,10 @@ public class DisguiseCommand {
             return;
         }
 
+        if (true) {
+            return;
+        }
+
         VelocityPlayer velocityPlayer = velocityEngine.getPlayerHandler().getPlayer(sender);
         if (System.currentTimeMillis() - velocityPlayer.getLatestDisguise() <= 5_000) {
             sender.sendMessage(CC.error("Vous devez attendre 5 secondes entre chaque utilisation de cette commande."));

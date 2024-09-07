@@ -334,10 +334,9 @@ public class GlobalListener {
             staff.setStaff(false);
         }
 
+        /*ClientProfileDisguise profileDisguise = profile.getDisguise();
         GameProfile gameProfile = player.getGameProfile();
         ReflectionUtils.setValue(gameProfile, true, "name", profile.getName());
-
-        ClientProfileDisguise profileDisguise = profile.getDisguise();
         UUID oldUniqueId = profileDisguise.getUniqueId();
         String oldName = profileDisguise.getName();
 
@@ -349,8 +348,8 @@ public class GlobalListener {
         profileHandler.saveProfile(profile);
 
         ProtocolHandler protocolHandler = API.getProtocolHandler();
-        protocolHandler.sendPacket(new PlayerDisguisePacket(player.getUniqueId(), oldName, oldUniqueId, oldUniqueId, profileDisguise));
-        profileHandler.saveProfile(profile);
+        //protocolHandler.sendPacket(new PlayerDisguisePacket(player.getUniqueId(), oldName, oldUniqueId, oldUniqueId, profileDisguise));
+        profileHandler.saveProfile(profile);*/
         /* disguise end */
 
         // the map is <Integer, UUID> so remove the entry with the player unique id
