@@ -32,6 +32,7 @@ import fr.akiramc.shared.protocol.ProtocolHandler;
 import fr.akiramc.shared.protocol.impl.disguise.PlayerDisguisePacket;
 import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.Rank;
+import fr.akiramc.shared.server.bukkit.impl.uhc.UHCServerData;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.maintenance.MaintenanceHandler;
 import fr.akiramc.velocity.maintenance.MaintenanceType;
@@ -161,7 +162,11 @@ public class GlobalListener {
             return;
         }
 
-        if (maintenanceHandler.getWhitelist().contains(profile.getName().toLowerCase())) {
+        boolean isWhitelistedUHCServer = velocityEngine.getClientAPI().getServerHandler().getServersData()
+                .values().stream().filter(serverData -> serverData instanceof UHCServerData)
+                .map(serverData -> (UHCServerData) serverData)
+                .anyMatch(serverData -> serverData.isWhitelisted(player.getUsername()));
+        if (maintenanceHandler.getWhitelist().contains(profile.getName().toLowerCase()) || isWhitelistedUHCServer) {
             return;
         }
 
