@@ -80,8 +80,8 @@ public class MaintenanceCommand {
             if (!profile.getRanks().hasPermission(RankWeight.ADMIN) && profile.getRanks().getActiveGrants().stream()
                     .noneMatch(profileGrant -> profileGrant.getRank().getId().equals("bypass"))) {
                 source.sendMessage(CC.error("Vous n'avez pas la permission d'exécuter cette commande."));
+                return;
             }
-            return;
         }
 
         if (maintenanceHandler.getWhitelist().contains(player.toLowerCase())) {
