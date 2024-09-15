@@ -1,0 +1,97 @@
+plugins {
+    id 'idea'
+    id 'java'
+    id 'com.netflix.nebula.maven-publish' version '20.2.0'
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
+}
+
+group = 'fr.akiramc'
+version = '2.0.0'
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+
+    maven {
+        url 'https://repo.akiramc.fr/base/'
+        credentials {
+            username = findProperty("akiraBaseUsername") ?: ""
+            password = findProperty("akiraBasePassword") ?: ""
+        }
+    }
+
+    repositories {
+        maven {
+            url 'https://repo.lunarclient.dev'
+        }
+    }
+}
+
+publishing {
+    publications {
+        nebula(MavenPublication)
+    }
+
+    repositories {
+        maven {
+            url = "https://repo.akiramc.fr/client/"
+            credentials {
+                username = findProperty("akiraBaseUsername") ?: ""
+                password = findProperty("akiraBasePassword") ?: ""
+            }
+        }
+    }
+}
+
+tasks.register("akira")
+akira {
+    dependsOn publishNebulaPublicationToMavenLocal
+}
+
+tasks.register("akiraPublish")
+akiraPublish {
+    dependsOn publishNebulaPublicationToMavenRepository, akira
+}
+
+
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+dependencies {
+    annotationProcessor 'org.projectlombok:lombok:1.18.30'
+
+    implementation "fr.akiramc:shared-api:2.0.0"
+    implementation "fr.akiramc:shared-client:2.0.0"
+
+    compileOnly "com.lunarclient:apollo-api:1.1.2"
+
+    compileOnly "commons-codec:commons-codec:1.17.1"
+    compileOnly "com.google.code.gson:gson:2.9.0"
+    compileOnly "com.google.guava:guava:32.1.3-jre"
+
+    compileOnly 'org.projectlombok:lombok:1.18.30'
+    compileOnly "fr.akiramc:akira-injector:2.0.0"
+    compileOnly "com.velocitypowered:velocity-api:3.3.0-SNAPSHOT"
+
+    compileOnly "eu.cloudnetservice.cloudnet:driver:4.0.0-RC9"
+}
+
+shadowJar {
+    exclude '**/*.kotlin_metadata'
+    exclude '**/*.kotlin_builtins'
+
+    archiveFileName = "proxy-${project.version}.jar"
+
+    relocate 'com.google.common', 'fr.akiramc.injector.guava'
+    relocate 'com.google.gson', 'fr.akiramc.injector.gson'
+    relocate 'org.redisson', 'fr.akiramc.injector.redisson'
+    relocate 'io.projectreactor', 'fr.akiramc.injector.reactor'
+    relocate 'commons-codec', 'fr.akiramc.injector.commons-codec'
+}

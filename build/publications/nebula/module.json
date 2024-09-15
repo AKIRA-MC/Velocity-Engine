@@ -1,0 +1,96 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "fr.akiramc",
+    "module": "akira-velocity",
+    "version": "2.0.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "akira-velocity-2.0.0.jar",
+          "url": "akira-velocity-2.0.0.jar",
+          "size": 191444,
+          "sha512": "33e0288ee141605713ec8a328b74697bd0356ec14e6fcae3f7e14f5e1a21e3e65b7dca6a2ac52797b02a583461e3dfc6317e4f57d1d1f9341eba293738a281ee",
+          "sha256": "20f3b466601dd78cfa6b7224e11202220d0f67345f35e60d80b6f26ee87c4a0e",
+          "sha1": "e61a44c3cd7b395b07466632b3824b6b4cfc7be7",
+          "md5": "74b933a6aabb57bfa247ada1e3c195fc"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "fr.akiramc",
+          "module": "shared-api",
+          "version": {
+            "requires": "2.0.0"
+          }
+        },
+        {
+          "group": "fr.akiramc",
+          "module": "shared-client",
+          "version": {
+            "requires": "2.0.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "akira-velocity-2.0.0.jar",
+          "url": "akira-velocity-2.0.0.jar",
+          "size": 191444,
+          "sha512": "33e0288ee141605713ec8a328b74697bd0356ec14e6fcae3f7e14f5e1a21e3e65b7dca6a2ac52797b02a583461e3dfc6317e4f57d1d1f9341eba293738a281ee",
+          "sha256": "20f3b466601dd78cfa6b7224e11202220d0f67345f35e60d80b6f26ee87c4a0e",
+          "sha1": "e61a44c3cd7b395b07466632b3824b6b4cfc7be7",
+          "md5": "74b933a6aabb57bfa247ada1e3c195fc"
+        }
+      ]
+    },
+    {
+      "name": "shadowRuntimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "shadowed",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "akira-velocity-2.0.0-all.jar",
+          "url": "akira-velocity-2.0.0-all.jar",
+          "size": 485597,
+          "sha512": "f6879c47683c9fbd4d81bc208ea5f0a1de4fe39d967adaa086835b646e07da815ce5e6bf7daa4bd3d0f88ff6f77e65cfc2e86c19f3e9e5deb6103ae079180e95",
+          "sha256": "e1745cc0550218968379fded09bed8e46cdbb609123139128d3c95dbacb79c4d",
+          "sha1": "0f537420b7c24dc84f8f24b60f7e2e93e0990856",
+          "md5": "9a3d65d20fd2bc0872516445bd36193e"
+        }
+      ]
+    }
+  ]
+}
