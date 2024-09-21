@@ -1,6 +1,7 @@
 package fr.akiramc.velocity.command.impl.commands.link;
 
 import com.velocitypowered.api.proxy.Player;
+import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.match.ClientMatch;
 import fr.akiramc.shared.match.impl.ClientMatchUHC;
@@ -39,29 +40,33 @@ public class LinkCommand {
             return;
         }
 
-        AtomicInteger i = new AtomicInteger();
-        velocityEngine.getClientAPI().getMongoHandler().getMatchCollection().findHistories().subscribe(clientMatchData -> {
-            ClientMatch match = clientMatchData.getMatch();
-            if (match instanceof ClientMatchUHC<?, ?> matchUHC) {
+        API.getExecutorService().execute(() -> {
+            AtomicInteger i = new AtomicInteger();
+            AtomicInteger j = new AtomicInteger();
+            velocityEngine.getClientAPI().getMongoHandler().getMatchCollection().findHistories()
+                    .doOnError(Throwable::printStackTrace)
+                    .subscribe(clientMatchData -> {
+                        ClientMatch match = clientMatchData.getMatch();
+                        if (match instanceof ClientMatchUHC<?, ?> matchUHC) {
+                            for (MatchUHCProfile profiles : matchUHC.getProfiles()) {
+                                Profile profile = velocityEngine.getClientAPI().getProfileHandler().loadProfile(profiles.getUniqueId());
+                                if (profile == null) {
+                                    continue;
+                                }
 
-                for (MatchUHCProfile profiles : matchUHC.getProfiles()) {
-                    Profile profile = velocityEngine.getClientAPI().getProfileHandler().loadProfile(profiles.getUniqueId());
-                    if (profile == null) {
-                        continue;
-                    }
-
-                    ProfileMatch profileMatch = profile.getMatch();
-                    if (profileMatch.getMatchIds().contains(clientMatchData.getId())) {
-                        continue;
-                    }
-
-                    profile.getMatch().addMatchId(clientMatchData.getId());
-                    velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
-                }
-                i.getAndIncrement();
-            }
-        }, Throwable::printStackTrace, () -> player.sendMessage(CC.fromLegacyPrefix("Inserted " + i + " matches.")));
-        player.sendMessage(CC.fromLegacyPrefix("Starting to insert matches..."));
+                                ProfileMatch profileMatch = profile.getMatch();
+                                if (!profileMatch.getMatchIds().contains(clientMatchData.getId())) {
+                                    System.out.println("Adding match " + clientMatchData.getId() + " to " + profile.getName());
+                                    profile.getMatch().addMatchId(clientMatchData.getId());
+                                    velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
+                                    j.getAndIncrement();
+                                }
+                            }
+                            i.getAndIncrement();
+                        }
+                    }, Throwable::printStackTrace, () -> player.sendMessage(CC.fromLegacyPrefix("Inserted " + i + " matches. Updated " + j + " profiles.")));
+            player.sendMessage(CC.fromLegacyPrefix("Starting to insert matches..."));
+        });
     }
 
     @Command(names = "unlink")
