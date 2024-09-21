@@ -2,22 +2,25 @@ package fr.akiramc.velocity.command.impl.commands.link;
 
 import com.velocitypowered.api.proxy.Player;
 import fr.akiramc.shared.ClientAPI;
+import fr.akiramc.shared.match.ClientMatch;
+import fr.akiramc.shared.match.impl.ClientMatchUHC;
+import fr.akiramc.shared.match.profile.defaults.MatchUHCProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.match.ProfileMatch;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.util.HashUtils;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.Command;
 import fr.akiramc.velocity.command.annotations.Param;
-import fr.akiramc.velocity.util.CC;
 import fr.akiramc.velocity.server.scheduler.Scheduler;
+import fr.akiramc.velocity.util.CC;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 
-import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @RequiredArgsConstructor
@@ -29,22 +32,36 @@ public class LinkCommand {
         player.sendMessage(CC.fromLegacyPrefix("Hashed ip is: §a" + HashUtils.hash(ip)));
     }
 
-    @Command(names = "linkallmatches", weight = RankWeight.ADMIN)
+    @Command(names , weight = RankWeight.ADMIN)
     public void linkAllMatches(Player player) {
-        if (!ClientAPI.DEV) {
+        if (ClientAPI.DEV) {
             player.sendMessage(CC.error("This command is only available in dev mode."));
             return;
         }
 
         AtomicInteger i = new AtomicInteger();
-        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
-        velocityEngine.getClientAPI().getMongoHandler().getHistoryCollection().findAll().subscribe(doc -> {
-            profile.getHistory().addHistoryId(UUID.fromString(doc.getString("_id")));
-            i.getAndIncrement();
-        }, Throwable::printStackTrace, () -> {
-            velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
-            player.sendMessage(CC.fromLegacyPrefix("Inserted " + i + " matches."));
-        });
+        velocityEngine.getClientAPI().getMongoHandler().getMatchCollection().findHistories().subscribe(clientMatchData -> {
+            ClientMatch match = clientMatchData.getMatch();
+            if (match instanceof ClientMatchUHC<?, ?> matchUHC) {
+
+                for (MatchUHCProfile profiles : matchUHC.getProfiles()) {
+                    Profile profile = velocityEngine.getClientAPI().getProfileHandler().loadProfile(profiles.getUniqueId());
+                    if (profile == null) {
+                        continue;
+                    }
+
+                    ProfileMatch profileMatch = profile.getMatch();
+                    if (profileMatch.getMatchIds().contains(clientMatchData.getId())) {
+                        continue;
+                    }
+
+                    profile.getMatch().addMatchId(clientMatchData.getId());
+                    velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
+                }
+                i.getAndIncrement();
+            }
+        }, Throwable::printStackTrace, () -> player.sendMessage(CC.fromLegacyPrefix("Inserted " + i + " matches.")));
+        player.sendMessage(CC.fromLegacyPrefix("Starting to insert matches..."));
     }
 
     @Command(names = "unlink")
