@@ -32,7 +32,7 @@ public class LinkCommand {
         player.sendMessage(CC.fromLegacyPrefix("Hashed ip is: §a" + HashUtils.hash(ip)));
     }
 
-    @Command(names , weight = RankWeight.ADMIN)
+    @Command(names = "linkallmatches", weight = RankWeight.ADMIN)
     public void linkAllMatches(Player player) {
         if (ClientAPI.DEV) {
             player.sendMessage(CC.error("This command is only available in dev mode."));
