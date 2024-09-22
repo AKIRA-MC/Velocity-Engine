@@ -43,7 +43,7 @@ public class LinkCommand {
         API.getExecutorService().execute(() -> {
             AtomicInteger i = new AtomicInteger();
             AtomicInteger j = new AtomicInteger();
-            velocityEngine.getClientAPI().getMongoHandler().getMatchCollection().findHistories()
+            velocityEngine.getClientAPI().getMongoHandler().getMatchCollection().findMatches()
                     .doOnError(Throwable::printStackTrace)
                     .subscribe(clientMatchData -> {
                         ClientMatch match = clientMatchData.getMatch();

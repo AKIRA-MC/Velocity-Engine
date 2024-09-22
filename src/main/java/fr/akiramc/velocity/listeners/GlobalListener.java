@@ -151,8 +151,7 @@ public class GlobalListener {
                 }
             }
         } else {
-            profile = profileHandler.createProfile(player.getUniqueId(), player.getUsername(), true,
-                    player.getRemoteAddress().getAddress().getHostAddress());
+            profile = profileHandler.createProfile(player.getUniqueId(), player.getUsername(), true, player.getRemoteAddress().getAddress().getHostAddress());
         }
 
         ProfileRanks ranks = profile.getRanks();
