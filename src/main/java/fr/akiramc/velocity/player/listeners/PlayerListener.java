@@ -182,15 +182,7 @@ public class PlayerListener {
     }
 
     private void setResult(LoginEvent event) {
-        event.setResult(ResultedEvent.ComponentResult.denied(
-                Component.text("Le serveur est actuellement en maintenance.", NamedTextColor.RED)
-                        .append(Component.newline())
-                        .append(Component.text("Veuillez réessayer plus tard.", NamedTextColor.RED))
-                        .append(Component.newline())
-                        .append(Component.newline())
-                        .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur " +
-                                "https://discord.gg/akiramc", NamedTextColor.RED))
-        ));
+        event.setResult(ResultedEvent.ComponentResult.denied(velocityEngine.getMaintenanceHandler().getMaintenanceMessage()));
     }
 
     @Subscribe

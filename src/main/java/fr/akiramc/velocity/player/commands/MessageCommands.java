@@ -157,8 +157,11 @@ public class MessageCommands {
                 .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/msg " + targetProfile.getDisplayName() + " "))
                 .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.parseText("§eClique pour répondre à ce message.")));
 
-        player.sendMessage(CC.parseText("§8▎ §7Envoyé à " + targetComponent.build() + " §8» §f" + message));
-        target.sendMessage(CC.parseText("§8▎ §7Reçu de " + playerComponent.build() + " §8» §f" + message));
+        Component playerFinalComponent = Component.text().append(CC.parseText("§8▎ §7Envoyé à ")).append(targetComponent).append(CC.parseText(" §8» §f" + message)).build();
+        Component targetFinalComponent = Component.text().append(CC.parseText("§8▎ §7Reçu de ")).append(playerComponent).append(CC.parseText(" §8» §f" + message)).build();
+
+        player.sendMessage(playerFinalComponent);
+        target.sendMessage(targetFinalComponent);
     }
 
     @Command(names = "msgoff", description = "Désactiver les messages privés")

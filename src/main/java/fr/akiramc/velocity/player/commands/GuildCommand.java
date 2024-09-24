@@ -285,7 +285,6 @@ public class GuildCommand {
                     player.sendMessage(CC.parseText(" §8» §c§lUn membre a quitté la guilde !"));
                     player.sendMessage(Component.empty());
                     player.sendMessage(CC.parseText("  §7■ §eInfo: §c" + sender.getUsername() + " §7a quitté la guilde."));
-                    player.sendMessage(CC.parseText("  §7■ §6Info: §eLe joueur a quitté la guilde."));
                     player.sendMessage(Component.empty());
                     player.sendMessage(CC.parseText("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+"));
                 });

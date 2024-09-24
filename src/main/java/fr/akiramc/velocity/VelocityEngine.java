@@ -13,6 +13,7 @@ import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.velocity.command.CommandHandler;
 import fr.akiramc.velocity.maintenance.MaintenanceHandler;
 import fr.akiramc.velocity.player.PlayerHandler;
+import fr.akiramc.velocity.queue.QueueHandler;
 import fr.akiramc.velocity.queue.thread.QueueThread;
 import fr.akiramc.velocity.scheduler.SchedulerHandler;
 import fr.akiramc.velocity.server.ServerHandler;
@@ -45,6 +46,7 @@ public class VelocityEngine {
     private CommandHandler commandHandler;
     private MaintenanceHandler maintenanceHandler;
     private GenerationHandler generationHandler;
+    private QueueHandler queueHandler;
 
     private StaffHandler staffHandler;
     private ServerHandler serverHandler;
@@ -71,6 +73,7 @@ public class VelocityEngine {
         this.maintenanceHandler = new MaintenanceHandler(this);
         this.generationHandler = new GenerationHandler(this);
         this.serverHandler = new ServerHandler(this);
+        this.queueHandler = new QueueHandler(this);
 
         new NetworkUpdaterThread(this);
         new MuteUpdaterThread(this);
