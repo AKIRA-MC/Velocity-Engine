@@ -7,31 +7,21 @@ import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 public class CC {
-    public static TextComponent.Builder prefix() {
-        return prefix(NamedTextColor.DARK_GRAY);
+    public static final String AKIRA_PREFIX = "§6§lAKIRA";
+    public static final String FRIEND_PREFIX = "§d§lAMIS";
+    public static final String STAFF_PREFIX = "§c§lSTAFF";
+    public static final String GUILDE_PREFIX = "§3§lGUILDE";
+
+    public static Component prefix(String str, String basePrefix) {
+        return parseText(basePrefix + " §7▎ §f" + str);
     }
 
-    public static TextComponent.Builder prefix(NamedTextColor color) {
-        return Component.text().append(Component.text("┃ ", color, TextDecoration.BOLD));
+    public static Component usage(String base, String params) {
+        return parseText("§7┃ §7[§6!§7] §fMerci d'utiliser §6/§e" + base + " §7" + params);
     }
 
-    public static TextComponent.Builder error(String text) {
-        return Component.text().append(Component.text("┃ ", NamedTextColor.DARK_RED, TextDecoration.BOLD))
-                .append(Component.text(text, NamedTextColor.RED));
-    }
-
-    public static Component fromLegacy(String text) {
-        return LegacyComponentSerializer.legacyAmpersand().deserialize(text);
-    }
-
-    public static Component fromLegacyPrefix(String text) {
-        return LegacyComponentSerializer.legacyAmpersand().deserialize("§8§l┃ §r" + text);
-    }
-
-    public static TextComponent.Builder modPrefix() {
-        return Component.text().append(Component.text("┃ ", NamedTextColor.GOLD, TextDecoration.BOLD))
-                .append(Component.text("Mod", NamedTextColor.YELLOW, TextDecoration.BOLD))
-                .append(Component.text(" » ", NamedTextColor.GRAY));
+    public static Component parseText(String text) {
+        return LegacyComponentSerializer.legacySection().deserialize(text);
     }
 
     public static String translateAlternateColorCodes(String textToTranslate) {

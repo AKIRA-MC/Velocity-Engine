@@ -18,12 +18,10 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import java.lang.annotation.Annotation;
-import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.ForkJoinPool;
 
 public class VelocityCommand implements SimpleCommand {
     private final CommandHandler handler;
@@ -59,14 +57,14 @@ public class VelocityCommand implements SimpleCommand {
 
         if (method.getParameterTypes()[0].equals(ConsoleCommandSource.class)) {
             if (!(commandSource instanceof ConsoleCommandSource)) {
-                commandSource.sendMessage(CC.error("This command can only be executed with the console."));
+                commandSource.sendMessage(CC.parseText("This command can only be executed with the console."));
                 return;
             }
         }
 
         if (method.getParameterTypes()[0].equals(Player.class)) {
             if (!(commandSource instanceof Player)) {
-                commandSource.sendMessage(CC.error("This command can only be executed as a player."));
+                commandSource.sendMessage(CC.parseText("This command can only be executed as a player."));
                 return;
             }
             parameters.add(commandSource);
@@ -125,13 +123,7 @@ public class VelocityCommand implements SimpleCommand {
                             }
                         }
 
-                        if (commandSource instanceof Player) {
-                            commandSource.sendMessage(CC.prefix()
-                                    .append(Component.text("Merci d'utiliser ", NamedTextColor.WHITE))
-                                    .append(Component.text("/", NamedTextColor.GOLD))
-                                    .append(Component.text(alias, NamedTextColor.YELLOW))
-                                    .append(Component.text(" " + usage, NamedTextColor.GRAY)));
-                        }
+                        commandSource.sendMessage(CC.usage(alias, usage.toString()));
                         return;
                     }
                 } else {
@@ -148,13 +140,7 @@ public class VelocityCommand implements SimpleCommand {
                                 }
                             }
 
-                            if (commandSource instanceof Player) {
-                                commandSource.sendMessage(CC.prefix()
-                                        .append(Component.text("Merci d'utiliser ", NamedTextColor.WHITE))
-                                        .append(Component.text("/", NamedTextColor.GOLD))
-                                        .append(Component.text(alias, NamedTextColor.YELLOW))
-                                        .append(Component.text(" " + usage, NamedTextColor.GRAY)));
-                            }
+                            commandSource.sendMessage(CC.usage(alias, usage.toString()));
                             return;
                         }
 

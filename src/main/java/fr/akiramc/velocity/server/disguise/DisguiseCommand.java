@@ -35,19 +35,19 @@ public class DisguiseCommand {
     public void removeDisguiseCommand(Player sender) {
         Optional<ServerConnection> playerServer = sender.getCurrentServer();
         if (playerServer.isPresent() && !playerServer.get().getServerInfo().getName().startsWith("Lobby-")) {
-            sender.sendMessage(CC.error("Vous devez être dans le lobby pour utiliser cette commande."));
+            sender.sendMessage(CC.prefix("§cTu dois être dans le lobby pour utiliser cette commande.", CC.AKIRA_PREFIX));
             return;
         }
 
         ClientProfile profile = (ClientProfile) velocityEngine.getClientAPI().getProfileHandler().getProfile(sender.getUniqueId());
         if (!profile.getDisguise().isDisguised()) {
-            sender.sendMessage(CC.error("Vous n'êtes pas disguise."));
+            sender.sendMessage(CC.prefix("§cTu n'es pas en disguise.", CC.AKIRA_PREFIX));
             return;
         }
 
         removeDisguise(sender, profile);
-        sender.sendMessage(CC.error("Vous avez enlevé votre §4disguise§c."));
-        sender.sendMessage(CC.fromLegacy(" §4⚠ §fVous devez §achanger §fde serveur pour actualiser votre §cskin§f de votre point de vue."));
+        sender.sendMessage(CC.prefix("§cVous avez enlevé votre §4disguise§c.", CC.AKIRA_PREFIX));
+        sender.sendMessage(CC.parseText(" §4⚠ §fVous devez §achanger §fde serveur pour actualiser votre §cskin§f de votre point de vue."));
     }
 
     @SneakyThrows
@@ -55,7 +55,7 @@ public class DisguiseCommand {
     public void setDisguiseCommand(Player sender, @Param(name = "name", baseValue = " ") String name) {
         Optional<ServerConnection> playerServer = sender.getCurrentServer();
         if (playerServer.isPresent() && !playerServer.get().getServerInfo().getName().startsWith("Lobby-")) {
-            sender.sendMessage(CC.error("Vous devez être dans le lobby pour utiliser cette commande."));
+            sender.sendMessage(CC.prefix("§cTu dois être dans le lobby pour utiliser cette commande.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -65,13 +65,13 @@ public class DisguiseCommand {
 
         VelocityPlayer velocityPlayer = velocityEngine.getPlayerHandler().getPlayer(sender);
         if (System.currentTimeMillis() - velocityPlayer.getLatestDisguise() <= 5_000) {
-            sender.sendMessage(CC.error("Vous devez attendre 5 secondes entre chaque utilisation de cette commande."));
+            sender.sendMessage(CC.prefix("§cVous devez attendre 5 secondes entre chaque disguise.", CC.AKIRA_PREFIX));
             return;
         }
 
         velocityPlayer.setLatestDisguise(System.currentTimeMillis());
         if (name.length() > 16) {
-            sender.sendMessage(CC.error("Le nom ne peut pas dépasser 16 caractères."));
+            sender.sendMessage(CC.prefix("§cLe nom ne peut pas dépasser 16 caractères.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -80,12 +80,12 @@ public class DisguiseCommand {
         }
 
         if (velocityEngine.getClientAPI().getProfileHandler().hasProfile(name)) {
-            sender.sendMessage(CC.error("Un joueur avec ce pseudo s'est déjà connecté."));
+            sender.sendMessage(CC.prefix("§cUn joueur avec ce pseudo s'est déjà connecté.", CC.AKIRA_PREFIX));
             return;
         }
 
         if (velocityEngine.getClientAPI().getProfileHandler().getDisguiseFakeProfiles().containsKey(name.toLowerCase())) {
-            sender.sendMessage(CC.error("Un joueur avec ce pseudo est déjà disguise."));
+            sender.sendMessage(CC.prefix("§cUn joueur avec ce pseudo est déjà disguise.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -105,22 +105,21 @@ public class DisguiseCommand {
             textureValue = texture.get("value").getAsString();
             textureSignature = texture.get("signature").getAsString();
         } catch (Exception e) {
-            sender.sendMessage(CC.error("Impossible de trouver un joueur avec ce pseudo."));
+            sender.sendMessage(CC.prefix("§cImpossible de trouver un joueur avec ce pseudo.", CC.AKIRA_PREFIX));
             return;
         }
 
         if (textureValue == null || textureSignature == null) {
-            sender.sendMessage(CC.error("Impossible de trouver un joueur avec ce pseudo."));
+            sender.sendMessage(CC.prefix("§cImpossible de trouver un joueur avec ce pseudo.", CC.AKIRA_PREFIX));
             return;
         }
 
         if (!sender.isActive()) {
-            sender.sendMessage(CC.error("Vous devez être connecté pour utiliser cette commande."));
             return;
         }
 
         if (velocityEngine.getClientAPI().getProfileHandler().getDisguiseFakeProfiles().containsKey(name.toLowerCase())) {
-            sender.sendMessage(CC.error("Un joueur avec ce pseudo est déjà disguise."));
+            sender.sendMessage(CC.prefix("§cUn joueur avec ce pseudo est déjà disguise.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -144,8 +143,8 @@ public class DisguiseCommand {
         protocolHandler.sendPacket(new PlayerDisguisePacket(sender.getUniqueId(), name, oldUniqueId, uniqueId, profileDisguise,
                 textureValue, textureSignature, firstConnection, randomPlaytime));
 
-        sender.sendMessage(CC.fromLegacyPrefix("Vous êtes désormais disguise en §a" + name + "§f."));
-        sender.sendMessage(CC.fromLegacy(" §4⚠ §fVous devez §achanger §fde serveur pour actualiser votre §cskin§f de votre point de vue."));
+        sender.sendMessage(CC.prefix("Vous êtes désormais disguise en §a" + name + "§f.", CC.AKIRA_PREFIX));
+        sender.sendMessage(CC.parseText(" §4⚠ §fVous devez §achanger §fde serveur pour actualiser votre §cskin§f de votre point de vue."));
     }
 
     private void removeDisguise(Player player, ClientProfile profile) {

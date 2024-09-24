@@ -2,11 +2,17 @@ package fr.akiramc.velocity.server.staff;
 
 import com.velocitypowered.api.proxy.Player;
 import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.profile.modules.staff.ProfileStaff;
+import fr.akiramc.shared.protocol.ProtocolHandler;
+import fr.akiramc.shared.protocol.impl.staff.StaffBroadcastPacket;
 import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.util.TimeUtil;
 import fr.akiramc.velocity.VelocityEngine;
+import fr.akiramc.velocity.command.CommandHandler;
+import fr.akiramc.velocity.protocol.staff.StaffBroadcastListener;
+import fr.akiramc.velocity.server.commands.IpsCommand;
+import fr.akiramc.velocity.server.staff.commands.moderation.ModerationCommands;
+import fr.akiramc.velocity.server.staff.commands.punishment.PunishmentCommands;
 import fr.akiramc.velocity.util.CC;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -22,6 +28,14 @@ public class StaffHandler {
 
     public StaffHandler(VelocityEngine velocityEngine) {
         this.velocityEngine = velocityEngine;
+
+        CommandHandler commandHandler = velocityEngine.getCommandHandler();
+        commandHandler.registerCommands(new IpsCommand(velocityEngine));
+        commandHandler.registerCommands(new ModerationCommands(velocityEngine));
+        PunishmentCommands.registerCommands(velocityEngine, commandHandler);
+
+        ProtocolHandler protocolHandler = velocityEngine.getClientAPI().getProtocolHandler();
+        protocolHandler.registerAdapter(StaffBroadcastPacket.class, new StaffBroadcastListener(velocityEngine));
     }
 
     public void chat(Player player, String message) {
@@ -36,7 +50,7 @@ public class StaffHandler {
         HoverEvent<Component> hoverEvent = HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT,
                 Component.text("Envoyer un nouveau message dans la modération.", NamedTextColor.YELLOW));
         HoverEvent<Component> userHoverEvent = HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, Component.text("Grade : ", NamedTextColor.GRAY)
-                .append(CC.fromLegacy(rank.getPrefix()))
+                .append(CC.parseText(rank.getPrefix()))
                 .append(Component.newline())
                 .append(Component.text("Serveur : ", NamedTextColor.GRAY))
                 .append(Component.text(player.getCurrentServer().get().getServerInfo().getName(), NamedTextColor.YELLOW)));
@@ -44,7 +58,7 @@ public class StaffHandler {
                 .append(Component.text("Mod", NamedTextColor.YELLOW, TextDecoration.BOLD).hoverEvent(hoverEvent).clickEvent(clickEvent))
                 .append(Component.text(" » ", NamedTextColor.GRAY).hoverEvent(hoverEvent).clickEvent(clickEvent));
 
-        Component userInfo = CC.fromLegacy(rank.getPrefix().substring(0, 2) +
+        Component userInfo = CC.parseText(rank.getPrefix().substring(0, 2) +
                 player.getUsername()).hoverEvent(userHoverEvent).clickEvent(clickEvent);
 
         TextComponent.Builder endMessage1 = Component.text().append(Component.text(" » ",
@@ -66,53 +80,6 @@ public class StaffHandler {
             if (target.getRanks().isModerator() && target.getStaff().isStaffChat()) {
                 allPlayer.sendMessage(component);
             }
-        }
-    }
-
-    public void broadcast(Component component) {
-        for (Player allPlayer : velocityEngine.getServer().getAllPlayers()) {
-            Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(allPlayer.getUniqueId());
-            if (profile == null) {
-                continue;
-            }
-
-            if (profile.getRanks().isModerator()) {
-                allPlayer.sendMessage(CC.prefix(NamedTextColor.DARK_RED)
-                        .append(Component.text("Staff ", NamedTextColor.RED, TextDecoration.BOLD))
-                        .append(Component.text("» ", NamedTextColor.GRAY))
-                        .append(component));
-            }
-        }
-    }
-
-    public void sendSocialSpyMessage(Rank playerRank, String playerPrefix, Profile playerProfile, Rank targetRank, String targetPrefix,
-                                     Profile targetProfile, String message) {
-        for (Player allPlayer : velocityEngine.getServer().getAllPlayers()) {
-            Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(allPlayer.getUniqueId());
-            if (profile == null) {
-                continue;
-            }
-
-            ProfileStaff staff = profile.getStaff();
-            if (!staff.isSocialSpy()) {
-                continue;
-            }
-
-            Rank rank = profile.getRanks().getActiveGrant().getRank();
-
-            if (rank.getWeight() < playerRank.getWeight() || rank.getWeight() < targetRank.getWeight() ||
-                rank.getWeight() == playerRank.getWeight() || rank.getWeight() == targetRank.getWeight() ||
-                allPlayer.getUniqueId().equals(playerProfile.getUniqueId()) || allPlayer.getUniqueId().equals(targetProfile.getUniqueId())) {
-                continue;
-            }
-
-            allPlayer.sendMessage(CC.prefix()
-                    .append(Component.text("SocialSpy ", NamedTextColor.YELLOW))
-                    .append(CC.fromLegacy(playerPrefix + playerProfile.getName()))
-                    .append(Component.text(" à ", NamedTextColor.YELLOW))
-                    .append(CC.fromLegacy(targetPrefix + targetProfile.getName()))
-                    .append(Component.text(" » ", NamedTextColor.DARK_GRAY))
-                    .append(Component.text(message, NamedTextColor.WHITE)));
         }
     }
 

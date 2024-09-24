@@ -21,7 +21,7 @@ public class StaffBroadcastListener implements PacketListener {
         String message = packet.getMessage();
         int power = packet.getWeight();
 
-        Component component = CC.fromLegacy(message);
+        Component component = CC.parseText(message);
 
         if (packet.getCommand() != null) {
             String command = packet.getCommand();
@@ -30,11 +30,8 @@ public class StaffBroadcastListener implements PacketListener {
                 command = "/" + command;
             }
 
-            component = component
-                    .clickEvent(ClickEvent.runCommand(command))
-                    .hoverEvent(HoverEvent.hoverEvent(
-                            HoverEvent.Action.SHOW_TEXT, CC.fromLegacy(packet.getHoverMessage())
-                    ));
+            component = component.clickEvent(ClickEvent.runCommand(command))
+                    .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.parseText(packet.getHoverMessage())));
         }
 
         for (Player allPlayer : velocityEngine.getServer().getAllPlayers()) {

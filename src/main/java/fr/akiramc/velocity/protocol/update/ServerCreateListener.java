@@ -23,13 +23,10 @@ public class ServerCreateListener implements PacketListener {
 
         ServerInfo serverInfo = new ServerInfo(serverData.getId(), InetSocketAddress.createUnresolved(serverData.getIp(), serverData.getPort()));
 
-        System.out.println("ServerCreateListener: " + serverData.getId() + " " + serverData.getIp() + " " + serverData.getPort());
-
-        server.getServer(serverData.getId())
-                .ifPresentOrElse(registeredServer -> {
-                    server.unregisterServer(registeredServer.getServerInfo());
-                    server.registerServer(serverInfo);
-                }, () -> server.registerServer(serverInfo));
+        server.getServer(serverData.getId()).ifPresentOrElse(registeredServer -> {
+            server.unregisterServer(registeredServer.getServerInfo());
+            server.registerServer(serverInfo);
+        }, () -> server.registerServer(serverInfo));
     }
 
 }

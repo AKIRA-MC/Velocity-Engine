@@ -1,6 +1,7 @@
 package fr.akiramc.velocity.command;
 
 import com.velocitypowered.api.proxy.Player;
+import com.velocitypowered.api.proxy.ProxyServer;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.Command;
@@ -14,6 +15,7 @@ import fr.akiramc.velocity.command.parameter.PType;
 import fr.akiramc.velocity.command.parameter.defaults.*;
 import fr.akiramc.velocity.util.CC;
 import lombok.Getter;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 
 import java.lang.annotation.Annotation;
@@ -26,11 +28,21 @@ public class CommandHandler {
     private final HashMap<Class<?>, PType<?>> typesMap = new HashMap<>();
     private final Map<String, Integer> commands = new HashMap<>();
 
-    private final TextComponent.Builder permissionMessage = CC.error("Vous n'avez pas la permission d'exécuter cette commande.");
+    private final Component permissionMessage = CC.prefix("§cTu n'as pas la permission requise.", CC.AKIRA_PREFIX);
 
     public CommandHandler(VelocityEngine velocityEngine) {
         this.velocityEngine = velocityEngine;
         this.registerDefaultTypes();
+        this.unregisterCommands();
+    }
+
+    private void unregisterCommands() {
+        ProxyServer server = velocityEngine.getServer();
+
+        server.getCommandManager().unregister("server");
+        server.getCommandManager().unregister("velocity");
+        server.getCommandManager().unregister("glist");
+        server.getCommandManager().unregister("shutdown");
     }
 
     /**
@@ -95,7 +107,7 @@ public class CommandHandler {
             aliases.add(alias);
         }
 
-        new VelocitySubCommand(this, object, mainCommandAnnotation, aliases, methodList.toArray(new Method[0]));
+        new VelocitySubCommand(velocityEngine, this, object, mainCommandAnnotation, aliases, methodList.toArray(new Method[0]));
         this.commands.put(mainCommandAnnotation.names()[0], mainCommandAnnotation.weight());
     }
 
@@ -163,12 +175,12 @@ public class CommandHandler {
      * Registers the default parameter types.
      */
     private void registerDefaultTypes() {
-        registerType(new DoubleType(), double.class);
-        registerType(new FloatType(), float.class);
-        registerType(new IntegerType(), int.class);
-        registerType(new BooleanType(), boolean.class);
-        registerType(new StringType(), String.class);
-        registerType(new PlayerType(), Player.class);
-        registerType(new RankType(), Rank.class);
+        registerType(new DoubleType(velocityEngine), double.class);
+        registerType(new FloatType(velocityEngine), float.class);
+        registerType(new IntegerType(velocityEngine), int.class);
+        registerType(new BooleanType(velocityEngine), boolean.class);
+        registerType(new StringType(velocityEngine), String.class);
+        registerType(new PlayerType(velocityEngine), Player.class);
+        registerType(new RankType(velocityEngine), Rank.class);
     }
 }

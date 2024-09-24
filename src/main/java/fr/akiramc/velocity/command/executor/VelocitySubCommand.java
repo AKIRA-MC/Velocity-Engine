@@ -17,8 +17,6 @@ import fr.akiramc.velocity.command.help.HelpCommand;
 import fr.akiramc.velocity.command.parameter.PType;
 import fr.akiramc.velocity.util.CC;
 import lombok.SneakyThrows;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.InvocationTargetException;
@@ -27,13 +25,15 @@ import java.util.*;
 import java.util.concurrent.ForkJoinPool;
 
 public class VelocitySubCommand implements SimpleCommand {
+    private final VelocityEngine velocityEngine;
     private final HelpCommand helpCommand;
     private final CommandHandler handler;
     private final MainCommand mainCommand;
     private final Method[] methods;
     private final Object instance;
 
-    public VelocitySubCommand(CommandHandler handler, Object instance, MainCommand command, List<String> aliases, Method... methods) {
+    public VelocitySubCommand(VelocityEngine velocityEngine, CommandHandler handler, Object instance, MainCommand command, List<String> aliases, Method... methods) {
+        this.velocityEngine = velocityEngine;
         this.handler = handler;
         this.mainCommand = command;
         this.methods = methods;
@@ -86,7 +86,7 @@ public class VelocitySubCommand implements SimpleCommand {
 
         if (strings[0].equals(mainCommand.helpCommand())) {
             if (!(commandSource instanceof Player)) {
-                commandSource.sendMessage(CC.error("This command can only be executed as a player."));
+                commandSource.sendMessage(CC.parseText("This command can only be executed as a player."));
                 return;
             }
             int page = 1;
@@ -94,7 +94,7 @@ public class VelocitySubCommand implements SimpleCommand {
                 try {
                     page = Integer.parseInt(strings[1]);
                 } catch (NumberFormatException e) {
-                    commandSource.sendMessage(CC.error("La page doit être un nombre."));
+                    commandSource.sendMessage(CC.prefix("§cLa page doit être un nombre.", CC.AKIRA_PREFIX));
                     return;
                 }
             }
@@ -114,9 +114,7 @@ public class VelocitySubCommand implements SimpleCommand {
             }
         }
         if (method == null) {
-            if (commandSource instanceof Player) {
-                commandSource.sendMessage(CC.error("La sous commande §4" + commandName + " §cn'existe pas."));
-            }
+            commandSource.sendMessage(CC.prefix("§cImpossible de trouver la commande §4" + commandName + "§c.", CC.AKIRA_PREFIX));
             return;
         }
         SubCommand subCommand = method.getDeclaredAnnotation(SubCommand.class);
@@ -124,14 +122,14 @@ public class VelocitySubCommand implements SimpleCommand {
 
         if (method.getParameterTypes()[0].equals(ConsoleCommandSource.class)) {
             if (!(commandSource instanceof ConsoleCommandSource)) {
-                commandSource.sendMessage(CC.error("This command can only be executed with the console."));
+                commandSource.sendMessage(CC.parseText("This command can only be executed with the console."));
                 return;
             }
         }
 
         if (method.getParameterTypes()[0].equals(Player.class)) {
             if (!(commandSource instanceof Player)) {
-                commandSource.sendMessage(CC.error("This command can only be executed as a player."));
+                commandSource.sendMessage(CC.parseText("This command can only be executed as a player."));
                 return;
             }
             parameters.add(commandSource);
@@ -183,18 +181,14 @@ public class VelocitySubCommand implements SimpleCommand {
                             for (Annotation annotation : annotations) {
                                 if (annotation instanceof Param) {
                                     param = (Param) annotation;
-                                    usage.append(!param.baseValue().equals("") ? '[' + param.name() + ']' : '<' + param.name() + '>')
+                                    usage.append(!param.baseValue().isEmpty() ? '[' + param.name() + ']' : '<' + param.name() + '>')
                                             .append(" ");
                                 }
                             }
                         }
                         String name = subCommand.names()[0];
                         if (commandSource instanceof Player) {
-                            commandSource.sendMessage(CC.prefix()
-                                    .append(Component.text("Merci d'utiliser ", NamedTextColor.WHITE))
-                                    .append(Component.text("/", NamedTextColor.GOLD))
-                                    .append(Component.text(alias + " " + name, NamedTextColor.YELLOW))
-                                    .append(Component.text(" " + usage, NamedTextColor.GRAY)));
+                            commandSource.sendMessage(CC.usage(alias + " " + name, usage.toString()));
                         }
                         return;
                     }
@@ -213,11 +207,7 @@ public class VelocitySubCommand implements SimpleCommand {
                             }
                             String name = subCommand.names()[0];
                             if (commandSource instanceof Player) {
-                                commandSource.sendMessage(CC.prefix()
-                                        .append(Component.text("Merci d'utiliser ", NamedTextColor.WHITE))
-                                        .append(Component.text("/", NamedTextColor.GOLD))
-                                        .append(Component.text(alias + " " + name, NamedTextColor.YELLOW))
-                                        .append(Component.text(" " + usage, NamedTextColor.GRAY)));
+                                commandSource.sendMessage(CC.usage(alias + " " + name, usage.toString()));
                             }
                             return;
                         }
@@ -311,7 +301,7 @@ public class VelocitySubCommand implements SimpleCommand {
 
             if (args.length == 1) {
                 List<String> onlinePlayers = new ArrayList<>();
-                for (Player onlinePlayer : VelocityEngine.getInstance().getServer().getAllPlayers()) {
+                for (Player onlinePlayer : velocityEngine.getServer().getAllPlayers()) {
                     if (args[0].isEmpty() || onlinePlayer.getUsername().toLowerCase().startsWith(args[0].toLowerCase())) {
                         onlinePlayers.add(onlinePlayer.getUsername());
                     }
@@ -339,7 +329,7 @@ public class VelocitySubCommand implements SimpleCommand {
 
         if (param.completePlayers()) {
             List<String> onlinePlayers = new ArrayList<>();
-            for (Player onlinePlayer : VelocityEngine.getInstance().getServer().getAllPlayers()) {
+            for (Player onlinePlayer : velocityEngine.getServer().getAllPlayers()) {
                 if (args[0].isEmpty() || onlinePlayer.getUsername().toLowerCase().startsWith(args[0].toLowerCase())) {
                     onlinePlayers.add(onlinePlayer.getUsername());
                 }

@@ -7,18 +7,22 @@ import fr.akiramc.shared.rank.RankHandler;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.parameter.PType;
 import fr.akiramc.velocity.util.CC;
+import lombok.RequiredArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@RequiredArgsConstructor
 public class RankType implements PType<Rank> {
+    private final VelocityEngine velocityEngine;
+
     @Override
     public Rank transform(CommandSource sender, String string) {
-        RankHandler rankHandler = VelocityEngine.getInstance().getClientAPI().getRankHandler();
+        RankHandler rankHandler = velocityEngine.getClientAPI().getRankHandler();
 
         Rank rank = rankHandler.getRank(string);
         if (rank == null) {
-            sender.sendMessage(CC.error("Le grade §4" + string + " §cn'existe pas."));
+            sender.sendMessage(CC.prefix("§cLe grade §4" + string + " §cn'existe pas.", CC.AKIRA_PREFIX));
             return null;
         }
 
@@ -29,7 +33,7 @@ public class RankType implements PType<Rank> {
     public List<String> complete(Player sender, String string) {
         List<String> toReturn = new ArrayList<>();
 
-        RankHandler rankHandler = VelocityEngine.getInstance().getClientAPI().getRankHandler();
+        RankHandler rankHandler = velocityEngine.getClientAPI().getRankHandler();
         for (Rank rank : rankHandler.getRanks()) {
             if (rank.getId().toLowerCase().startsWith(string.toLowerCase())) {
                 toReturn.add(rank.getId());

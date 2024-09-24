@@ -34,7 +34,6 @@ public class GenerationHandler implements Runnable {
         int hours = date.getHours() + 2;
         boolean isGeneration = hours >= 2 && hours < 8;
         CloudServiceProvider cloudServiceProvider = InjectionLayer.ext().instance(CloudServiceProvider.class);
-        System.out.println(hours);
 
         if (isGeneration) {
             boolean created = cloudServiceProvider.services().stream().anyMatch(serviceInfoSnapshot -> {
