@@ -20,6 +20,14 @@ repositories {
         }
     }
 
+    maven {
+        url 'https://repo.akiramc.fr/client/'
+        credentials {
+            username = findProperty("akiraBaseUsername") ?: ""
+            password = findProperty("akiraBasePassword") ?: ""
+        }
+    }
+
     repositories {
         maven {
             url 'https://repo.lunarclient.dev'
