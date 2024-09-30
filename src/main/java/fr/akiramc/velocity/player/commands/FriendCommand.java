@@ -134,7 +134,7 @@ public class FriendCommand {
         player.sendMessage(CC.parseText(" §8» §c§lAmi supprimé avec succès !"));
         player.sendMessage(Component.empty());
         player.sendMessage(CC.parseText("  §7■ §eInfo: §7Tu n'es plus ami avec §c" + pseudo + "§7."));
-        player.sendMessage(CC.parseText("  §7■ §6Info: §eCe joueur peut te redemander en ami."));
+        player.sendMessage(CC.parseText("  §7■ §6Raison: §eAmi supprimé"));
         player.sendMessage(Component.empty());
         player.sendMessage(CC.parseText("§f§m+-------§c§m-------§4§m--------------§c§m-------§f§m-------+"));
     }

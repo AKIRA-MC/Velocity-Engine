@@ -38,12 +38,12 @@ public class MaintenanceHandler {
     public Component getMaintenanceMessage() {
         List<String> message = List.of(
                 "§f§m+-------§c§m-------§4§m--------------§c§m-------§f§m-------+",
-                " ",
+                "§f",
                 "§6§lAKIRA §7▎ §cMaintenance",
-                " ",
+                "§f",
                 "§f[§c?§f] §fLe serveur est actuellement en §cmaintenance",
                 "§f[§9☰§f] §fRejoignez sur §9Discord §7(§bdiscord.gg/akiramc§7)",
-                " ",
+                "§f",
                 "§f§m+-------§c§m-------§4§m--------------§c§m-------§f§m-------+"
         );
 
