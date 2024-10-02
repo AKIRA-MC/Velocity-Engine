@@ -40,6 +40,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 @RequiredArgsConstructor
@@ -372,8 +373,13 @@ public class PlayerListener {
             builder.version(new ServerPing.Version(ProtocolVersion.MINECRAFT_1_8.getProtocol(), "§c" +
                     MIN_VERSION + " §8à §c" + MAX_VERSION + " uniquement"));
         } else if (maintenanceHandler.getMaintenanceType() == MaintenanceType.SECURITY || maintenanceHandler.getRank().getWeight() > 0) {
-            builder.version(new ServerPing.Version(ProtocolVersion.UNKNOWN.getProtocol(), "§4⚠ §cMaintenance en cours..."));
+            builder.version(new ServerPing.Version(ProtocolVersion.UNKNOWN.getProtocol(), "§c..."));
         }
+
+        builder.description(CC.parseText(String.join("\n", List.of(
+                "        §8» §6§lAKIRA §7▎ §cServeur en Maintenance §8«",
+                "     §fRends toi sur notre §9Discord §7(§b.gg/akiramc§7)"
+        ).toArray(new String[0]))));
 
         event.setPing(builder.build());
     }
