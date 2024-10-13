@@ -36,7 +36,6 @@ public class ServerHandler {
 
         this.loadProfiles();
         this.loadGuilds();
-        this.loadWhitelistedIPs();
         this.loadPunishments();
 
         this.registerCommands();
@@ -91,17 +90,6 @@ public class ServerHandler {
             IMap<UUID, ClientGuild> map = guildHandler.getGuilds();
             map.put(clientGuild.getId(), clientGuild);
             guildHandler.getNameToId().put(clientGuild.getName().toLowerCase(), clientGuild.getId());
-        });
-    }
-
-    private void loadWhitelistedIPs() {
-        ClientConnectionHandler antiVPNHandler = velocityEngine.getClientAPI().getConnectionHandler();
-        MongoHandler mongoHandler = velocityEngine.getClientAPI().getMongoHandler();
-
-        mongoHandler.getWhitelistedIPsCollection().findAll().map(document -> document.get("_id")).subscribe(o -> {
-            String id = (String) o;
-
-            antiVPNHandler.getWhitelistedIps().put(id, true);
         });
     }
 
