@@ -8,6 +8,7 @@ import fr.akiramc.velocity.util.CC;
 import lombok.RequiredArgsConstructor;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,7 +25,8 @@ public class PlayerType implements PType<Player> {
             return (null);
         }
 
-        for (Player allPlayer : velocityEngine.getServer().getAllPlayers()) {
+        Collection<Player> players = velocityEngine.getServer().getAllPlayers();
+        for (Player allPlayer : players) {
             if (allPlayer.getUsername().equalsIgnoreCase(source)) {
                 return allPlayer;
             }
@@ -38,9 +40,11 @@ public class PlayerType implements PType<Player> {
     public List<String> complete(Player sender, String source) {
         List<String> completions = new ArrayList<>();
 
-        for (Player player : velocityEngine.getServer().getAllPlayers()) {
-            if (player.getUsername().toLowerCase().startsWith(source.toLowerCase())) {
-                completions.add(player.getUsername());
+        if (sender.getCurrentServer().isPresent()) {
+            for (Player player : sender.getCurrentServer().get().getServer().getPlayersConnected()) {
+                if (player.getUsername().toLowerCase().startsWith(source.toLowerCase())) {
+                    completions.add(player.getUsername());
+                }
             }
         }
 

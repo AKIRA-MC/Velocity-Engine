@@ -6,6 +6,7 @@ import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.command.SimpleCommand;
 import com.velocitypowered.api.proxy.ConsoleCommandSource;
 import com.velocitypowered.api.proxy.Player;
+import com.velocitypowered.api.proxy.ServerConnection;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.velocity.VelocityEngine;
@@ -263,7 +264,13 @@ public class VelocitySubCommand implements SimpleCommand {
         String[] strings = invocation.arguments();
         CommandSource sender = invocation.source();
 
+
         if (!(sender instanceof Player player)) {
+            return null;
+        }
+
+        ServerConnection serverConnection = player.getCurrentServer().orElse(null);
+        if (serverConnection == null) {
             return null;
         }
 
@@ -301,7 +308,7 @@ public class VelocitySubCommand implements SimpleCommand {
 
             if (args.length == 1) {
                 List<String> onlinePlayers = new ArrayList<>();
-                for (Player onlinePlayer : velocityEngine.getServer().getAllPlayers()) {
+                for (Player onlinePlayer : serverConnection.getServer().getPlayersConnected()) {
                     if (args[0].isEmpty() || onlinePlayer.getUsername().toLowerCase().startsWith(args[0].toLowerCase())) {
                         onlinePlayers.add(onlinePlayer.getUsername());
                     }
@@ -329,7 +336,7 @@ public class VelocitySubCommand implements SimpleCommand {
 
         if (param.completePlayers()) {
             List<String> onlinePlayers = new ArrayList<>();
-            for (Player onlinePlayer : velocityEngine.getServer().getAllPlayers()) {
+            for (Player onlinePlayer : serverConnection.getServer().getPlayersConnected()) {
                 if (args[0].isEmpty() || onlinePlayer.getUsername().toLowerCase().startsWith(args[0].toLowerCase())) {
                     onlinePlayers.add(onlinePlayer.getUsername());
                 }

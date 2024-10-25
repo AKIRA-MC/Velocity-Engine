@@ -283,9 +283,8 @@ public class PlayerListener {
             return;
         }
 
-        boolean stillOnline = velocityEngine.getServer().getAllPlayers().stream()
-                .filter(target -> target.getUniqueId().equals(player.getUniqueId()))
-                .anyMatch(InboundConnection::isActive);
+        Player newPlayer = velocityEngine.getServer().getPlayer(player.getUniqueId()).orElse(null);
+        boolean stillOnline = newPlayer != null && newPlayer.isActive();
         if (stillOnline) {
             return;
         }
@@ -373,7 +372,9 @@ public class PlayerListener {
             builder.version(new ServerPing.Version(ProtocolVersion.MINECRAFT_1_8.getProtocol(), "§c" +
                     MIN_VERSION + " §8à §c" + MAX_VERSION + " uniquement"));
         } else if (maintenanceHandler.getMaintenanceType() == MaintenanceType.SECURITY || maintenanceHandler.getRank().getWeight() > 0) {
-            builder.version(new ServerPing.Version(ProtocolVersion.UNKNOWN.getProtocol(), "§c..."));
+            int players = velocityEngine.getServer().getPlayerCount();
+            int maxPlayers = maintenanceHandler.getMaxPlayers();
+            builder.version(new ServerPing.Version(ProtocolVersion.UNKNOWN.getProtocol(), "§c... §7" + players + "§8/§7" + maxPlayers));
         }
 
         builder.description(CC.parseText(String.join("\n", List.of(
