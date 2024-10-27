@@ -71,8 +71,8 @@ public class PlayerListener {
                                         "https://discord.akiramc.fr.", NamedTextColor.GRAY))
                 ));
             }
+            continuation.resume();
         });
-        continuation.resume();
     }
 
     @Subscribe

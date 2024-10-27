@@ -61,12 +61,12 @@ public class AntiVPNCommand {
             return;
         }
 
-        if (vpnHandler.isWhitelistedPlayer(profile.getUniqueId())) {
+        if (vpnHandler.isWhitelistedPlayer(profile)) {
             source.sendMessage(CC.parseText("§cCe joueur est déjà whitelist."));
             return;
         }
 
-        vpnHandler.addWhitelistPlayer(profile.getUniqueId());
+        vpnHandler.addWhitelistPlayer(profile);
         source.sendMessage(Component.empty()
                 .append(Component.text("Le joueur ", NamedTextColor.WHITE))
                 .append(Component.text(profile.getName(), NamedTextColor.GOLD))
@@ -84,12 +84,12 @@ public class AntiVPNCommand {
             return;
         }
 
-        if (!vpnHandler.isWhitelistedPlayer(profile.getUniqueId())) {
+        if (!vpnHandler.isWhitelistedPlayer(profile)) {
             source.sendMessage(CC.parseText("§cCe joueur n'est pas whitelist."));
             return;
         }
 
-        vpnHandler.removeWhitelistPlayer(profile.getUniqueId());
+        vpnHandler.removeWhitelistPlayer(profile);
         source.sendMessage(Component.empty()
                 .append(Component.text("Le joueur ", NamedTextColor.WHITE))
                 .append(Component.text(profile.getName(), NamedTextColor.GOLD))
