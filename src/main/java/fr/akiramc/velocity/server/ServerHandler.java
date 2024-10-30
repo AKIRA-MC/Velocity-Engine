@@ -137,6 +137,11 @@ public class ServerHandler {
 
         server.getScheduler().buildTask(velocityEngine, () -> {
             for (ClientServerData serverData : velocityEngine.getClientAPI().getServerHandler().getServersData().values()) {
+
+                if (server.getServer(serverData.getId()).isPresent()) {
+                    continue;
+                }
+
                 ServerInfo serverInfo = new ServerInfo(serverData.getId(), InetSocketAddress.createUnresolved(serverData.getIp(), serverData.getPort()));
                 server.registerServer(serverInfo);
             }
