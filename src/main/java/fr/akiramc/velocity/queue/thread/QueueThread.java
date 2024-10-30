@@ -79,7 +79,7 @@ public class QueueThread {
                     continue;
                 }
 
-                if (server.isHostedGame() || server.getOnlinePlayers() >= server.getMaxPlayers()) {
+                if (server.getOnlinePlayers() >= server.getMaxPlayers()) {
                     continue;
                 }
 
