@@ -378,7 +378,7 @@ public class PlayerListener {
         }
 
         builder.description(CC.parseText(String.join("\n", List.of(
-                "        §8» §6§lAKIRA §7▎ §cServeur en Maintenance §8«",
+                "        §8» §6§lAKIRA " + (ClientAPI.DEV ? "DEV " : "") + "§7▎ §cServeur en Maintenance §8«",
                 "     §fRends toi sur notre §9Discord §7(§b.gg/akiramc§7)"
         ).toArray(new String[0]))));
 
