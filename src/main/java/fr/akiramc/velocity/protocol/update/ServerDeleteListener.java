@@ -1,10 +1,13 @@
 package fr.akiramc.velocity.protocol.update;
 
 import com.velocitypowered.api.proxy.ProxyServer;
+import com.velocitypowered.api.proxy.server.RegisteredServer;
 import fr.akiramc.shared.protocol.IncomingPacketHandler;
 import fr.akiramc.shared.server.ClientServerHandler;
 import fr.akiramc.shared.server.protocol.update.ServerDeletePacket;
 import fr.akiramc.velocity.VelocityEngine;
+
+import java.util.Optional;
 
 public class ServerDeleteListener extends fr.akiramc.shared.server.protocol.update.ServerDeleteListener {
 
@@ -23,6 +26,11 @@ public class ServerDeleteListener extends fr.akiramc.shared.server.protocol.upda
         String id = packet.getId();
         ProxyServer server = velocityEngine.getServer();
 
-        server.getServer(id).ifPresent(registeredServer -> server.unregisterServer(registeredServer.getServerInfo()));
+        Optional<RegisteredServer> registeredServer = server.getServer(id);
+        if (registeredServer.isEmpty()) {
+            return;
+        }
+
+        //server.unregisterServer(registeredServer.get().getServerInfo());
     }
 }

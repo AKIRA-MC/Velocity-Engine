@@ -1,6 +1,7 @@
 package fr.akiramc.velocity.protocol.update;
 
 import com.velocitypowered.api.proxy.ProxyServer;
+import com.velocitypowered.api.proxy.server.RegisteredServer;
 import com.velocitypowered.api.proxy.server.ServerInfo;
 import fr.akiramc.shared.protocol.IncomingPacketHandler;
 import fr.akiramc.shared.protocol.PacketListener;
@@ -10,6 +11,7 @@ import fr.akiramc.velocity.VelocityEngine;
 import lombok.RequiredArgsConstructor;
 
 import java.net.InetSocketAddress;
+import java.util.Optional;
 
 @RequiredArgsConstructor
 public class ServerCreateListener implements PacketListener {
@@ -23,10 +25,13 @@ public class ServerCreateListener implements PacketListener {
 
         ServerInfo serverInfo = new ServerInfo(serverData.getId(), InetSocketAddress.createUnresolved(serverData.getIp(), serverData.getPort()));
 
-        server.getServer(serverData.getId()).ifPresentOrElse(registeredServer -> {
-            server.unregisterServer(registeredServer.getServerInfo());
-            server.registerServer(serverInfo);
-        }, () -> server.registerServer(serverInfo));
+        Optional<RegisteredServer> registeredServer = server.getServer(serverData.getId());
+
+        if (registeredServer.isPresent()) {
+            return;
+        }
+
+        //server.registerServer(serverInfo);
     }
 
 }
