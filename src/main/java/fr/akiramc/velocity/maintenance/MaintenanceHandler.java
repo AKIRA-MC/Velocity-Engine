@@ -97,7 +97,7 @@ public class MaintenanceHandler {
                 continue;
             }
 
-            if (!profile.getRanks().hasPermission(rank.getWeight())) {
+            if (!profile.getRanks().hasPermission(rank.getWeight()) && profile.getAsHosts() <= 0) {
                 allPlayer.disconnect(getMaintenanceMessage());
             }
         }

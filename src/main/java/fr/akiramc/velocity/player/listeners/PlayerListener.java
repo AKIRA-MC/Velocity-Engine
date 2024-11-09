@@ -12,7 +12,6 @@ import com.velocitypowered.api.event.connection.PreLoginEvent;
 import com.velocitypowered.api.event.player.PlayerChatEvent;
 import com.velocitypowered.api.event.proxy.ProxyPingEvent;
 import com.velocitypowered.api.network.ProtocolVersion;
-import com.velocitypowered.api.proxy.InboundConnection;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.server.ServerPing;
 import fr.akiramc.shared.API;
@@ -164,7 +163,7 @@ public class PlayerListener {
             return;
         }
 
-        if (maintenanceHandler.getMaintenanceType() == MaintenanceType.RANK && !ranks.hasPermission(maintenanceHandler.getRank().getWeight())) {
+        if (maintenanceHandler.getMaintenanceType() == MaintenanceType.RANK && !ranks.hasPermission(maintenanceHandler.getRank().getWeight()) && profile.getAsHosts() <= 0) {
             this.setResult(event);
         }
 
