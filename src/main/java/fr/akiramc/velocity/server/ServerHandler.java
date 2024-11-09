@@ -21,6 +21,8 @@ import fr.akiramc.velocity.command.CommandHandler;
 import fr.akiramc.velocity.protocol.update.ServerCreateListener;
 import fr.akiramc.velocity.protocol.update.ServerDeleteListener;
 import fr.akiramc.velocity.server.commands.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.net.InetSocketAddress;
 import java.util.ArrayList;
@@ -28,8 +30,12 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
+@Getter
+@Setter
 public class ServerHandler {
     private final VelocityEngine velocityEngine;
+
+    private final List<String> toSendDiscord = new ArrayList<>();
 
     public ServerHandler(VelocityEngine velocityEngine) {
         this.velocityEngine = velocityEngine;

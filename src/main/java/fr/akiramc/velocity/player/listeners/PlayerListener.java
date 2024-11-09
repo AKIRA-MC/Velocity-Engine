@@ -76,6 +76,14 @@ public class PlayerListener {
 
     @Subscribe
     public void onCommand(CommandExecuteEvent event) {
+        String discordTimeStamp = "<t:" + System.currentTimeMillis() / 1000 + ">";
+        String name = event.getCommandSource() instanceof Player player ? player.getUsername() : "Console";
+        String serverName = event.getCommandSource() instanceof Player player ? player.getCurrentServer().get().getServerInfo().getName() : null;
+
+        String serverDisplay = serverName == null ? "" : " (" + serverName + ")";
+        String fullCommand = discordTimeStamp + serverDisplay + " `" + name + "` a éxécuté la commande sur le serveur: `/" + event.getCommand() + "`";
+        velocityEngine.getServerHandler().getToSendDiscord().add(fullCommand);
+
         if (!(event.getCommandSource() instanceof Player player)) {
             return;
         }
