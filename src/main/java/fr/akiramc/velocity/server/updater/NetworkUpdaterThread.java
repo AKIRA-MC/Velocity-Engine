@@ -7,6 +7,7 @@ import fr.akiramc.shared.server.protocol.network.NetworkUpdatePacket;
 import fr.akiramc.velocity.VelocityEngine;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -32,8 +33,14 @@ public class NetworkUpdaterThread {
         velocityEngine.getClientAPI().getProtocolHandler().sendPacket(new NetworkUpdatePacket(networkPlayers));
 
         if (ticks % 10 == 0) {
-            String fullStr = String.join("\n", velocityEngine.getServerHandler().getToSendDiscord());
-            velocityEngine.getServerHandler().getToSendDiscord().clear();
+            List<String> toSendDiscord = velocityEngine.getServerHandler().getToSendDiscord();
+
+            if (toSendDiscord.isEmpty()) {
+                return;
+            }
+
+            String fullStr = String.join("\n", toSendDiscord);
+            toSendDiscord.clear();
 
             DiscordMessagePacket packet = new DiscordMessagePacket(Channel.LOGS_COMMANDS, fullStr);
             velocityEngine.getClientAPI().getProtocolHandler().sendPacket(packet);
