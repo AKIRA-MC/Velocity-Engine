@@ -59,7 +59,7 @@ public class PlayerListener {
         ClientAPI client = velocityEngine.getClientAPI();
 
         client.getConnectionHandler().checkIp(event.getPlayer().getUniqueId(), ip, result -> {
-            if (result.isVPN()) {
+            if (result.isProxy()) {
                 event.setResult(ResultedEvent.ComponentResult.denied(
                         Component.text("Les VPNs et Proxys ne sont pas autorisés sur le serveur.", NamedTextColor.RED)
                                 .append(Component.newline())

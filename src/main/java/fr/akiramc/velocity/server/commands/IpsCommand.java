@@ -28,7 +28,7 @@ public class IpsCommand {
             return;
         }
 
-        profile.setCurrentIP("$undefined");
+        profile.setNewIp("");
         velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
     }
 }

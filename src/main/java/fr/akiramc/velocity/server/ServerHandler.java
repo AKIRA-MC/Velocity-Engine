@@ -4,7 +4,6 @@ import com.hazelcast.map.IMap;
 import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.server.ServerInfo;
 import fr.akiramc.shared.ClientAPI;
-import fr.akiramc.shared.connection.ClientConnectionHandler;
 import fr.akiramc.shared.guild.ClientGuild;
 import fr.akiramc.shared.guild.ClientGuildHandler;
 import fr.akiramc.shared.mongo.MongoHandler;
@@ -21,6 +20,7 @@ import fr.akiramc.velocity.command.CommandHandler;
 import fr.akiramc.velocity.protocol.update.ServerCreateListener;
 import fr.akiramc.velocity.protocol.update.ServerDeleteListener;
 import fr.akiramc.velocity.server.commands.*;
+import fr.akiramc.velocity.server.disguise.VelocityDisguiseHandler;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -35,10 +35,13 @@ import java.util.concurrent.TimeUnit;
 public class ServerHandler {
     private final VelocityEngine velocityEngine;
 
+    private final VelocityDisguiseHandler disguiseHandler;
+
     private final List<String> toSendDiscord = new ArrayList<>();
 
     public ServerHandler(VelocityEngine velocityEngine) {
         this.velocityEngine = velocityEngine;
+        this.disguiseHandler = new VelocityDisguiseHandler(velocityEngine);
 
         this.loadProfiles();
         this.loadGuilds();
