@@ -14,6 +14,7 @@ import com.velocitypowered.api.event.proxy.ProxyPingEvent;
 import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.server.ServerPing;
+import com.velocitypowered.api.util.GameProfile;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.guild.ClientGuildHandler;
@@ -21,10 +22,13 @@ import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.disguise.ClientProfileDisguise;
 import fr.akiramc.shared.profile.modules.friend.ProfileFriend;
 import fr.akiramc.shared.profile.modules.rank.ProfileRanks;
 import fr.akiramc.shared.profile.modules.staff.ProfileStaff;
 import fr.akiramc.shared.profile.modules.twofactor.TwoFactorHandler;
+import fr.akiramc.shared.protocol.ProtocolHandler;
+import fr.akiramc.shared.protocol.impl.disguise.PlayerDisguisePacket;
 import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.server.bukkit.impl.uhc.UHCServerData;
@@ -33,6 +37,7 @@ import fr.akiramc.velocity.maintenance.MaintenanceHandler;
 import fr.akiramc.velocity.maintenance.MaintenanceType;
 import fr.akiramc.velocity.player.PlayerHandler;
 import fr.akiramc.velocity.util.CC;
+import fr.akiramc.velocity.util.ReflectionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import net.kyori.adventure.text.Component;
@@ -41,6 +46,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @RequiredArgsConstructor
 public class PlayerListener {
@@ -316,7 +322,7 @@ public class PlayerListener {
             staff.setStaff(false);
         }
 
-        /*ClientProfileDisguise profileDisguise = profile.getDisguise();
+        ClientProfileDisguise profileDisguise = profile.getDisguise();
         GameProfile gameProfile = player.getGameProfile();
         ReflectionUtils.setValue(gameProfile, true, "name", profile.getName());
         UUID oldUniqueId = profileDisguise.getUniqueId();
@@ -330,8 +336,8 @@ public class PlayerListener {
         profileHandler.saveProfile(profile);
 
         ProtocolHandler protocolHandler = API.getProtocolHandler();
-        //protocolHandler.sendPacket(new PlayerDisguisePacket(player.getUniqueId(), oldName, oldUniqueId, oldUniqueId, profileDisguise));
-        profileHandler.saveProfile(profile);*/
+        protocolHandler.sendPacket(new PlayerDisguisePacket(player.getUniqueId(), oldName, oldUniqueId, oldUniqueId, profileDisguise));
+        profileHandler.saveProfile(profile);
         /* disguise end */
 
         // the map is <Integer, UUID> so remove the entry with the player unique id

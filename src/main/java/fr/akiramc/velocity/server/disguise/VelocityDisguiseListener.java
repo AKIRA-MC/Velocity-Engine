@@ -3,6 +3,7 @@ package fr.akiramc.velocity.server.disguise;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.util.GameProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
+import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.protocol.IncomingPacketHandler;
 import fr.akiramc.shared.protocol.impl.disguise.DefaultPlayerDisguiseListener;
 import fr.akiramc.shared.protocol.impl.disguise.PlayerDisguisePacket;
@@ -28,8 +29,9 @@ public class VelocityDisguiseListener extends DefaultPlayerDisguiseListener {
             return;
         }
 
+        Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(player.getUniqueId());
         GameProfile gameProfile = player.getGameProfile();
-        String name = packet.getProfileDisguise().isDisguised() ? packet.getName() : gameProfile.getName();
+        String name = packet.getProfileDisguise().isDisguised() ? packet.getName() : profile.getName();
         ReflectionUtils.setValue(gameProfile, true, "name", name);
     }
 }
