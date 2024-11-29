@@ -137,7 +137,7 @@ public class DisguiseCommand {
         long randomPlaytime = 4 * 60 * 60 * 1000 + (long) (Math.random() * (2 * 24 * 60 * 60 * 1000 - 4 * 60 * 60 * 1000));
 
         protocolHandler.sendPacket(new PlayerDisguisePacket(sender.getUniqueId(), name, oldUniqueId, uniqueId, profileDisguise,
-                textureValue, textureSignature, firstConnection, randomPlaytime));
+                textureValue, textureSignature, firstConnection, randomPlaytime, false));
 
         sender.sendMessage(CC.prefix("Vous êtes désormais disguise en §a" + name + "§f.", CC.AKIRA_PREFIX));
         sender.sendMessage(CC.parseText(" §4⚠ §fVous devez §achanger §fde serveur pour actualiser votre §cskin§f de votre point de vue."));
@@ -157,7 +157,7 @@ public class DisguiseCommand {
         profileHandler.saveProfile(profile);
 
         ProtocolHandler protocolHandler = API.getProtocolHandler();
-        protocolHandler.sendPacket(new PlayerDisguisePacket(player.getUniqueId(), oldName, oldUniqueId, oldUniqueId, profileDisguise));
+        protocolHandler.sendPacket(new PlayerDisguisePacket(player.getUniqueId(), oldName, oldUniqueId, oldUniqueId, profileDisguise, false));
     }
 
     private static String formatUuidString(String uuidString) {

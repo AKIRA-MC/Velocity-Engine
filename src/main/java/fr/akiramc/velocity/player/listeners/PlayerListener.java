@@ -336,7 +336,7 @@ public class PlayerListener {
         profileHandler.saveProfile(profile);
 
         ProtocolHandler protocolHandler = API.getProtocolHandler();
-        protocolHandler.sendPacket(new PlayerDisguisePacket(player.getUniqueId(), oldName, oldUniqueId, oldUniqueId, profileDisguise));
+        protocolHandler.sendPacket(new PlayerDisguisePacket(player.getUniqueId(), oldName, oldUniqueId, oldUniqueId, profileDisguise, true));
         profileHandler.saveProfile(profile);
         /* disguise end */
 
