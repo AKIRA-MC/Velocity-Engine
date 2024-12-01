@@ -368,7 +368,7 @@ public class PlayerListener {
     public void onPreLogin(PreLoginEvent event) {
         ProtocolVersion protocolVersion = event.getConnection().getProtocolVersion();
 
-        if (protocolVersion.getProtocol() < 47 || protocolVersion.getProtocol() > MAX_VALUE) {
+        if (protocolVersion.getProtocol() < ProtocolVersion.MINECRAFT_1_7_2.getProtocol() || protocolVersion.getProtocol() > MAX_VALUE) {
             event.setResult(PreLoginEvent.PreLoginComponentResult.denied(velocityEngine.getMaintenanceHandler().getVersionMessage(MIN_VERSION, MAX_VERSION)));
         }
     }
