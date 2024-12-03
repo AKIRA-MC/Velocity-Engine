@@ -2,6 +2,7 @@ package fr.akiramc.velocity.command;
 
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
+import fr.akiramc.shared.mode.Mode;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.Command;
@@ -182,5 +183,6 @@ public class CommandHandler {
         registerType(new StringType(velocityEngine), String.class);
         registerType(new PlayerType(velocityEngine), Player.class);
         registerType(new RankType(velocityEngine), Rank.class);
+        registerType(new ModeType(velocityEngine), Mode.class);
     }
 }

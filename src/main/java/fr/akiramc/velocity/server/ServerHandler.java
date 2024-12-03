@@ -21,6 +21,7 @@ import fr.akiramc.velocity.protocol.update.ServerCreateListener;
 import fr.akiramc.velocity.protocol.update.ServerDeleteListener;
 import fr.akiramc.velocity.server.commands.*;
 import fr.akiramc.velocity.server.disguise.VelocityDisguiseHandler;
+import fr.akiramc.velocity.server.mode.VelocityModeHandler;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -36,12 +37,14 @@ public class ServerHandler {
     private final VelocityEngine velocityEngine;
 
     private final VelocityDisguiseHandler disguiseHandler;
+    private final VelocityModeHandler modeHandler;
 
     private final List<String> toSendDiscord = new ArrayList<>();
 
     public ServerHandler(VelocityEngine velocityEngine) {
         this.velocityEngine = velocityEngine;
         this.disguiseHandler = new VelocityDisguiseHandler(velocityEngine);
+        this.modeHandler = new VelocityModeHandler(velocityEngine);
 
         this.loadProfiles();
         this.loadGuilds();

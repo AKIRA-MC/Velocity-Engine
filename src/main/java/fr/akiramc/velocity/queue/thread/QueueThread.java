@@ -1,14 +1,13 @@
 package fr.akiramc.velocity.queue.thread;
 
 import fr.akiramc.shared.API;
-import fr.akiramc.shared.ClientAPI;
+import fr.akiramc.shared.mode.Mode;
+import fr.akiramc.shared.mode.impl.MiniGameMode;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.server.ClientServerHandler;
-import fr.akiramc.shared.server.bukkit.impl.game.GameServerData;
-import fr.akiramc.shared.server.bukkit.impl.game.MiniGameGameMode;
-import fr.akiramc.shared.server.bukkit.impl.game.MiniGameGameState;
-import fr.akiramc.shared.server.bukkit.impl.uhc.UHCServerData;
-import fr.akiramc.shared.server.bukkit.impl.uhc.UHCStatus;
+import fr.akiramc.shared.server.bukkit.impl.mode.ModeStatus;
+import fr.akiramc.shared.server.bukkit.impl.mode.game.GameServerData;
+import fr.akiramc.shared.server.bukkit.impl.mode.uhc.UHCServerData;
 import fr.akiramc.shared.server.bukkit.queue.QueueHandler;
 import fr.akiramc.shared.server.bukkit.queue.QueuePlayer;
 import fr.akiramc.shared.server.bukkit.queue.ServerQueue;
@@ -36,8 +35,10 @@ public class QueueThread {
         this.queueHandler = velocityEngine.getClientAPI().getQueueHandler();
         this.serverHandler = velocityEngine.getClientAPI().getServerHandler();
 
-        for (MiniGameGameMode gameMode : MiniGameGameMode.values()) {
-            queueHandler.addQueue(new ClientGameServerQueue(gameMode.getServiceName()));
+        for (Mode mode : API.getModeHandler().getModes()) {
+            if (mode instanceof MiniGameMode) {
+                queueHandler.addQueue(new ClientGameServerQueue(mode.getServiceName()));
+            }
         }
 
         serverHandler.getClientAPI().getExecutorService().scheduleAtFixedRate(this::run, 0, 550, TimeUnit.MILLISECONDS);
@@ -64,7 +65,7 @@ public class QueueThread {
 
                 clientQueue.setServerInCreation(true);
 
-                velocityEngine.getClientAPI().getServerHandler().createServer(clientQueue.getId(), false, true, true, (port, serverName) ->
+                velocityEngine.getClientAPI().getServerHandler().createServer(clientQueue.getId(), (port, serverName) ->
                         new Scheduler.Builder().asTimerTask(20L).addSupplierCanceller(() ->
                                 serverHandler.getServer(port) != null, () -> clientQueue.setServerInCreation(false)).run());
             }
@@ -75,7 +76,7 @@ public class QueueThread {
 
             String sendTo = null;
             for (GameServerData server : queue.getServers()) {
-                if (server.getGameState() != MiniGameGameState.WAITING && server.getGameState() != MiniGameGameState.STARTING) {
+                if (server.getStatus() != ModeStatus.WAITING && server.getStatus() != ModeStatus.STARTING) {
                     continue;
                 }
 
@@ -132,7 +133,7 @@ public class QueueThread {
                 continue;
             }
 
-            if ((server.getStatus() == UHCStatus.STARTING || server.getStatus() == UHCStatus.WAITING)
+            if ((server.getStatus() == ModeStatus.STARTING || server.getStatus() == ModeStatus.WAITING)
                     && server.getOnlinePlayers() >= server.getMaxPlayers()) {
                 continue;
             }
@@ -158,7 +159,12 @@ public class QueueThread {
         for (ServerQueue queue : queueHandler.getQueues(uuid)) {
             String group = queue.getId();
             if (queue instanceof GameServerQueue) {
-                group = MiniGameGameMode.getGameMode(group).getCustomName();
+                for (Mode mode : API.getModeHandler().getModes()) {
+                    if (mode.getServiceName().equals(group) && mode instanceof MiniGameMode) {
+                        group = mode.getName();
+                        break;
+                    }
+                }
             }
 
             int position = queue.getPosition(uuid);

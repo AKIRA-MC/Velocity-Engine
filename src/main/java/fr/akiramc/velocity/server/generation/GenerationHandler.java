@@ -30,6 +30,10 @@ public class GenerationHandler implements Runnable {
     }
 
     public void run() {
+        if (ClientAPI.DEV) {
+            return;
+        }
+
         Date date = new Date();
         int hours = date.getHours() + 2;
         boolean isGeneration = hours >= 2 && hours < 8;
@@ -69,14 +73,15 @@ public class GenerationHandler implements Runnable {
             ClientAPI clientAPI = velocityEngine.getClientAPI();
             if (normalFilesSize <= 250) {
                 for (int i = 0; i < 1; i++) {
-                    clientAPI.getServerHandler().createServer(GENERAL_TASK_NAME, true, true, true, (integer, s) ->
+                    clientAPI.getServerHandler()
+                            .createServer(GENERAL_TASK_NAME, (integer, s) ->
                             clientAPI.getLogger().info("General server created with id " + integer));
                 }
             }
 
             if (alternativeFilesSize <= 250) {
                 for (int i = 0; i < 1; i++) {
-                    clientAPI.getServerHandler().createServer(ALTERNATIVE_TASK_NAME, true, true, true, (integer, s) ->
+                    clientAPI.getServerHandler().createServer(ALTERNATIVE_TASK_NAME, (integer, s) ->
                             clientAPI.getLogger().info("Alternative server created with id " + integer));
                 }
             }
