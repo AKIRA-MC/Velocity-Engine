@@ -17,6 +17,7 @@ import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.server.ServerData;
 import fr.akiramc.shared.server.ServerType;
 import fr.akiramc.shared.server.bukkit.impl.mode.ModeServerData;
+import fr.akiramc.shared.server.bukkit.impl.mode.ModeStatus;
 import fr.akiramc.shared.util.TimeUtil;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.MainCommand;
@@ -37,8 +38,6 @@ import java.util.UUID;
 @MainCommand(names = "mode", displayName = "Mode", helpCommand = "help", weight = RankWeight.ADMIN)
 public class ModeCommand {
     private final VelocityEngine velocityEngine;
-
-
 
     @SubCommand(names = "list", weight = RankWeight.ADMIN)
     public void list(CommandSource commandSource) {
@@ -208,11 +207,28 @@ public class ModeCommand {
     public void toggleQueue(CommandSource sender, @Param(name = "mode") Mode mode) {
         mode.setQueue(!mode.isQueue());
         velocityEngine.getClientAPI().getModeHandler().updateMode(mode);
-        sender.sendMessage(CC.prefix("§fLe mode §e" + mode.getId() + "§f a été " + (mode.isQueue() ? "§aactivé" : "§cdésactivé") + "§f.", CC.AKIRA_PREFIX));
+
+        sender.sendMessage(CC.prefix("§fLes queues pour le mode §e" + mode.getId() + "§f ont été " + (mode.isQueue() ? "§aactivées" : "§cdésactivées") + "§f.", CC.AKIRA_PREFIX));
     }
 
     @SubCommand(names = "toggleprice", weight = RankWeight.ADMIN)
     public void togglePrice(CommandSource sender, @Param(name = "mode") Mode mode) {
+        boolean hasServer = false;
+
+        for (ServerData serverData : API.getServerHandler().getServers(ServerType.BUKKIT)) {
+            if (serverData instanceof ModeServerData modeServerData) {
+                if (modeServerData.getGameMode().equals(mode) && (modeServerData.getStatus() != ModeStatus.FINISHED && modeServerData.getStatus() != ModeStatus.PLAYING)) {
+                    hasServer = true;
+                    break;
+                }
+            }
+        }
+
+        if (hasServer) {
+            sender.sendMessage(CC.prefix("§cTu ne peux pas modifier le prix du mode §l" + mode.getId() + "§c tant qu'il y a un serveur en ligne.", CC.AKIRA_PREFIX));
+            return;
+        }
+
         mode.getPrice().setEnable(!mode.getPrice().isEnable());
         velocityEngine.getClientAPI().getModeHandler().updateMode(mode);
         sender.sendMessage(CC.prefix("§fLe prix pour le mode §e" + mode.getId() + "§f a été " + (mode.getPrice().isEnable() ? "§aactivé" : "§cdésactivé") + "§f.", CC.AKIRA_PREFIX));
@@ -227,6 +243,22 @@ public class ModeCommand {
 
     @SubCommand(names = "setprice", weight = RankWeight.ADMIN)
     public void setPrice(CommandSource sender, @Param(name = "mode") Mode mode, @Param(name = "price") int price) {
+        boolean hasServer = false;
+
+        for (ServerData serverData : API.getServerHandler().getServers(ServerType.BUKKIT)) {
+            if (serverData instanceof ModeServerData modeServerData) {
+                if (modeServerData.getGameMode().equals(mode) && (modeServerData.getStatus() != ModeStatus.FINISHED && modeServerData.getStatus() != ModeStatus.PLAYING)) {
+                    hasServer = true;
+                    break;
+                }
+            }
+        }
+
+        if (hasServer) {
+            sender.sendMessage(CC.prefix("§cTu ne peux pas modifier le prix du mode §l" + mode.getId() + "§c tant qu'il y a un serveur en ligne.", CC.AKIRA_PREFIX));
+            return;
+        }
+
         mode.getPrice().setPrice(price);
         velocityEngine.getClientAPI().getModeHandler().updateMode(mode);
         sender.sendMessage(CC.prefix("§fLe prix pour le mode §e" + mode.getId() + "§f a été défini à §e" + price + "§f.", CC.AKIRA_PREFIX));
@@ -346,6 +378,22 @@ public class ModeCommand {
             return;
         }
 
+        boolean hasServer = false;
+
+        for (ServerData serverData : API.getServerHandler().getServers(ServerType.BUKKIT)) {
+            if (serverData instanceof ModeServerData modeServerData) {
+                if (modeServerData.getGameMode().equals(mode) && (modeServerData.getStatus() != ModeStatus.FINISHED && modeServerData.getStatus() != ModeStatus.PLAYING)) {
+                    hasServer = true;
+                    break;
+                }
+            }
+        }
+
+        if (hasServer) {
+            sender.sendMessage(CC.prefix("§cTu ne peux pas modifier le type de prix du mode §l" + mode.getId() + "§c tant qu'il y a un serveur en ligne.", CC.AKIRA_PREFIX));
+            return;
+        }
+
         mode.getPrice().setType(priceType.getName());
         velocityEngine.getClientAPI().getModeHandler().updateMode(mode);
         sender.sendMessage(CC.prefix("§fLe type de prix pour le mode §e" + mode.getId() + "§f a été défini à §e" + type + "§f.", CC.AKIRA_PREFIX));
@@ -407,6 +455,24 @@ public class ModeCommand {
         UUID uuid = API.getProfileHandler().getUniqueId(name);
         if (uuid == null) {
             sender.sendMessage(CC.prefix("§cLe joueur §l" + name + "§c n'existe pas.", CC.AKIRA_PREFIX));
+            return;
+        }
+
+        boolean hasServer = false;
+
+        for (ServerData serverData : API.getServerHandler().getServers(ServerType.BUKKIT)) {
+            if (serverData instanceof ModeServerData modeServerData) {
+                if (modeServerData.getGameMode().equals(mode) &&
+                        (modeServerData.getStatus() != ModeStatus.FINISHED && modeServerData.getStatus() != ModeStatus.PLAYING) &&
+                        modeServerData.getHostUniqueId() != null && modeServerData.getHostUniqueId().equals(uuid)) {
+                    hasServer = true;
+                    break;
+                }
+            }
+        }
+
+        if (hasServer) {
+            sender.sendMessage(CC.prefix("§cTu ne peux pas supprimer l'hôte illimité du mode §l" + mode.getId() + "§c tant qu'il y a un serveur en ligne.", CC.AKIRA_PREFIX));
             return;
         }
 

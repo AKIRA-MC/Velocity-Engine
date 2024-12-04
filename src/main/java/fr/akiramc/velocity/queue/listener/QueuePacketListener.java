@@ -4,11 +4,9 @@ import fr.akiramc.shared.protocol.IncomingPacketHandler;
 import fr.akiramc.shared.protocol.PacketListener;
 import fr.akiramc.shared.server.bukkit.queue.ClientQueueHandler;
 import fr.akiramc.shared.server.bukkit.queue.ServerQueue;
+import fr.akiramc.shared.server.bukkit.queue.impl.ClientGameServerQueue;
 import fr.akiramc.shared.server.bukkit.queue.impl.ClientUHCServerQueue;
-import fr.akiramc.shared.server.protocol.queue.AddPlayerGameQueuePacket;
-import fr.akiramc.shared.server.protocol.queue.AddPlayerUHCQueuePacket;
-import fr.akiramc.shared.server.protocol.queue.QueueCreatePacket;
-import fr.akiramc.shared.server.protocol.queue.RemovePlayerQueuePacket;
+import fr.akiramc.shared.server.protocol.queue.*;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.util.CC;
 import lombok.RequiredArgsConstructor;
@@ -60,7 +58,12 @@ public class QueuePacketListener implements PacketListener {
     }
 
     @IncomingPacketHandler
-    public void onQueueCreate(QueueCreatePacket packet) {
+    public void onQueueCreate(CreateUHCQueuePacket packet) {
         queueHandler.addQueue(new ClientUHCServerQueue(packet.getServerId()));
+    }
+
+    @IncomingPacketHandler
+    public void onQueueCreate(CreateGameQueuePacket packet) {
+        queueHandler.addQueue(new ClientGameServerQueue(packet.getServerId(), false));
     }
 }
