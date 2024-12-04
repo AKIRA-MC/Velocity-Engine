@@ -42,7 +42,7 @@ public class VelocityModeListener extends DefaultModeListener {
             QueueHandler queueHandler = API.getQueueHandler();
 
             if (mode.isQueue() && queueHandler.getQueue(mode.getServiceName()) == null) {
-                queueHandler.addQueue(new ClientGameServerQueue(mode.getServiceName(), true));
+                queueHandler.addQueue(new ClientGameServerQueue(mode.getId(), mode.getServiceName(), true));
 
                 for (ServerData serverData : API.getServerHandler().getServers(ServerType.BUKKIT)) {
                     if (!(serverData instanceof ModeServerData modeServerData)) {
@@ -53,7 +53,7 @@ public class VelocityModeListener extends DefaultModeListener {
                         continue;
                     }
 
-                    queueHandler.addQueue(new ClientGameServerQueue(serverData.getId(), false));
+                    queueHandler.addQueue(new ClientGameServerQueue(mode.getId(), serverData.getId(), false));
                 }
             } else if (!mode.isQueue() && queueHandler.getQueue(mode.getServiceName()) != null) {
                 queueHandler.removeQueue(mode.getServiceName());
@@ -87,7 +87,7 @@ public class VelocityModeListener extends DefaultModeListener {
                 QueueHandler queueHandler = API.getQueueHandler();
 
                 if (mode.isQueue() && queueHandler.getQueue(serverData.getId()) == null) {
-                    queueHandler.addQueue(new ClientUHCServerQueue(serverData.getId()));
+                    queueHandler.addQueue(new ClientUHCServerQueue(mode.getId(), serverData.getId()));
                 } else if (!mode.isQueue() && queueHandler.getQueue(serverData.getId()) != null) {
                     queueHandler.removeQueue(serverData.getId());
                 }

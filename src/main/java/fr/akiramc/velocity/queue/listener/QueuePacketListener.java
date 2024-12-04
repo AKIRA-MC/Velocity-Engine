@@ -38,7 +38,7 @@ public class QueuePacketListener implements PacketListener {
         ServerQueue serverQueue = queueHandler.getQueue(packet.getServerId());
 
         if (serverQueue == null) {
-            serverQueue = new ClientUHCServerQueue(packet.getServerId());
+            serverQueue = new ClientUHCServerQueue("", packet.getServerId());
             queueHandler.addQueue(serverQueue);
         }
 
@@ -59,11 +59,11 @@ public class QueuePacketListener implements PacketListener {
 
     @IncomingPacketHandler
     public void onQueueCreate(CreateUHCQueuePacket packet) {
-        queueHandler.addQueue(new ClientUHCServerQueue(packet.getServerId()));
+        queueHandler.addQueue(new ClientUHCServerQueue(packet.getModeId(), packet.getServerId()));
     }
 
     @IncomingPacketHandler
     public void onQueueCreate(CreateGameQueuePacket packet) {
-        queueHandler.addQueue(new ClientGameServerQueue(packet.getServerId(), false));
+        queueHandler.addQueue(new ClientGameServerQueue(packet.getModeId(), packet.getServerId(), false));
     }
 }

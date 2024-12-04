@@ -35,7 +35,7 @@ public class QueueThread {
 
         for (Mode mode : API.getModeHandler().getModes()) {
             if (mode instanceof MiniGameMode) {
-                queueHandler.addQueue(new ClientGameServerQueue(mode.getServiceName(), true));
+                queueHandler.addQueue(new ClientGameServerQueue(mode.getId(), mode.getServiceName(), true));
             }
         }
 
