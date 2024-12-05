@@ -13,13 +13,26 @@ import fr.akiramc.shared.protocol.IncomingPacketHandler;
 import fr.akiramc.shared.server.ServerData;
 import fr.akiramc.shared.server.ServerType;
 import fr.akiramc.shared.server.bukkit.impl.mode.ModeServerData;
+import fr.akiramc.shared.server.bukkit.queue.ClientQueueHandler;
 import fr.akiramc.shared.server.bukkit.queue.QueueHandler;
+import fr.akiramc.shared.server.bukkit.queue.QueuePlayer;
+import fr.akiramc.shared.server.bukkit.queue.ServerQueue;
 import fr.akiramc.shared.server.bukkit.queue.impl.ClientGameServerQueue;
-import fr.akiramc.shared.server.bukkit.queue.impl.ClientUHCServerQueue;
+import fr.akiramc.shared.server.bukkit.queue.impl.GameServerQueue;
+import fr.akiramc.shared.server.bukkit.queue.impl.HostServerQueue;
+import fr.akiramc.shared.server.bukkit.queue.impl.ModeServerQueue;
+import fr.akiramc.velocity.VelocityEngine;
+import lombok.RequiredArgsConstructor;
+import net.kyori.adventure.text.Component;
+
+import java.util.UUID;
 
 public class VelocityModeListener extends DefaultModeListener {
-    public VelocityModeListener(ClientModeHandler modeHandler) {
+    private final VelocityEngine velocityEngine;
+
+    public VelocityModeListener(VelocityEngine velocityEngine, ClientModeHandler modeHandler) {
         super(modeHandler);
+        this.velocityEngine = velocityEngine;
     }
 
     @IncomingPacketHandler
@@ -27,8 +40,19 @@ public class VelocityModeListener extends DefaultModeListener {
     public void onRemove(ModeRemovePacket packet) {
         super.onRemove(packet);
 
-        API.getQueueHandler().removeQueue(packet.getMode().getServiceName());
-        API.getQueueHandler().removeQueue(packet.getMode().getServiceName());
+        ClientMode mode = packet.getMode();
+
+        QueueHandler queueHandler = API.getQueueHandler();
+
+        for (ServerQueue queue : queueHandler.getQueues()) {
+            if (!(queue instanceof ModeServerQueue modeServerQueue)) {
+                continue;
+            }
+
+            if (modeServerQueue.getModeId().equals(mode.getId())) {
+                queueHandler.removeQueue(queue.getId());
+            }
+        }
     }
 
     @IncomingPacketHandler
@@ -38,58 +62,31 @@ public class VelocityModeListener extends DefaultModeListener {
 
         ClientMode mode = packet.getMode();
 
-        if (mode instanceof ClientMiniGameMode) {
-            QueueHandler queueHandler = API.getQueueHandler();
+        ClientQueueHandler queueHandler = velocityEngine.getClientAPI().getQueueHandler();
+        GameServerQueue queue = queueHandler.getQueues().stream()
+                .filter(serverQueue -> serverQueue instanceof GameServerQueue gameServerQueue && gameServerQueue.getModeId().equals(mode.getId()))
+                .map(serverQueue -> (GameServerQueue) serverQueue)
+                .findFirst()
+                .orElse(null);
 
-            if (mode.isQueue() && queueHandler.getQueue(mode.getServiceName()) == null) {
-                queueHandler.addQueue(new ClientGameServerQueue(mode.getId(), mode.getServiceName(), true));
-
-                for (ServerData serverData : API.getServerHandler().getServers(ServerType.BUKKIT)) {
-                    if (!(serverData instanceof ModeServerData modeServerData)) {
-                        continue;
-                    }
-
-                    if (!modeServerData.getGameMode().equals(mode) || modeServerData.getHostUniqueId() == null) {
-                        continue;
-                    }
-
-                    queueHandler.addQueue(new ClientGameServerQueue(mode.getId(), serverData.getId(), false));
-                }
-            } else if (!mode.isQueue() && queueHandler.getQueue(mode.getServiceName()) != null) {
-                queueHandler.removeQueue(mode.getServiceName());
-
-                for (ServerData serverData : API.getServerHandler().getServers(ServerType.BUKKIT)) {
-                    if (!(serverData instanceof ModeServerData modeServerData)) {
-                        continue;
-                    }
-
-                    if (!modeServerData.getGameMode().equals(mode) || modeServerData.getHostUniqueId() == null) {
-                        continue;
-                    }
-
-                    queueHandler.removeQueue(serverData.getId());
-                }
-            }
-
-            return;
+        if (queue == null) {
+            queue = new ClientGameServerQueue(mode.getId(), mode.getServiceName());
+            queueHandler.addQueue(queue);
         }
 
-        if (mode instanceof ClientUHCMode) {
-            for (ServerData serverData : API.getServerHandler().getServers(ServerType.BUKKIT)) {
-                if (!(serverData instanceof ModeServerData modeServerData)) {
-                    continue;
+        for (ServerQueue serverQueue : queueHandler.getQueueMap().values()) {
+            if (!(serverQueue instanceof ModeServerQueue modeServerQueue)) {
+                continue;
+            }
+
+            if (mode.getId().equals(modeServerQueue.getModeId()) && !mode.isQueue()) {
+
+                if (serverQueue instanceof HostServerQueue) {
+                    queueHandler.removeQueue(serverQueue.getId());
                 }
 
-                if (!modeServerData.getGameMode().equals(mode) || modeServerData.getHostUniqueId() == null) {
-                    continue;
-                }
-
-                QueueHandler queueHandler = API.getQueueHandler();
-
-                if (mode.isQueue() && queueHandler.getQueue(serverData.getId()) == null) {
-                    queueHandler.addQueue(new ClientUHCServerQueue(mode.getId(), serverData.getId()));
-                } else if (!mode.isQueue() && queueHandler.getQueue(serverData.getId()) != null) {
-                    queueHandler.removeQueue(serverData.getId());
+                for (QueuePlayer queuePlayer : modeServerQueue.getPlayers()) {
+                    queue.removePlayer(queuePlayer.getUniqueId());
                 }
             }
         }

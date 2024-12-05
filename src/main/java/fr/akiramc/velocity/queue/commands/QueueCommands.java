@@ -2,7 +2,7 @@ package fr.akiramc.velocity.queue.commands;
 
 import com.velocitypowered.api.proxy.Player;
 import fr.akiramc.shared.server.bukkit.queue.impl.GameServerQueue;
-import fr.akiramc.shared.server.bukkit.queue.impl.UHCServerQueue;
+import fr.akiramc.shared.server.bukkit.queue.impl.HostServerQueue;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.Command;
 import fr.akiramc.velocity.util.CC;
@@ -12,16 +12,16 @@ import lombok.RequiredArgsConstructor;
 public class QueueCommands {
     private final VelocityEngine velocityEngine;
 
-    @Command(names = "leaveuhcqueue", description = "Quittez votre queue UHC")
+    @Command(names = "leavehostqueue", description = "Quittez votre queue Host")
     public void leaveUhc(Player player) {
-        UHCServerQueue uhcServerQueue = velocityEngine.getClientAPI().getQueueHandler().getUHCQueue(player.getUniqueId());
+        HostServerQueue hostServerQueue = velocityEngine.getClientAPI().getQueueHandler().getHostQueue(player.getUniqueId());
 
-        if (uhcServerQueue == null) {
-            player.sendMessage(CC.prefix("§cVous ne faites pas parti d'une file d'attente d'UHC.", CC.AKIRA_PREFIX));
+        if (hostServerQueue == null) {
+            player.sendMessage(CC.prefix("§cVous ne faites pas parti d'une file d'attente d'un Host.", CC.AKIRA_PREFIX));
             return;
         }
 
-        uhcServerQueue.removePlayer(player.getUniqueId());
+        hostServerQueue.removePlayer(player.getUniqueId());
         player.sendMessage(CC.prefix("§cVous avez quitté votre file d'attente d'UHC.", CC.AKIRA_PREFIX));
     }
 

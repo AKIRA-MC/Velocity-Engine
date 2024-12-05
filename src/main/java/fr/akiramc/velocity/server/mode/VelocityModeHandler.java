@@ -10,7 +10,7 @@ public class VelocityModeHandler {
     public VelocityModeHandler(VelocityEngine velocityEngine) {
         this.velocityEngine = velocityEngine;
 
-        VelocityModeListener modeListener = new VelocityModeListener(velocityEngine.getClientAPI().getModeHandler());
+        VelocityModeListener modeListener = new VelocityModeListener(velocityEngine, velocityEngine.getClientAPI().getModeHandler());
         velocityEngine.getClientAPI().getProtocolHandler().registerAdapter(ModeRemovePacket.class, modeListener);
         velocityEngine.getClientAPI().getProtocolHandler().registerAdapter(ModeUpdatePacket.class, modeListener);
 

@@ -3,7 +3,7 @@ package fr.akiramc.velocity.queue.listener;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import fr.akiramc.shared.server.bukkit.queue.QueueHandler;
-import fr.akiramc.shared.server.bukkit.queue.impl.UHCServerQueue;
+import fr.akiramc.shared.server.bukkit.queue.impl.HostServerQueue;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.scheduler.Scheduler;
 import lombok.RequiredArgsConstructor;
@@ -23,9 +23,9 @@ public class QueueListener {
             queueHandler.getGameQueue(player).removePlayer(player);
         }
 
-        if (queueHandler.getUHCQueue(player) != null) {
-            new Scheduler.Builder().asLaterTask(5 * 60 * 20L).addSupplierCanceller(() -> queueHandler.getUHCQueue(player) == null).asTask(() -> {
-                UHCServerQueue serverQueue = queueHandler.getUHCQueue(player);
+        if (queueHandler.getHostQueue(player) != null) {
+            new Scheduler.Builder().asLaterTask(5 * 60 * 20L).addSupplierCanceller(() -> queueHandler.getHostQueue(player) == null).asTask(() -> {
+                HostServerQueue serverQueue = queueHandler.getHostQueue(player);
 
                 if (serverQueue != null) {
                     serverQueue.removePlayer(player);

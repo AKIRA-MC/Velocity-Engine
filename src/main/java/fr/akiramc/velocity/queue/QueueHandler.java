@@ -3,7 +3,10 @@ package fr.akiramc.velocity.queue;
 import com.velocitypowered.api.event.EventManager;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.protocol.ProtocolHandler;
-import fr.akiramc.shared.server.protocol.queue.*;
+import fr.akiramc.shared.server.protocol.queue.AddPlayerGameQueuePacket;
+import fr.akiramc.shared.server.protocol.queue.AddPlayerHostQueuePacket;
+import fr.akiramc.shared.server.protocol.queue.CreateQueuePacket;
+import fr.akiramc.shared.server.protocol.queue.RemovePlayerQueuePacket;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.CommandHandler;
 import fr.akiramc.velocity.queue.commands.QueueCommands;
@@ -33,9 +36,8 @@ public class QueueHandler {
 
         QueuePacketListener queuePacketListener = new QueuePacketListener(velocityEngine, clientAPI.getQueueHandler());
         protocolHandler.registerAdapter(AddPlayerGameQueuePacket.class, queuePacketListener);
-        protocolHandler.registerAdapter(AddPlayerUHCQueuePacket.class, queuePacketListener);
-        protocolHandler.registerAdapter(CreateUHCQueuePacket.class, queuePacketListener);
-        protocolHandler.registerAdapter(CreateGameQueuePacket.class, queuePacketListener);
+        protocolHandler.registerAdapter(AddPlayerHostQueuePacket.class, queuePacketListener);
+        protocolHandler.registerAdapter(CreateQueuePacket.class, queuePacketListener);
         protocolHandler.registerAdapter(RemovePlayerQueuePacket.class, queuePacketListener);
     }
 
