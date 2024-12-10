@@ -68,12 +68,12 @@ public class MaintenanceHandler {
     public Component getVersionMessage(String minVersion, String maxVersion) {
         List<String> message = List.of(
                 "§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+",
-                " ",
+                "§e",
                 "§6§lAKIRA §7▎ §eCompatibilité",
-                " ",
+                "§e",
                 "§f[§a?§f] §fTa version n'est pas §ecomptatible",
                 "§f[§6☰§f] §fLe serveur supporte la §6" + minVersion + " §fà la §6" + maxVersion,
-                " ",
+                "§e",
                 "§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+"
         );
 
