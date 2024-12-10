@@ -87,7 +87,7 @@ public class ModerationCommands {
 
         ProfileDisguise disguise = profile.getDisguise();
         if (disguise.isDisguised()) {
-            sender.sendMessage(CC.prefix("§c" + target.getUsername() + " est disguise en " + disguise.getName(), CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.prefix("§3" + profile.getName() + "§b est disguise en §3" + disguise.getName(), CC.AKIRA_PREFIX));
         } else {
             sender.sendMessage(CC.prefix("§cCe joueur n'est pas disguise", CC.AKIRA_PREFIX));
         }
