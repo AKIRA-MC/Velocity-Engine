@@ -21,6 +21,7 @@ import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
+import java.util.List;
 import java.util.UUID;
 
 public class StaffHandler {
@@ -85,66 +86,56 @@ public class StaffHandler {
 
     public Component getBanComponent(UUID playerId, Punishment punishment) {
         String reason = !punishment.getPlayer().equals(playerId) ? "Account Grid Ban (" + punishment.getReason() + ")" : punishment.getReason();
+        boolean gridBan = !punishment.getPlayer().equals(playerId);
 
-        String executorName = punishment.getExecutor().getLeastSignificantBits() == 0L ? "Console" :
-                velocityEngine.getClientAPI().getProfileHandler().getUsername(punishment.getExecutor());
-        return Component.empty()
-                .append(Component.newline())
-                .append(Component.text("AKIRA NETWORK ", NamedTextColor.GOLD, TextDecoration.BOLD))
-                .append(Component.text("» ", NamedTextColor.DARK_GRAY))
-                .append(Component.text("Bannissement", NamedTextColor.RED))
-                .append(Component.newline())
-                .append(Component.newline())
-                .append(Component.text("» ", NamedTextColor.DARK_GRAY))
-                .append(Component.text("Raison : ", NamedTextColor.GRAY))
-                .append(Component.text(reason, NamedTextColor.RED))
-                .append(Component.newline())
-                .append(Component.text("» ", NamedTextColor.DARK_GRAY))
-                .append(Component.text("Durée : ", NamedTextColor.GRAY))
-                .append(Component.text(punishment.getDuration() == -1L ? "Permanent" :
-                        TimeUtil.compactedDuration(punishment.getDuration()), NamedTextColor.RED))
-                .append(Component.newline())
-                .append(Component.text("» ", NamedTextColor.DARK_GRAY))
-                .append(Component.text("Exécuté par : ", NamedTextColor.GRAY))
-                .append(Component.text(executorName, NamedTextColor.RED))
-                .append(Component.newline())
-                .append(Component.newline())
-                .append(Component.text("» ", NamedTextColor.DARK_GRAY))
-                .append(Component.text("Expire le : ", NamedTextColor.GRAY))
-                .append(Component.text(punishment.getExpirationDate() == -1L ? "Jamais" :
-                        TimeUtil.formatDate(punishment.getExpirationDate()), NamedTextColor.RED))
-                .append(Component.newline())
-                .append(Component.text("» ", NamedTextColor.DARK_GRAY))
-                .append(Component.text("Éxécuté le : ", NamedTextColor.GRAY))
-                .append(Component.text(TimeUtil.formatDate(punishment.getCreationTime()), NamedTextColor.RED))
-                .append(Component.newline())
-                .append(Component.newline())
-                .append(Component.text("Si vous pensez qu'il s'agit d'une ", NamedTextColor.WHITE))
-                .append(Component.text("erreur", NamedTextColor.RED))
-                .append(Component.text(",", NamedTextColor.WHITE))
-                .append(Component.newline())
-                .append(Component.text("veuillez contacter le support sur ", NamedTextColor.WHITE))
-                .append(Component.text("Discord", NamedTextColor.RED))
-                .append(Component.text(".", NamedTextColor.WHITE));
+        List<String> banMessage;
+        if (gridBan) {
+            banMessage = List.of(
+                    "§f§m+-------§c§m-------§4§m--------------§c§m-------§f§m-------+",
+                    "§f",
+                    "§c§lAKIRA Network",
+                    "§fTu ne peux pas te connecter car tu as partagé ton compte",
+                    "§fou utilisé le compte d'un autre joueur qui a été banni.",
+                    "§f",
+                    "§e§l» §fRaison: §bBan Evasion §7(§3" + reason + "§7) §e§l«",
+                    " ",
+                    "§7[§c?§7] §fIl s'agit d'une erreur ? Faites un ticket:",
+                    "§fdiscord.gg/akiramc",
+                    "§f",
+                    "§f§m+-------§c§m-------§4§m--------------§c§m-------§f§m-------+"
+            );
+        } else {
+            banMessage = List.of(
+                    "§f§m+-------§c§m-------§4§m--------------§c§m-------§f§m-------+",
+                    "§f",
+                    "§c§lAKIRA Network",
+                    "§fTu as été banni " + (punishment.getDuration() == -1L ? "définitivement" :
+                            "temporairement") + "...",
+                    "§f",
+                    "§e§l» §fRaison: §b" + reason + " §e§l«",
+                    punishment.getDuration() == -1 ? "§e§l» §fDurée: §bDéfinitive §e§l«" :
+                            "§e§l» §fExpiration: §b" + TimeUtil.formatDate(System.currentTimeMillis() + punishment.getDuration()) + " §e§l«",
+                    "§f",
+                    "§7[§c?§7] §fIl s'agit d'une erreur ? Faites une réclamation:",
+                    "§fdiscord.gg/akiramc",
+                    "§f",
+                    "§f§m+-------§c§m-------§4§m--------------§c§m-------§f§m-------+"
+            );
+        }
+        return CC.parseText(String.join("\n", banMessage));
     }
 
     public Component getKickComponent(Punishment punishment) {
-        String executorName = punishment.getExecutor().getLeastSignificantBits() == 0L ? "Console" :
-                velocityEngine.getClientAPI().getProfileHandler().getUsername(punishment.getExecutor());
-        return Component.empty()
-                .append(Component.newline())
-                .append(Component.text("AKIRA NETWORK ", NamedTextColor.GOLD, TextDecoration.BOLD))
-                .append(Component.text("» ", NamedTextColor.DARK_GRAY))
-                .append(Component.text("Kick", NamedTextColor.RED))
-                .append(Component.newline())
-                .append(Component.newline())
-                .append(Component.text("Vous avez été ", NamedTextColor.WHITE))
-                .append(Component.text("kick", NamedTextColor.RED))
-                .append(Component.text(" du serveur par ", NamedTextColor.WHITE))
-                .append(Component.text(executorName, NamedTextColor.RED))
-                .append(Component.newline())
-                .append(Component.text("pour la raison ", NamedTextColor.WHITE))
-                .append(Component.text(punishment.getReason(), NamedTextColor.RED))
-                .append(Component.text(".", NamedTextColor.WHITE));
+        List<String> kickMessage = List.of(
+                "§f§m+-------§c§m-------§4§m--------------§c§m-------§f§m-------+",
+                "§f",
+                "§c§lAKIRA Network",
+                "§fTu as été expulsé par un membre du staff...",
+                "§f",
+                "§e§l» §fRaison: §b" + punishment.getReason() + " §e§l«",
+                "§f",
+                "§f§m+-------§c§m-------§4§m--------------§c§m-------§f§m-------+"
+        );
+        return CC.parseText(String.join("\n", kickMessage));
     }
 }

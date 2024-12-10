@@ -124,13 +124,13 @@ public class MessageCommands {
 
                 player.sendMessage(CC.parseText("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+"));
                 player.sendMessage(Component.empty());
-                player.sendMessage(CC.parseText(" §6§lAKIRA §7▎ §cTu as été réduit au silence."));
+                player.sendMessage(CC.parseText(" §8» §c§lTu as été réduit au silence."));
                 player.sendMessage(Component.empty());
                 player.sendMessage(CC.parseText("  §7■ §cRaison: §7" + reason + "."));
                 player.sendMessage(CC.parseText("  §7■ §cDurée: §7" + TimeUtil.compactedDuration(muteExpirationDate - System.currentTimeMillis())));
                 player.sendMessage(Component.empty());
                 player.sendMessage(CC.parseText(" §f[§c?§f] §cIl s'agit d'une erreur ?"));
-                player.sendMessage(CC.parseText(" §f[§4☰§f] §cFais une réclamation sur notre §4Discord§c."));
+                player.sendMessage(CC.parseText(" §f[§4☰§f] §cFais une réclamation sur §4Discord§c."));
                 player.sendMessage(Component.empty());
                 player.sendMessage(CC.parseText("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+"));
                 return true;

@@ -43,7 +43,7 @@ public class MuteCommand {
         long duration = TimeUtil.getDuration(durationString);
         PunishmentHandler punishmentHandler = API.getPunishmentHandler();
 
-        if (duration == 0) {
+        if (duration <= 0) {
             source.sendMessage(CC.prefix("§cVeuillez rentrer une durée valide.", CC.AKIRA_PREFIX));
             return;
         }
@@ -82,7 +82,7 @@ public class MuteCommand {
                 ? API.getProfileHandler().getProfile(player.getUniqueId()).getRanks().getColor() + player.getUsername()
                 : "§cConsole";
         String punishedDisplay = profile.getRanks().getColor() + profile.getName();
-        Component message = CC.parseText(" §8» " + punishedDisplay + "§f a été §6mute §fpar " + punisherDisplay + "§f pour §6" +
+        Component message = CC.parseText(" §8» " + punishedDisplay + "§f a été §6mute §fpour §6" +
                 reason + " §fpour une durée " + (duration == -1 ? "§6permanente" : "§6" + TimeUtil.formattedDuration(duration)) + "§f.");
         velocityEngine.getServer().getPlayer(profile.getUniqueId()).ifPresent(player -> {
             VelocityPlayer velocityPlayer = velocityEngine.getPlayerHandler().getPlayer(player);

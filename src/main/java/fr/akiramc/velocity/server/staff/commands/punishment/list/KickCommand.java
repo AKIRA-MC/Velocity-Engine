@@ -70,7 +70,6 @@ public class KickCommand {
         Component message = CC.parseText(" §8» " + punishedDisplay + "§f a été §3kick §fpar " + punisherDisplay + "§f pour §3" + reason + "§f.");
 
         ServerConnection connection = target.getCurrentServer().orElse(null);
-        ServerInfo server = connection != null ? connection.getServerInfo() : null;
-        PunishmentCommands.broadcastToServer(message, server, velocityEngine);
+        PunishmentCommands.broadcastToServer(message, null, velocityEngine);
     }
 }

@@ -77,12 +77,9 @@ public class BanCommand {
         Punishment punishment = punishmentHandler.createPunishment(PunishmentType.BAN, profile.getUniqueId(), executor, reason, duration);
         punishmentHandler.addPunishment(punishment);
 
-        String punisherDisplay = source instanceof Player player
-                ? API.getProfileHandler().getProfile(player.getUniqueId()).getRanks().getColor() + player.getUsername()
-                : "§cConsole";
         String punishedDisplay = profile.getRanks().getColor() + profile.getName();
-        Component message = CC.parseText(" §8» " + punishedDisplay + "§f a été §cbanni §fpar " + punisherDisplay + "§f pour §c" +
-                reason + " §fpour une durée " + (duration == -1 ? "§cpermanente" : "§c" + TimeUtil.formattedDuration(duration)) + "§f.");
+        Component message = CC.parseText(" §8» " + punishedDisplay + "§f a été §cbanni §fpour §c" +
+                reason + " §fpour une durée " + (duration == -1 ? "§cpermanente" : "de §c" + TimeUtil.formattedDuration(duration)) + "§f.");
         velocityEngine.getServer().getPlayer(profile.getUniqueId()).ifPresent(player ->
                 player.disconnect(velocityEngine.getStaffHandler().getBanComponent(player.getUniqueId(), punishment)));
 

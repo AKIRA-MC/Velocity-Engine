@@ -70,19 +70,14 @@ public class WarnCommand {
                 .append(Component.text(" «", NamedTextColor.GRAY));
         Component subtitle = Component.text("Regardez votre chat", NamedTextColor.RED);
 
-        String punisherDisplay = source instanceof Player player
-                ? API.getProfileHandler().getProfile(player.getUniqueId()).getRanks().getColor() + player.getUsername()
-                : "§cConsole";
         String punishedDisplay = profile.getRanks().getColor() + profile.getName();
-        Component message = CC.parseText(" §8» " + punishedDisplay + "§f a été §bwarn §fpar " + punisherDisplay + "§f pour §b" + reason + "§f.");
+        Component message = CC.parseText(" §8» " + punishedDisplay + "§f a été §bwarn §fpour §b" + reason + "§f.");
         velocityEngine.getServer().getPlayer(profile.getUniqueId()).ifPresent(player -> {
             player.showTitle(Title.title(title, subtitle));
             // todo redo
             player.sendMessage(Component.empty()
                     .append(Component.text("Vous avez été ", NamedTextColor.WHITE))
                     .append(Component.text("warn ", NamedTextColor.RED))
-                    .append(Component.text("par ", NamedTextColor.WHITE))
-                    .append(Component.text(source instanceof Player player1 ? player1.getUsername() : "Console", NamedTextColor.RED))
                     .append(Component.text(" pour ", NamedTextColor.WHITE))
                     .append(Component.text(reason, NamedTextColor.RED))
                     .append(Component.text(".", NamedTextColor.WHITE)));
