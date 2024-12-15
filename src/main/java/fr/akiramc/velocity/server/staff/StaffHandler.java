@@ -85,7 +85,7 @@ public class StaffHandler {
     }
 
     public Component getBanComponent(UUID playerId, Punishment punishment) {
-        String reason = !punishment.getPlayer().equals(playerId) ? "Account Grid Ban (" + punishment.getReason() + ")" : punishment.getReason();
+        String reason = punishment.getReason();
         boolean gridBan = !punishment.getPlayer().equals(playerId);
 
         List<String> banMessage;
@@ -114,7 +114,7 @@ public class StaffHandler {
                     "§f",
                     "§e§l» §fRaison: §b" + reason + " §e§l«",
                     punishment.getDuration() == -1 ? "§e§l» §fDurée: §bDéfinitive §e§l«" :
-                            "§e§l» §fExpiration: §b" + TimeUtil.formatDate(System.currentTimeMillis() + punishment.getDuration()) + " §e§l«",
+                            "§e§l» §fExpiration: §b" + TimeUtil.formatDate(punishment.getCreationTime() + punishment.getDuration()) + " §e§l«",
                     "§f",
                     "§7[§c?§7] §fIl s'agit d'une erreur ? Faites une réclamation:",
                     "§fdiscord.gg/akiramc",
