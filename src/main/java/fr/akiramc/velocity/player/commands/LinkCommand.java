@@ -33,21 +33,6 @@ public class LinkCommand {
         player.sendMessage(CC.parseText("§aHashed ip is: §a" + HashUtils.hash(ip)));
     }
 
-    @Command(names = "unhaship", weight = 1000)
-    public void unhashIp(Player player, @Param(name = "hash") String hash) {
-        Set<String> allIps = velocityEngine.getClientAPI().getConnectionHandler().getCache().keySet();
-        player.sendMessage(CC.prefix("Parsing a total of §a" + allIps.size() + "§f ips...", CC.AKIRA_PREFIX));
-
-        for (String ip : allIps) {
-            if (HashUtils.hash(ip).equals(hash)) {
-                player.sendMessage(CC.prefix("§a" + ip, CC.AKIRA_PREFIX));
-                return;
-            }
-        }
-
-        player.sendMessage(CC.prefix("§cNo ip found for hash §a" + hash, CC.AKIRA_PREFIX));
-    }
-
     @Command(names = "linkallmatches", weight = RankWeight.ADMIN)
     public void linkAllMatches(Player player) {
         if (ClientAPI.DEV) {
