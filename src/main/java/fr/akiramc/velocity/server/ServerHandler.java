@@ -126,7 +126,6 @@ public class ServerHandler {
         CommandHandler commandHandler = velocityEngine.getCommandHandler();
 
         commandHandler.registerCommandWithSubCommands(new GrantCommand(velocityEngine));
-        commandHandler.registerCommandWithSubCommands(new AntiVPNCommand(velocityEngine));
         commandHandler.registerCommandWithSubCommands(new RankCommand(velocityEngine));
         commandHandler.registerCommandWithSubCommands(new CoinsCommand(velocityEngine));
         commandHandler.registerCommandWithSubCommands(new HostsCommand(velocityEngine));
