@@ -301,17 +301,15 @@ public class ModerationCommands {
 
     @Command(names = "sendall", weight = RankWeight.MOD)
     public void sendAll(CommandSource source, @Param(name = "from") String from, @Param(name = "to") String to) {
-        Player sender = (Player) source;
-
         Optional<RegisteredServer> fromServer = velocityEngine.getServer().getServer(from);
         if (fromServer.isEmpty()) {
-            sender.sendMessage(CC.prefix("§cLe serveur de départ n'existe pas", CC.AKIRA_PREFIX));
+            source.sendMessage(CC.prefix("§cLe serveur de départ n'existe pas", CC.AKIRA_PREFIX));
             return;
         }
 
         Optional<RegisteredServer> toServer = velocityEngine.getServer().getServer(to);
         if (toServer.isEmpty()) {
-            sender.sendMessage(CC.prefix("§cLe serveur d'arrivée n'existe pas", CC.AKIRA_PREFIX));
+            source.sendMessage(CC.prefix("§cLe serveur d'arrivée n'existe pas", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -323,7 +321,7 @@ public class ModerationCommands {
             allPlayer.createConnectionRequest(toServer.get()).fireAndForget();
         }
 
-        sender.sendMessage(CC.prefix("Vous avez envoyé tous les joueurs du serveur §6" + from + "§f sur le serveur §6" + to + "§f.", CC.AKIRA_PREFIX));
+        source.sendMessage(CC.prefix("Vous avez envoyé tous les joueurs du serveur §6" + from + "§f sur le serveur §6" + to + "§f.", CC.AKIRA_PREFIX));
     }
 
     @Command(names = {"staffchat", "sc"}, weight = RankWeight.MOD_TEST)
