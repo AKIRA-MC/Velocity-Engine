@@ -35,8 +35,8 @@ public class GenerationHandler implements Runnable {
         }
 
         Date date = new Date();
-        int hours = date.getHours() + 2;
-        boolean isGeneration = hours >= 2 && hours < 8;
+        int hours = date.getHours();
+        boolean isGeneration = hours >= 4 && hours < 8;
         CloudServiceProvider cloudServiceProvider = InjectionLayer.ext().instance(CloudServiceProvider.class);
 
         if (isGeneration) {
