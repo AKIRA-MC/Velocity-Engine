@@ -31,6 +31,7 @@ import fr.akiramc.shared.protocol.ProtocolHandler;
 import fr.akiramc.shared.protocol.impl.disguise.PlayerDisguisePacket;
 import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.Rank;
+import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.server.bukkit.impl.mode.uhc.UHCServerData;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.maintenance.MaintenanceHandler;
@@ -58,27 +59,6 @@ public class PlayerListener {
     public static final String MAX_VERSION = "1.18.x";
 
     private final VelocityEngine velocityEngine;
-
-    @Subscribe(order = PostOrder.LAST)
-    public void onPreLogin(LoginEvent event, Continuation continuation) {
-        String ip = event.getPlayer().getRemoteAddress().getAddress().getHostAddress();
-        ClientAPI client = velocityEngine.getClientAPI();
-
-        client.getConnectionHandler().checkIp(event.getPlayer().getUniqueId(), ip, result -> {
-            if (result.isProxy()) {
-                event.setResult(ResultedEvent.ComponentResult.denied(
-                        Component.text("Les VPNs et Proxys ne sont pas autorisés sur le serveur.", NamedTextColor.RED)
-                                .append(Component.newline())
-                                .append(Component.text("Veuillez désactiver votre VPN ou Proxy et réessayer.", NamedTextColor.GRAY))
-                                .append(Component.newline())
-                                .append(Component.newline())
-                                .append(Component.text("Si vous pensez qu'il s'agit d'une erreur, veuillez contactez le support sur " +
-                                        "https://discord.akiramc.fr.", NamedTextColor.GRAY))
-                ));
-            }
-            continuation.resume();
-        });
-    }
 
     @Subscribe
     public void onCommand(CommandExecuteEvent event) {
