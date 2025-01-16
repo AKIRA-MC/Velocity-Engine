@@ -37,7 +37,7 @@ public class StaffBroadcastListener implements PacketListener {
         for (Player allPlayer : velocityEngine.getServer().getAllPlayers()) {
             Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(allPlayer.getUniqueId());
 
-            if (profile.getRanks().hasPermission(power)) {
+            if (profile.getRanks().hasPermission(power) && profile.getStaff().isStaff()) {
                 allPlayer.sendMessage(component);
             }
         }
