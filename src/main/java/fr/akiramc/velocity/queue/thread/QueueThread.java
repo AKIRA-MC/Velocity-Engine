@@ -81,7 +81,7 @@ public class QueueThread {
                     continue;
                 }
 
-                if (server.getOnlinePlayers() >= server.getMaxPlayers() || server.getHostUniqueId() == null) {
+                if (server.getOnlinePlayers() >= server.getMaxPlayers() || server.isPrivateServer()) {
                     continue;
                 }
 
