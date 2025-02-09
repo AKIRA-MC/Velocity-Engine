@@ -29,7 +29,7 @@ public class WarnCommand {
     private final VelocityEngine velocityEngine;
 
     @Command(names = "warn", weight = RankWeight.MOD_TEST)
-    public void warnPlayer(CommandSource source, @Param(name = "joueur") Player target, @Param(name = "raison", wildcard = true) String reason) {
+    public void warnPlayer(CommandSource source, @Param(name = "joueur") String playerName, @Param(name = "raison", wildcard = true) String reason) {
         if (source instanceof Player player) {
             Profile playerProfile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!playerProfile.getRanks().isModerator()) {
@@ -40,9 +40,9 @@ public class WarnCommand {
 
         PunishmentHandler punishmentHandler = API.getPunishmentHandler();
 
-        Profile profile = API.getProfileHandler().loadProfile(target.getUniqueId());
+        Profile profile = API.getProfileHandler().loadProfile(playerName);
         if (profile == null) {
-            source.sendMessage(CC.prefix("§cLe joueur §4" + target.getUsername() + " §cn'existe pas.", CC.AKIRA_PREFIX));
+            source.sendMessage(CC.prefix("§cLe joueur §4" + playerName + " §cn'existe pas.", CC.AKIRA_PREFIX));
             return;
         }
 
