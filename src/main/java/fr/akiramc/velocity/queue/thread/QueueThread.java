@@ -66,9 +66,9 @@ public class QueueThread {
 
                 clientQueue.setServerInCreation(true);
 
-                velocityEngine.getClientAPI().getServerHandler().createServer(clientQueue.getId(), Map.of("mode-id", queue.getModeId().toLowerCase()), (port, serverName) ->
-                        new Scheduler.Builder().asTimerTask(20L).addSupplierCanceller(() ->
-                                serverHandler.getServer(port) != null, () -> clientQueue.setServerInCreation(false)).run());
+                velocityEngine.getClientAPI().getServerHandler().createServer(clientQueue.getId(), Map.of("mode-id", queue.getModeId().toLowerCase()),
+                        (host, port, serverName) -> new Scheduler.Builder().asTimerTask(20L).addSupplierCanceller(() ->
+                                serverHandler.getServer(host, port) != null, () -> clientQueue.setServerInCreation(false)).run());
             }
 
             if (queue.getPlayers().isEmpty()) {

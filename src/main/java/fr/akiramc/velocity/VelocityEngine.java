@@ -56,8 +56,8 @@ public class VelocityEngine {
     public VelocityEngine(ProxyServer server, Logger logger) {
         instance = this;
 
-        API.setImplementation(this.clientAPI = new ClientAPI(InetAddress.getLoopbackAddress().getHostAddress(),
-                server.getBoundAddress().getPort(), logger));
+        String velocityIP = server.getBoundAddress().getAddress().getHostAddress();
+        API.setImplementation(this.clientAPI = new ClientAPI(velocityIP, server.getBoundAddress().getPort(), logger));
 
         this.server = server;
         this.logger = logger;
