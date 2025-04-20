@@ -8,7 +8,6 @@ import fr.akiramc.shared.match.impl.ClientMatchUHC;
 import fr.akiramc.shared.match.profile.defaults.MatchUHCProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.profile.modules.match.ProfileMatch;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.util.HashUtils;
 import fr.akiramc.velocity.VelocityEngine;
@@ -21,8 +20,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 
 import java.util.List;
-import java.util.Set;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @RequiredArgsConstructor
 public class LinkCommand {
@@ -31,40 +28,6 @@ public class LinkCommand {
     @Command(names = "haship", weight = RankWeight.ADMIN)
     public void hashIp(Player player, @Param(name = "ip") String ip) {
         player.sendMessage(CC.parseText("§aHashed ip is: §a" + HashUtils.hash(ip)));
-    }
-
-    @Command(names = "linkallmatches", weight = RankWeight.ADMIN)
-    public void linkAllMatches(Player player) {
-        if (ClientAPI.DEV) {
-            player.sendMessage(CC.parseText("§cThis command is only available in dev mode."));
-            return;
-        }
-
-        API.getExecutorService().execute(() -> {
-            AtomicInteger i = new AtomicInteger();
-            AtomicInteger j = new AtomicInteger();
-            velocityEngine.getClientAPI().getMongoHandler().getMatchCollection().findMatches().doOnError(Throwable::printStackTrace).subscribe(clientMatchData -> {
-                ClientMatch match = clientMatchData.getMatch();
-                if (match instanceof ClientMatchUHC<?, ?> matchUHC) {
-                    for (MatchUHCProfile profiles : matchUHC.getProfiles()) {
-                        Profile profile = velocityEngine.getClientAPI().getProfileHandler().loadProfile(profiles.getUniqueId());
-                        if (profile == null) {
-                            continue;
-                        }
-
-                        ProfileMatch profileMatch = profile.getMatch();
-                        if (!profileMatch.getMatchIds().contains(clientMatchData.getId())) {
-                            System.out.println("Adding match " + clientMatchData.getId() + " to " + profile.getName());
-                            profile.getMatch().addMatchId(clientMatchData.getId());
-                            velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
-                            j.getAndIncrement();
-                        }
-                    }
-                    i.getAndIncrement();
-                }
-            }, Throwable::printStackTrace, () -> player.sendMessage(CC.parseText("Inserted " + i + " matches. Updated " + j + " profiles.")));
-            player.sendMessage(CC.parseText("§aStarting to insert matches..."));
-        });
     }
 
     @Command(names = "unlink")
