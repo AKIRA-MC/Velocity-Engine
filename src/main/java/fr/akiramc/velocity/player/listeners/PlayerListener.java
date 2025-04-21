@@ -111,7 +111,7 @@ public class PlayerListener {
             profile.setLastSeen(System.currentTimeMillis());
             if (!profile.getName().equals(player.getUsername())) {
                 profile.setName(player.getUsername());
-                profileHandler.getUuidToNameCache().putAsync(player.getUniqueId(), player.getUsername().toLowerCase());
+                profileHandler.getUuidToNameCache().putAsync(player.getUniqueId(), player.getUsername());
                 profileHandler.getNameToUUIDCache().putAsync(player.getUsername().toLowerCase(), player.getUniqueId());
             }
             if (profile.setNewIp(player.getRemoteAddress().getAddress().getHostAddress())) {
