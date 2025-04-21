@@ -20,7 +20,6 @@ import fr.akiramc.velocity.server.ServerHandler;
 import fr.akiramc.velocity.server.generation.GenerationHandler;
 import fr.akiramc.velocity.server.staff.StaffHandler;
 import fr.akiramc.velocity.server.updater.BroadcastThread;
-import fr.akiramc.velocity.server.updater.MuteUpdaterThread;
 import fr.akiramc.velocity.server.updater.NetworkUpdaterThread;
 import fr.akiramc.velocity.util.concurrent.CombinedExecutor;
 import lombok.Getter;
@@ -76,7 +75,6 @@ public class VelocityEngine {
         this.queueHandler = new QueueHandler(this);
 
         new NetworkUpdaterThread(this);
-        new MuteUpdaterThread(this);
         new BroadcastThread(this);
 
         this.queueThread = new QueueThread(this);

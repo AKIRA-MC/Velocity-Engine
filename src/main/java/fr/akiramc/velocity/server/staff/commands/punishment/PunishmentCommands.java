@@ -3,22 +3,10 @@ package fr.akiramc.velocity.server.staff.commands.punishment;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.server.ServerInfo;
 import fr.akiramc.velocity.VelocityEngine;
-import fr.akiramc.velocity.command.CommandHandler;
-import fr.akiramc.velocity.server.staff.commands.punishment.list.BanCommand;
-import fr.akiramc.velocity.server.staff.commands.punishment.list.KickCommand;
-import fr.akiramc.velocity.server.staff.commands.punishment.list.MuteCommand;
-import fr.akiramc.velocity.server.staff.commands.punishment.list.WarnCommand;
 import fr.akiramc.velocity.util.CC;
 import net.kyori.adventure.text.Component;
 
 public class PunishmentCommands {
-    public static void registerCommands(VelocityEngine velocityEngine, CommandHandler commandHandler) {
-        commandHandler.registerCommands(new BanCommand(velocityEngine));
-        commandHandler.registerCommands(new MuteCommand(velocityEngine));
-        commandHandler.registerCommands(new KickCommand(velocityEngine));
-        commandHandler.registerCommands(new WarnCommand(velocityEngine));
-    }
-
     public static void broadcastToServer(Component banMessage, ServerInfo server, VelocityEngine velocityEngine) {
         for (Player allPlayer : velocityEngine.getServer().getAllPlayers()) {
             ServerInfo allPlayerServer = allPlayer.getCurrentServer().isPresent() ? allPlayer.getCurrentServer().get().getServerInfo() : null;

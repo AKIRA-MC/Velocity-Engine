@@ -2,9 +2,12 @@ package fr.akiramc.velocity.server.staff;
 
 import com.velocitypowered.api.proxy.Player;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.alts.protocol.ProfileAltAddPacket;
+import fr.akiramc.shared.profile.modules.alts.protocol.ProfileAltRemovePacket;
 import fr.akiramc.shared.protocol.ProtocolHandler;
 import fr.akiramc.shared.protocol.impl.staff.StaffBroadcastPacket;
 import fr.akiramc.shared.punishment.Punishment;
+import fr.akiramc.shared.punishment.protocol.*;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.util.TimeUtil;
 import fr.akiramc.velocity.VelocityEngine;
@@ -12,8 +15,9 @@ import fr.akiramc.velocity.command.CommandHandler;
 import fr.akiramc.velocity.protocol.staff.StaffBroadcastListener;
 import fr.akiramc.velocity.server.commands.IpsCommand;
 import fr.akiramc.velocity.server.staff.commands.moderation.ModerationCommands;
-import fr.akiramc.velocity.server.staff.commands.punishment.PunishmentCommands;
+import fr.akiramc.velocity.server.staff.commands.punishment.VelocityPunishmentListener;
 import fr.akiramc.velocity.util.CC;
+import fr.akiramc.velocity.util.StringUtil;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -33,10 +37,17 @@ public class StaffHandler {
         CommandHandler commandHandler = velocityEngine.getCommandHandler();
         commandHandler.registerCommands(new IpsCommand(velocityEngine));
         commandHandler.registerCommands(new ModerationCommands(velocityEngine));
-        PunishmentCommands.registerCommands(velocityEngine, commandHandler);
 
         ProtocolHandler protocolHandler = velocityEngine.getClientAPI().getProtocolHandler();
         protocolHandler.registerAdapter(StaffBroadcastPacket.class, new StaffBroadcastListener(velocityEngine));
+
+        VelocityPunishmentListener punishmentListener = new VelocityPunishmentListener(velocityEngine, this);
+        protocolHandler.registerAdapter(PunishmentAddPacket.class, punishmentListener);
+        protocolHandler.registerAdapter(PunishmentUpdatePacket.class, punishmentListener);
+        protocolHandler.registerAdapter(PunishmentRemovePacket.class, punishmentListener);
+
+        protocolHandler.registerAdapter(ProfileAltRemovePacket.class, punishmentListener);
+        protocolHandler.registerAdapter(ProfileAltAddPacket.class, punishmentListener);
     }
 
     public void chat(Player player, String message) {
@@ -137,5 +148,46 @@ public class StaffHandler {
                 "§f§m+-------§c§m-------§4§m--------------§c§m-------§f§m-------+"
         );
         return CC.parseText(String.join("\n", kickMessage));
+    }
+
+    public Component getMuteComponent(UUID playerId, Punishment punishment) {
+        String reason = punishment.getReason();
+        boolean gridMute = !punishment.getPlayer().equals(playerId);
+
+        List<String> muteMessages;
+        if (gridMute) {
+            muteMessages = List.of(
+                    "§f§m+-------§c§m-------§4§m--------------§c§m-------§f§m-------+",
+                    "§f",
+                    StringUtil.defaultCenter("§c§lAKIRA Network"),
+                    StringUtil.defaultCenter("§fTu ne peux pas communiquer car tu as partagé ton compte"),
+                    StringUtil.defaultCenter("§fou utilisé le compte d'un autre joueur qui a été mute."),
+                    "§f",
+                    StringUtil.defaultCenter("§e§l» §fRaison: §bMute Evasion §7(§3" + reason + "§7) §e§l«"),
+                    " ",
+                    StringUtil.defaultCenter("§7[§c?§7] §fIl s'agit d'une erreur ? Faites un ticket:"),
+                    StringUtil.defaultCenter("§cdiscord.gg/akiramc"),
+                    "§f",
+                    "§f§m+-------§c§m-------§4§m--------------§c§m-------§f§m-------+"
+            );
+        } else {
+            muteMessages = List.of(
+                    "§f§m+-------§c§m-------§4§m--------------§c§m-------§f§m-------+",
+                    "§f",
+                    StringUtil.defaultCenter("§c§lAKIRA Network"),
+                    StringUtil.defaultCenter("§fTu as été mute " + (punishment.getDuration() == -1L ? "définitivement" :
+                            "temporairement") + "..."),
+                    "§f",
+                    StringUtil.defaultCenter("§e§l» §fRaison: §b" + reason + " §e§l«"),
+                    StringUtil.defaultCenter(punishment.getDuration() == -1 ? "§e§l» §fDurée: §bDéfinitive §e§l«" :
+                            "§e§l» §fExpiration: §b" + TimeUtil.formatDate(punishment.getCreationTime() + punishment.getDuration()) + " §e§l«"),
+                    "§f",
+                    StringUtil.defaultCenter("§7[§c?§7] §fIl s'agit d'une erreur ? Faites une réclamation:"),
+                    StringUtil.defaultCenter("§cdiscord.gg/akiramc"),
+                    "§f",
+                    "§f§m+-------§c§m-------§4§m--------------§c§m-------§f§m-------+"
+            );
+        }
+        return CC.parseText(String.join("\n", muteMessages));
     }
 }

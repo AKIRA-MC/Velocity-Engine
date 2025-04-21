@@ -9,7 +9,6 @@ import fr.akiramc.velocity.command.CommandHandler;
 import fr.akiramc.velocity.player.commands.*;
 import fr.akiramc.velocity.player.listeners.PermissionListener;
 import fr.akiramc.velocity.player.listeners.PlayerListener;
-import fr.akiramc.velocity.player.listeners.PunishmentListener;
 import fr.akiramc.velocity.protocol.send.SendPlayerListener;
 import lombok.Getter;
 
@@ -34,7 +33,6 @@ public class PlayerHandler {
 
         EventManager eventManager = velocityEngine.getServer().getEventManager();
         eventManager.register(velocityEngine, new PlayerListener(velocityEngine));
-        eventManager.register(velocityEngine, new PunishmentListener(velocityEngine));
         eventManager.register(velocityEngine, new PermissionListener(velocityEngine));
 
         ProtocolHandler protocolHandler = velocityEngine.getClientAPI().getProtocolHandler();
@@ -42,11 +40,11 @@ public class PlayerHandler {
     }
 
     public VelocityPlayer getPlayer(Player player) {
-        if (!players.containsKey(player.getUniqueId())) {
-            players.put(player.getUniqueId(), new VelocityPlayer(player));
-        }
+        return players.computeIfAbsent(player.getUniqueId(), _ -> new VelocityPlayer(velocityEngine, player));
+    }
 
-        return players.get(player.getUniqueId());
+    public VelocityPlayer getPlayer(UUID uniqueId) {
+        return players.get(uniqueId);
     }
 
     public void unregisterPlayer(Player player) {

@@ -1,6 +1,7 @@
 package fr.akiramc.velocity.server.staff.commands.moderation;
 
 import com.velocitypowered.api.command.CommandSource;
+import com.velocitypowered.api.proxy.ConnectionRequestBuilder;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ServerConnection;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
@@ -288,15 +289,19 @@ public class ModerationCommands {
 
     @Command(names = "send", weight = RankWeight.MOD_TEST)
     public void send(CommandSource source, @Param(name = "joueur") Player target, @Param(name = "serveur") String serverName) {
-        Player sender = (Player) source;
-
         Optional<RegisteredServer> server = velocityEngine.getServer().getServer(serverName);
         if (server.isEmpty()) {
-            sender.sendMessage(CC.prefix("§cCe serveur n'existe pas", CC.AKIRA_PREFIX));
+            source.sendMessage(CC.prefix("§cCe serveur n'existe pas", CC.AKIRA_PREFIX));
             return;
         }
 
-        target.createConnectionRequest(server.get()).fireAndForget();
+        ConnectionRequestBuilder.Result result = target.createConnectionRequest(server.get()).connect().join();
+        if (result.isSuccessful()) {
+            source.sendMessage(CC.prefix("§a" + target.getUsername() + " §fà bien été envoyé sur le server §b" + serverName + "§f.", CC.AKIRA_PREFIX));
+        } else {
+            source.sendMessage(CC.prefix("§cUne erreur est survenue lors de l'envoie de §c§l" + target.getUsername() + " §cpour la raison §c§l" +
+                    result.getStatus() + "§c.", CC.AKIRA_PREFIX));
+        }
     }
 
     @Command(names = "sendall", weight = RankWeight.MOD)
@@ -313,15 +318,13 @@ public class ModerationCommands {
             return;
         }
 
-        for (Player allPlayer : velocityEngine.getServer().getAllPlayers()) {
-            if (allPlayer.getCurrentServer().isEmpty() || !allPlayer.getCurrentServer().get().getServerInfo().getName().equalsIgnoreCase(from)) {
-                continue;
-            }
-
+        Collection<Player> allPlayers = fromServer.get().getPlayersConnected();
+        int connectedPlayers = allPlayers.size();
+        for (Player allPlayer : allPlayers) {
             allPlayer.createConnectionRequest(toServer.get()).fireAndForget();
         }
 
-        source.sendMessage(CC.prefix("Vous avez envoyé tous les joueurs du serveur §6" + from + "§f sur le serveur §6" + to + "§f.", CC.AKIRA_PREFIX));
+        source.sendMessage(CC.prefix("Vous avez envoyé §a" + connectedPlayers + "§f joueurs du serveur §6" + from + "§f sur le serveur §6" + to + "§f.", CC.AKIRA_PREFIX));
     }
 
     @Command(names = {"staffchat", "sc"}, weight = RankWeight.MOD_TEST)

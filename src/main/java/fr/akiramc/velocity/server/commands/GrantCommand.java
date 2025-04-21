@@ -37,6 +37,11 @@ public class GrantCommand {
                 source.sendMessage(CC.parseText("§cVous ne pouvez pas ajouter un grade supérieur au votre."));
                 return;
             }
+
+            if (playerRank.getWeight() < 1000 && rank.getId().equals("anticheat")) {
+                source.sendMessage(CC.parseText("§cVous ne pouvez pas ajouter le grade " + rank.getName() + "."));
+                return;
+            }
         }
 
         ProfileHandler profileHandler = API.getProfileHandler();
@@ -85,6 +90,12 @@ public class GrantCommand {
                 Rank playerRank = API.getProfileHandler().getProfile(player.getUniqueId()).getRanks().getActiveGrant().getRank();
                 if (profileGrant.getRank().getWeight() >= playerRank.getWeight()) {
                     source.sendMessage(CC.parseText("§cVous ne pouvez pas supprimer un grade supérieur au votre."));
+                    return;
+                }
+
+                Rank rank = profileGrant.getRank();
+                if (playerRank.getWeight() < 1000 && rank.getId().equals("anticheat")) {
+                    source.sendMessage(CC.parseText("§cVous ne pouvez pas supprimer le grade " + rank.getName() + "."));
                     return;
                 }
             }

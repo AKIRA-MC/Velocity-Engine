@@ -228,18 +228,6 @@ public class PlayerListener {
             } else if (requests > 0) {
                 player.sendMessage(CC.parseText("§7▎ §7(§a❤§7) §fTu as §a" + requests + " demande" + (requests == 1 ? "" : "s") + "§f d'ami."));
             }
-
-            long warns = API.getPunishmentHandler().getPunishments(profile.getUniqueId())
-                    .stream()
-                    .filter(punishment -> punishment.getPlayer().equals(profile.getUniqueId()))
-                    .filter(punishment -> !punishment.isValid())
-                    .filter(punishment -> punishment.getType() == PunishmentType.WARN)
-                    .count();
-
-            if (warns > 0) {
-                player.sendMessage(CC.parseText("§7▎ §7(§4⚠§7) §fTu as §c" + warns + " avertissement" + (warns == 1 ? "" : "s") + "§f actif" +
-                        (warns == 1 ? "" : "s") + "."));
-            }
         });
     }
 

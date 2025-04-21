@@ -67,7 +67,7 @@ public class QueueThread {
                 clientQueue.setServerInCreation(true);
 
                 velocityEngine.getClientAPI().getServerHandler().createServer(clientQueue.getId(), Map.of("mode-id", queue.getModeId().toLowerCase()),
-                        (host, port, serverName) -> new Scheduler.Builder().asTimerTask(20L).addSupplierCanceller(() ->
+                        (host, port, _) -> new Scheduler.Builder().asTimerTask(20L).addSupplierCanceller(() ->
                                 serverHandler.getServer(host, port) != null, () -> clientQueue.setServerInCreation(false)).run());
             }
 

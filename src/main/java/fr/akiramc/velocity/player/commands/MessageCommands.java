@@ -4,8 +4,10 @@ import com.velocitypowered.api.proxy.Player;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.modules.settings.MessagesSettings;
+import fr.akiramc.shared.punishment.Punishment;
+import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.Rank;
-import fr.akiramc.shared.util.TimeUtil;
+import fr.akiramc.shared.server.bukkit.BukkitServerType;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.Command;
 import fr.akiramc.velocity.command.annotations.Param;
@@ -113,26 +115,10 @@ public class MessageCommands {
 
         if (!playerProfile.getFriends().isFriend(targetProfile.getUniqueId())) {
             VelocityPlayer velocityPlayer = velocityEngine.getPlayerHandler().getPlayer(player);
+            Punishment punishment = velocityPlayer.getPunishment(BukkitServerType.ALL, PunishmentType.MUTE);
 
-            long muteExpirationDate = velocityPlayer.getExpirationDate();
-            String reason = velocityPlayer.getReason();
-            if (reason != null && muteExpirationDate != -1L) {
-                if (System.currentTimeMillis() >= muteExpirationDate) {
-                    velocityPlayer.removeMute();
-                    return false;
-                }
-
-                player.sendMessage(CC.parseText("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+"));
-                player.sendMessage(Component.empty());
-                player.sendMessage(CC.parseText(" §8» §c§lTu as été réduit au silence."));
-                player.sendMessage(Component.empty());
-                player.sendMessage(CC.parseText("  §7■ §cRaison: §7" + reason + "."));
-                player.sendMessage(CC.parseText("  §7■ §cDurée: §7" + TimeUtil.compactedDuration(muteExpirationDate - System.currentTimeMillis())));
-                player.sendMessage(Component.empty());
-                player.sendMessage(CC.parseText(" §f[§c?§f] §cIl s'agit d'une erreur ?"));
-                player.sendMessage(CC.parseText(" §f[§4☰§f] §cFais une réclamation sur §4Discord§c."));
-                player.sendMessage(Component.empty());
-                player.sendMessage(CC.parseText("§7§m+-------§c§m-------§4§m--------------§c§m-------§7§m-------+"));
+            if (punishment != null) {
+                player.sendMessage(velocityEngine.getStaffHandler().getMuteComponent(player.getUniqueId(), punishment));
                 return true;
             }
         }
