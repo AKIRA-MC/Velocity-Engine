@@ -9,6 +9,7 @@ import fr.akiramc.shared.protocol.impl.staff.StaffBroadcastPacket;
 import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.punishment.protocol.*;
 import fr.akiramc.shared.rank.Rank;
+import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.util.TimeUtil;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.CommandHandler;
@@ -189,5 +190,15 @@ public class StaffHandler {
             );
         }
         return CC.parseText(String.join("\n", muteMessages));
+    }
+
+    public void sendStaffMessage(Component message, int power) {
+        for (Player allPlayer : velocityEngine.getServer().getAllPlayers()) {
+            Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(allPlayer.getUniqueId());
+
+            if (profile.getRanks().hasPermission(power) && profile.getStaff().isStaff()) {
+                allPlayer.sendMessage(message);
+            }
+        }
     }
 }

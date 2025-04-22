@@ -32,6 +32,7 @@ import fr.akiramc.shared.protocol.impl.disguise.PlayerDisguisePacket;
 import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.rank.RankWeight;
+import fr.akiramc.shared.screenshare.ScreenShare;
 import fr.akiramc.shared.server.bukkit.impl.mode.uhc.UHCServerData;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.maintenance.MaintenanceHandler;
@@ -172,6 +173,12 @@ public class PlayerListener {
                             .append(Component.text("Vous pouvez acheter un grade sur la boutique pour bypass la limite " +
                                     "https://store.akiramc.fr", NamedTextColor.RED))
             ));
+        }
+
+        ScreenShare screenShare = API.getScreenShareHandler().getScreenShare(player.getUniqueId());
+        if (screenShare != null) {
+            Component message = CC.prefix("§cLe joueur §4" + player.getUsername() + " §cfait partie de la liste des joueurs à SS.", CC.STAFF_PREFIX);
+            velocityEngine.getStaffHandler().sendStaffMessage(message, RankWeight.MOD);
         }
     }
 
