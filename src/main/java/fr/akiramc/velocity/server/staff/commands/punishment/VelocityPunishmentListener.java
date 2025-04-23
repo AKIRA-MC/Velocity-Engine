@@ -103,7 +103,7 @@ public class VelocityPunishmentListener implements PacketListener {
 
     @IncomingPacketHandler
     public void onRemoveAlt(ProfileAltRemovePacket packet) {
-        List<UUID> uuids = new ArrayList<>(List.of(packet.getUniqueId(), packet.getAltUniqueId()));
+        Set<UUID> uuids = Set.of(packet.getUniqueId(), packet.getAltUniqueId());
 
         for (UUID uuid : uuids) {
             VelocityPlayer velocityPlayer = velocityEngine.getPlayerHandler().getPlayer(uuid);
@@ -111,7 +111,7 @@ public class VelocityPunishmentListener implements PacketListener {
                 continue;
             }
 
-            velocityPlayer.removeAltPunishment(uuid);
+            velocityPlayer.removeAltPunishment(uuids);
         }
     }
 

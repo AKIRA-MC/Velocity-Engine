@@ -143,7 +143,7 @@ public class VelocityPlayer {
         }).orElse(null);
     }
 
-    public void removeAltPunishment(UUID uuid) {
+    public void removeAltPunishment(Set<UUID> uuids) {
         List<List<Punishment>> punishmentList = punishments.values().stream().toList();
 
         if (punishmentList.isEmpty()) {
@@ -151,7 +151,7 @@ public class VelocityPlayer {
         }
 
         for (List<Punishment> punishmentCollection : punishmentList) {
-            punishmentCollection.removeIf(p -> !p.getPlayer().equals(uuid));
+            punishmentCollection.removeIf(p -> uuids.contains(p.getPlayer()) && !p.getPlayer().equals(player.getUniqueId()));
         }
     }
 }
