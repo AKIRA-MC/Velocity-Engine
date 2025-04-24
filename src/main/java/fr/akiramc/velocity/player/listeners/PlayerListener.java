@@ -1,6 +1,5 @@
 package fr.akiramc.velocity.player.listeners;
 
-import com.velocitypowered.api.event.Continuation;
 import com.velocitypowered.api.event.PostOrder;
 import com.velocitypowered.api.event.ResultedEvent;
 import com.velocitypowered.api.event.Subscribe;
@@ -22,6 +21,7 @@ import fr.akiramc.shared.guild.Guild;
 import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.coins.ProfileCoins;
 import fr.akiramc.shared.profile.modules.disguise.ClientProfileDisguise;
 import fr.akiramc.shared.profile.modules.friend.ProfileFriend;
 import fr.akiramc.shared.profile.modules.rank.ProfileRanks;
@@ -29,11 +29,11 @@ import fr.akiramc.shared.profile.modules.staff.ProfileStaff;
 import fr.akiramc.shared.profile.modules.twofactor.TwoFactorHandler;
 import fr.akiramc.shared.protocol.ProtocolHandler;
 import fr.akiramc.shared.protocol.impl.disguise.PlayerDisguisePacket;
-import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.screenshare.ScreenShare;
 import fr.akiramc.shared.server.bukkit.impl.mode.uhc.UHCServerData;
+import fr.akiramc.shared.util.TimeUtil;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.maintenance.MaintenanceHandler;
 import fr.akiramc.velocity.maintenance.MaintenanceType;
@@ -44,11 +44,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.apache.commons.lang3.tuple.Pair;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.time.Month;
+import java.util.*;
 
 @RequiredArgsConstructor
 public class PlayerListener {
@@ -58,6 +57,8 @@ public class PlayerListener {
             .orElse(0);
     public static final String MIN_VERSION = "1.8.x";
     public static final String MAX_VERSION = "1.18.x";
+
+    private static final int DAILY_COINS = 20;
 
     private final VelocityEngine velocityEngine;
 
@@ -110,6 +111,16 @@ public class PlayerListener {
             profileHandler.getOnlineProfilesMap().put(profile.getUniqueId(), profile);
 
             long timeMillis = System.currentTimeMillis();
+
+            if (profile.getLastLogin() != -1) {
+                Pair<Integer, Month> currentDayWithMonth = TimeUtil.parseDayWithMonth(timeMillis);
+                Pair<Integer, Month> lastDayWithMonth = TimeUtil.parseDayWithMonth(profile.getLastLogin());
+
+                if (!currentDayWithMonth.equals(lastDayWithMonth)) {
+                    ProfileCoins coins = profile.getCoins();
+                    coins.addCoins(DAILY_COINS, true);
+                }
+            }
 
             profile.setLastLogin(timeMillis);
             profile.setLastSeen(timeMillis);
