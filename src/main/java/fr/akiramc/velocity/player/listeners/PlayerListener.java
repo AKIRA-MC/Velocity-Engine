@@ -113,8 +113,8 @@ public class PlayerListener {
             long timeMillis = System.currentTimeMillis();
 
             if (profile.getLastLogin() != -1) {
-                Pair<Integer, Month> currentDayWithMonth = TimeUtil.parseDayWithMonth(timeMillis);
-                Pair<Integer, Month> lastDayWithMonth = TimeUtil.parseDayWithMonth(profile.getLastLogin());
+                Pair<Integer, Month> currentDayWithMonth = TimeUtil.convertMillisToDateParts(timeMillis);
+                Pair<Integer, Month> lastDayWithMonth = TimeUtil.convertMillisToDateParts(profile.getLastLogin());
 
                 if (!currentDayWithMonth.equals(lastDayWithMonth)) {
                     ProfileCoins coins = profile.getCoins();
