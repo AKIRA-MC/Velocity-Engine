@@ -109,7 +109,10 @@ public class PlayerListener {
             profile = profileHandler.loadProfile(player.getUniqueId());
             profileHandler.getOnlineProfilesMap().put(profile.getUniqueId(), profile);
 
-            profile.setLastSeen(System.currentTimeMillis());
+            long timeMillis = System.currentTimeMillis();
+
+            profile.setLastLogin(timeMillis);
+            profile.setLastSeen(timeMillis);
             if (!profile.getName().equals(player.getUsername())) {
                 profile.setName(player.getUsername());
                 profileHandler.getUuidToNameCache().putAsync(player.getUniqueId(), player.getUsername());
@@ -158,7 +161,7 @@ public class PlayerListener {
             return;
         }
 
-        if (maintenanceHandler.getMaintenanceType() == MaintenanceType.RANK && !ranks.hasPermission(maintenanceHandler.getRank().getWeight()) && profile.getAsHosts() <= 0) {
+        if (maintenanceHandler.getMaintenanceType() == MaintenanceType.RANK && !ranks.hasPermission(maintenanceHandler.getRank().getWeight())) {
             this.setResult(event);
         }
 
@@ -173,12 +176,6 @@ public class PlayerListener {
                             .append(Component.text("Vous pouvez acheter un grade sur la boutique pour bypass la limite " +
                                     "https://store.akiramc.fr", NamedTextColor.RED))
             ));
-        }
-
-        ScreenShare screenShare = API.getScreenShareHandler().getScreenShare(player.getUniqueId());
-        if (screenShare != null) {
-            Component message = CC.prefix("§cLe joueur §4" + player.getUsername() + " §cfait partie de la liste des joueurs à SS.", CC.STAFF_PREFIX);
-            velocityEngine.getStaffHandler().sendStaffMessage(message, RankWeight.MOD);
         }
     }
 
@@ -234,6 +231,12 @@ public class PlayerListener {
                 player.sendMessage(CC.parseText("§7▎ §7(§a❤§7) §fTu as §d" + onlinePlayers + " ami" + (onlinePlayers == 1 ? "" : "s") + "§f en ligne."));
             } else if (requests > 0) {
                 player.sendMessage(CC.parseText("§7▎ §7(§a❤§7) §fTu as §a" + requests + " demande" + (requests == 1 ? "" : "s") + "§f d'ami."));
+            }
+
+            ScreenShare screenShare = API.getScreenShareHandler().getScreenShare(player.getUniqueId());
+            if (screenShare != null) {
+                Component message = CC.prefix("§cLe joueur §4" + player.getUsername() + " §cfait partie de la liste des joueurs à SS.", CC.STAFF_PREFIX);
+                velocityEngine.getStaffHandler().sendStaffMessage(message, RankWeight.MOD);
             }
         });
     }

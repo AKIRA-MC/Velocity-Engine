@@ -129,7 +129,6 @@ public class ServerHandler {
         commandHandler.registerCommandWithSubCommands(new RankCommand(velocityEngine));
         commandHandler.registerCommandWithSubCommands(new CoinsCommand(velocityEngine));
         commandHandler.registerCommandWithSubCommands(new HostsCommand(velocityEngine));
-        commandHandler.registerCommandWithSubCommands(new PrestigeCommand(velocityEngine));
 
     }
 
