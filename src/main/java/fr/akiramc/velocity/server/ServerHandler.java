@@ -9,6 +9,7 @@ import fr.akiramc.shared.guild.ClientGuildHandler;
 import fr.akiramc.shared.mongo.MongoHandler;
 import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
+import fr.akiramc.shared.profile.practice.name.ProfileNameColor;
 import fr.akiramc.shared.protocol.ProtocolHandler;
 import fr.akiramc.shared.punishment.ClientPunishment;
 import fr.akiramc.shared.punishment.ClientPunishmentHandler;
@@ -19,7 +20,10 @@ import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.CommandHandler;
 import fr.akiramc.velocity.protocol.update.ServerCreateListener;
 import fr.akiramc.velocity.protocol.update.ServerDeleteListener;
-import fr.akiramc.velocity.server.commands.*;
+import fr.akiramc.velocity.server.commands.CoinsCommand;
+import fr.akiramc.velocity.server.commands.GrantCommand;
+import fr.akiramc.velocity.server.commands.HostsCommand;
+import fr.akiramc.velocity.server.commands.RankCommand;
 import fr.akiramc.velocity.server.disguise.VelocityDisguiseHandler;
 import fr.akiramc.velocity.server.mode.VelocityModeHandler;
 import lombok.Getter;
@@ -47,6 +51,7 @@ public class ServerHandler {
         this.modeHandler = new VelocityModeHandler(velocityEngine);
 
         this.loadProfiles();
+        this.loadNameColors();
         this.loadGuilds();
         this.loadPunishments();
 
@@ -69,6 +74,7 @@ public class ServerHandler {
         profileHandler.getNameToTextureCache().clear();
         profileHandler.getDiscordToUUIDCache().clear();
 
+        long start = System.currentTimeMillis();
         mongoHandler.getProfileCollection().findAll(ClientProfile.class).subscribe(profile -> {
             String name = profile.getName();
             UUID uuid = profile.getUniqueId();
@@ -87,7 +93,16 @@ public class ServerHandler {
             if (lastSeen > System.currentTimeMillis() - (48 * 60 * 60 * 1000)) {
                 profileHandler.getPlayersCache().put(uuid, profile);
             }
-        });
+        }, Throwable::printStackTrace, () -> System.out.println("Took " + (System.currentTimeMillis() - start) + "ms to load all the profiles"));
+    }
+
+    private void loadNameColors() {
+        ClientAPI clientAPI = velocityEngine.getClientAPI();
+        ClientProfileHandler profileHandler = clientAPI.getProfileHandler();
+
+        profileHandler.getProfileColors().clear();
+        profileHandler.getNameColorCollection().findAll(ProfileNameColor.class).subscribe(profileNameColor ->
+                profileHandler.getProfileColors().put(profileNameColor.getUniqueId(), profileNameColor.getColor()));
     }
 
     private void loadGuilds() {

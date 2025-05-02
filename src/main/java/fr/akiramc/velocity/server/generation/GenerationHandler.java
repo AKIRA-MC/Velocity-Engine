@@ -15,7 +15,7 @@ public class GenerationHandler implements Runnable {
     public static final String NORMAL_MAP_IDENTIFIER = "normal";
     public static final String ALTERNATIVE_MAP_IDENTIFIER = "alternative";
 
-    private static final String ROOT_FOLDER = "/home/Infrastructure/Supervisor/Saves";
+    private static final String ROOT_FOLDER = "/home/Infrastructure/Saves";
     public static final String STORAGE_FOLDER = ROOT_FOLDER + FILE_SEPARATOR + "worlds";
 
     public static final String GENERAL_TASK_NAME = "Generation-Default";
