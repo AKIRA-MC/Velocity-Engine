@@ -324,8 +324,10 @@ public class PlayerListener {
         profileDisguise.setTextureSignature(profile.getTextureSignature());
         profileHandler.saveProfile(profile);
 
-        ProtocolHandler protocolHandler = API.getProtocolHandler();
-        protocolHandler.sendPacket(new PlayerDisguisePacket(player.getUniqueId(), oldName, oldUniqueId, oldUniqueId, profileDisguise, true));
+        if (event.getLoginStatus() == DisconnectEvent.LoginStatus.SUCCESSFUL_LOGIN) {
+            ProtocolHandler protocolHandler = API.getProtocolHandler();
+            protocolHandler.sendPacket(new PlayerDisguisePacket(player.getUniqueId(), oldName, oldUniqueId, oldUniqueId, profileDisguise, true));
+        }
         profileHandler.saveProfile(profile);
         /* disguise end */
 
