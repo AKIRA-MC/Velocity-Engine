@@ -10,16 +10,11 @@ import fr.akiramc.shared.mongo.MongoHandler;
 import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.practice.name.ProfileNameColor;
-import fr.akiramc.shared.protocol.ProtocolHandler;
 import fr.akiramc.shared.punishment.ClientPunishment;
 import fr.akiramc.shared.punishment.ClientPunishmentHandler;
 import fr.akiramc.shared.server.ClientServerData;
-import fr.akiramc.shared.server.protocol.update.ServerCreatePacket;
-import fr.akiramc.shared.server.protocol.update.ServerDeletePacket;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.CommandHandler;
-import fr.akiramc.velocity.protocol.update.ServerCreateListener;
-import fr.akiramc.velocity.protocol.update.ServerDeleteListener;
 import fr.akiramc.velocity.server.commands.CoinsCommand;
 import fr.akiramc.velocity.server.commands.GrantCommand;
 import fr.akiramc.velocity.server.commands.HostsCommand;
@@ -56,7 +51,6 @@ public class ServerHandler {
         this.loadPunishments();
 
         this.registerCommands();
-        this.registerPackets();
         this.registerDefaultServers();
     }
 
@@ -145,14 +139,6 @@ public class ServerHandler {
         commandHandler.registerCommandWithSubCommands(new CoinsCommand(velocityEngine));
         commandHandler.registerCommandWithSubCommands(new HostsCommand(velocityEngine));
 
-    }
-
-    private void registerPackets() {
-        ProtocolHandler protocolHandler = velocityEngine.getClientAPI().getProtocolHandler();
-        ClientAPI clientAPI = velocityEngine.getClientAPI();
-
-        protocolHandler.registerAdapter(ServerCreatePacket.class, new ServerCreateListener(velocityEngine));
-        protocolHandler.registerAdapter(ServerDeletePacket.class, new ServerDeleteListener(clientAPI.getServerHandler(), velocityEngine));
     }
 
     private void registerDefaultServers() {
