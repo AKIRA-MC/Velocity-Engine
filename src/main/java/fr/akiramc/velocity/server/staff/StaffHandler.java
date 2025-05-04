@@ -1,22 +1,19 @@
 package fr.akiramc.velocity.server.staff;
 
 import com.velocitypowered.api.proxy.Player;
+import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.profile.modules.alts.protocol.ProfileAltAddPacket;
-import fr.akiramc.shared.profile.modules.alts.protocol.ProfileAltRemovePacket;
 import fr.akiramc.shared.protocol.ProtocolHandler;
 import fr.akiramc.shared.protocol.impl.staff.StaffBroadcastPacket;
 import fr.akiramc.shared.punishment.Punishment;
-import fr.akiramc.shared.punishment.protocol.*;
 import fr.akiramc.shared.rank.Rank;
-import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.util.TimeUtil;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.CommandHandler;
 import fr.akiramc.velocity.protocol.staff.StaffBroadcastListener;
 import fr.akiramc.velocity.server.commands.IpsCommand;
 import fr.akiramc.velocity.server.staff.commands.moderation.ModerationCommands;
-import fr.akiramc.velocity.server.staff.commands.punishment.VelocityPunishmentListener;
+import fr.akiramc.velocity.server.staff.commands.punishment.PunishmentListener;
 import fr.akiramc.velocity.util.CC;
 import fr.akiramc.velocity.util.StringUtil;
 import net.kyori.adventure.text.Component;
@@ -42,13 +39,8 @@ public class StaffHandler {
         ProtocolHandler protocolHandler = velocityEngine.getClientAPI().getProtocolHandler();
         protocolHandler.registerAdapter(StaffBroadcastPacket.class, new StaffBroadcastListener(velocityEngine));
 
-        VelocityPunishmentListener punishmentListener = new VelocityPunishmentListener(velocityEngine, this);
-        protocolHandler.registerAdapter(PunishmentAddPacket.class, punishmentListener);
-        protocolHandler.registerAdapter(PunishmentUpdatePacket.class, punishmentListener);
-        protocolHandler.registerAdapter(PunishmentRemovePacket.class, punishmentListener);
-
-        protocolHandler.registerAdapter(ProfileAltRemovePacket.class, punishmentListener);
-        protocolHandler.registerAdapter(ProfileAltAddPacket.class, punishmentListener);
+        PunishmentListener punishmentListener = new PunishmentListener(velocityEngine, this);
+        API.getEventHandler().registerEvents(punishmentListener);
     }
 
     public void chat(Player player, String message) {
