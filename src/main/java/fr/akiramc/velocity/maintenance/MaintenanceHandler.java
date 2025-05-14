@@ -50,6 +50,20 @@ public class MaintenanceHandler {
         return CC.parseText(String.join("\n", message.toArray(new String[0])));
     }
 
+    public Component getLinkMessage(int code) {
+        List<String> message = List.of(
+                "§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+",
+                "§f",
+                "§6§lAKIRA §7▎ §eLink code",
+                "§f",
+                "§f[§6?§f] §fCode: §6" + code,
+                "§f",
+                "§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+"
+        );
+
+        return CC.parseText(String.join("\n", message.toArray(new String[0])));
+    }
+
     public Component getServerFullMessage() {
         List<String> message = List.of(
                 "§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+",

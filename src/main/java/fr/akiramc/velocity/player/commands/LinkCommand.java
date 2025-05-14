@@ -74,12 +74,6 @@ public class LinkCommand {
             return;
         }
 
-        if (velocityEngine.getClientAPI().getProfileHandler().hasCode(profile.getUniqueId())) {
-            player.sendMessage(CC.prefix("§cTu possèdes déjà un code de liage. Pour le réinitialiser, il te suffit de te " +
-                    "déconnecter et de te reconnecter.", CC.AKIRA_PREFIX));
-            return;
-        }
-
         int code = (int) (Math.random() * 1000000);
         velocityEngine.getClientAPI().getProfileHandler().getDiscordCodeToUUIDCache().putAsync(code, profile.getUniqueId());
 

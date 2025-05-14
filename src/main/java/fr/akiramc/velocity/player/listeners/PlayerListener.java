@@ -46,6 +46,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.apache.commons.lang3.tuple.Pair;
 
+import java.net.InetSocketAddress;
 import java.time.Month;
 import java.util.*;
 
@@ -155,6 +156,14 @@ public class PlayerListener {
             }
         } else {
             profile = profileHandler.createProfile(player.getUniqueId(), player.getUsername(), true, player.getRemoteAddress().getAddress().getHostAddress());
+        }
+
+        Optional<String> virtualHostString = player.getVirtualHost().map(InetSocketAddress::getHostString);
+        if (virtualHostString.isPresent() && virtualHostString.get().startsWith("link.") && (profile.getDiscordId() == null || profile.getDiscordId().isEmpty())) {
+            int code = (int) (Math.random() * 1000000);
+            velocityEngine.getClientAPI().getProfileHandler().getDiscordCodeToUUIDCache().putAsync(code, profile.getUniqueId());
+            event.setResult(ResultedEvent.ComponentResult.denied(velocityEngine.getMaintenanceHandler().getLinkMessage(code)));
+            return;
         }
 
         ProfileRanks ranks = profile.getRanks();
@@ -332,10 +341,12 @@ public class PlayerListener {
         /* disguise end */
 
         // the map is <Integer, UUID> so remove the entry with the player unique id
-        if (profileHandler.hasCode(player.getUniqueId())) {
-            profileHandler.getDiscordCodeToUUIDCache().entrySet().stream()
-                    .filter(entry -> entry.getValue().equals(player.getUniqueId()))
-                    .findFirst().ifPresent(codeEntry -> profileHandler.getDiscordCodeToUUIDCache().remove(codeEntry.getKey()));
+        if (event.getLoginStatus() != DisconnectEvent.LoginStatus.CANCELLED_BY_PROXY) {
+            if (profileHandler.hasCode(player.getUniqueId())) {
+                profileHandler.getDiscordCodeToUUIDCache().entrySet().stream()
+                        .filter(entry -> entry.getValue().equals(player.getUniqueId()))
+                        .findFirst().ifPresent(codeEntry -> profileHandler.getDiscordCodeToUUIDCache().remove(codeEntry.getKey()));
+            }
         }
 
         velocityEngine.getClientAPI().getMongoHandler().getProfileCollection().saveProfile(profile).subscribe();
