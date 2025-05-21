@@ -252,12 +252,6 @@ public class PlayerListener {
             } else if (requests > 0) {
                 player.sendMessage(CC.parseText("§7▎ §7(§a❤§7) §fTu as §a" + requests + " demande" + (requests == 1 ? "" : "s") + "§f d'ami."));
             }
-
-            ScreenShare screenShare = API.getScreenShareHandler().getScreenShare(player.getUniqueId());
-            if (screenShare != null) {
-                Component message = CC.prefix("§cLe joueur §4" + player.getUsername() + " §cfait partie de la liste des joueurs à SS.", CC.STAFF_PREFIX);
-                velocityEngine.getStaffHandler().sendStaffMessage(message, RankWeight.MOD);
-            }
         });
     }
 
