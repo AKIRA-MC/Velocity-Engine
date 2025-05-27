@@ -84,7 +84,7 @@ dependencies {
     implementation "fr.akiramc:shared-api:2.1.0"
     implementation "fr.akiramc:shared-client:2.1.0"
 
-    compileOnly "com.lunarclient:apollo-api:1.1.6"
+    compileOnly "com.lunarclient:apollo-api:1.1.8"
 
     compileOnly "commons-codec:commons-codec:1.18.0"
     compileOnly "com.google.code.gson:gson:2.12.1"
