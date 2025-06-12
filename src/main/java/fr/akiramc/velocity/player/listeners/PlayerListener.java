@@ -18,6 +18,8 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.guild.ClientGuildHandler;
 import fr.akiramc.shared.guild.Guild;
+import fr.akiramc.shared.ip.ClientIPHandler;
+import fr.akiramc.shared.ip.profile.AltProfile;
 import fr.akiramc.shared.profile.ClientProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
@@ -38,6 +40,7 @@ import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.maintenance.MaintenanceHandler;
 import fr.akiramc.velocity.maintenance.MaintenanceType;
 import fr.akiramc.velocity.player.PlayerHandler;
+import fr.akiramc.velocity.scheduler.Scheduler;
 import fr.akiramc.velocity.util.CC;
 import fr.akiramc.velocity.util.ReflectionUtils;
 import lombok.RequiredArgsConstructor;
@@ -49,6 +52,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import java.net.InetSocketAddress;
 import java.time.Month;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @RequiredArgsConstructor
 public class PlayerListener {
@@ -100,6 +104,7 @@ public class PlayerListener {
     public void onLogin(LoginEvent event) {
         ClientAPI client = velocityEngine.getClientAPI();
         ClientProfileHandler profileHandler = client.getProfileHandler();
+        ClientIPHandler ipHandler = client.getIpHandler();
         Player player = event.getPlayer();
 
         if (!event.getResult().isAllowed()) {
@@ -130,11 +135,6 @@ public class PlayerListener {
                 profileHandler.getUuidToNameCache().putAsync(player.getUniqueId(), player.getUsername());
                 profileHandler.getNameToUUIDCache().putAsync(player.getUsername().toLowerCase(), player.getUniqueId());
             }
-            if (profile.setNewIp(player.getRemoteAddress().getAddress().getHostAddress())) {
-                profileHandler.forceSaveProfile(profile);
-            } else {
-                profileHandler.saveProfile(profile);
-            }
 
             // load guild
             ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
@@ -157,6 +157,21 @@ public class PlayerListener {
         } else {
             profile = profileHandler.createProfile(player.getUniqueId(), player.getUsername(), true, player.getRemoteAddress().getAddress().getHostAddress());
         }
+
+        String rawAddress = player.getRemoteAddress().getAddress().getHostAddress();
+        String hashedAddress = API.getIpHandler().getIPHash(rawAddress);
+        AltProfile altProfile;
+        if (ipHandler.hasAltProfile(profile.getUniqueId())) {
+            altProfile = ipHandler.loadAltProfile(profile.getUniqueId());
+
+            if (!altProfile.getLastIp().getIp().equals(hashedAddress)) {
+                ipHandler.handleIpChange(altProfile, rawAddress);
+            }
+        } else {
+            altProfile = ipHandler.createAltProfile(profile.getUniqueId(), rawAddress);
+            ipHandler.handleIpChange(altProfile, rawAddress);
+        }
+
 
         Optional<String> virtualHostString = player.getVirtualHost().map(InetSocketAddress::getHostString);
         if (virtualHostString.isPresent() && virtualHostString.get().startsWith("link.") && (profile.getDiscordId() == null || profile.getDiscordId().isEmpty())) {

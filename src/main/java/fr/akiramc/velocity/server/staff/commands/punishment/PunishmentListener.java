@@ -6,14 +6,16 @@ import com.velocitypowered.api.proxy.server.ServerInfo;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.event.Listener;
 import fr.akiramc.shared.event.Subscribe;
+import fr.akiramc.shared.ip.alt.Alt;
+import fr.akiramc.shared.ip.alt.event.AltEvent;
+import fr.akiramc.shared.ip.profile.AltProfile;
 import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.profile.modules.alts.Alt;
-import fr.akiramc.shared.profile.modules.alts.ProfileAlts;
-import fr.akiramc.shared.profile.modules.alts.event.AltEvent;
 import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.punishment.PunishmentHandler;
 import fr.akiramc.shared.punishment.PunishmentType;
-import fr.akiramc.shared.punishment.event.list.*;
+import fr.akiramc.shared.punishment.event.list.PunishmentAddEvent;
+import fr.akiramc.shared.punishment.event.list.PunishmentRemoveEvent;
+import fr.akiramc.shared.punishment.event.list.PunishmentUpdateEvent;
 import fr.akiramc.shared.util.TimeUtil;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.player.PlayerHandler;
@@ -42,13 +44,13 @@ public class PunishmentListener implements Listener {
         }
 
         Profile profile = API.getProfileHandler().loadProfile(punishment.getPlayer());
-        if (profile == null) {
+        AltProfile altProfile = API.getIpHandler().loadAltProfile(punishment.getPlayer());
+        if (profile == null || altProfile == null) {
             return;
         }
 
         List<UUID> uuids = new ArrayList<>(List.of(punishment.getPlayer()));
-        ProfileAlts profileAlts = profile.getAlts();
-        uuids.addAll(profileAlts.getAlts().stream().map(Alt::getUniqueId).toList());
+        uuids.addAll(altProfile.getAlts().stream().filter(alt -> !alt.isUnlinked()).map(Alt::getTargetId).toList());
 
         for (UUID uuid : uuids) {
             VelocityPlayer player = playerHandler.getPlayer(uuid);

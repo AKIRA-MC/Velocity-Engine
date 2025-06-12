@@ -11,24 +11,5 @@ import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 public class IpsCommand {
-
     private final VelocityEngine velocityEngine;
-
-    @Command(names = "clearip", weight = RankWeight.ADMIN)
-    public void clearIp(CommandSource source, @Param(name = "joueur") String player) {
-        Profile profile = velocityEngine.getClientAPI().getProfileHandler().loadProfile(player);
-
-        if (profile == null) {
-            source.sendMessage(CC.parseText("§cCe joueur n'existe pas."));
-            return;
-        }
-
-        if (velocityEngine.getClientAPI().getServerHandler().isPlayerOnline(profile.getUniqueId())) {
-            source.sendMessage(CC.parseText("§cCe joueur est connecté."));
-            return;
-        }
-
-        profile.setNewIp("");
-        velocityEngine.getClientAPI().getProfileHandler().saveProfile(profile);
-    }
 }
