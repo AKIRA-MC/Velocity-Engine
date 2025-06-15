@@ -32,15 +32,12 @@ import fr.akiramc.shared.profile.modules.twofactor.TwoFactorHandler;
 import fr.akiramc.shared.protocol.ProtocolHandler;
 import fr.akiramc.shared.protocol.impl.disguise.PlayerDisguisePacket;
 import fr.akiramc.shared.rank.Rank;
-import fr.akiramc.shared.rank.RankWeight;
-import fr.akiramc.shared.screenshare.ScreenShare;
 import fr.akiramc.shared.server.bukkit.impl.mode.uhc.UHCServerData;
 import fr.akiramc.shared.util.TimeUtil;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.maintenance.MaintenanceHandler;
 import fr.akiramc.velocity.maintenance.MaintenanceType;
 import fr.akiramc.velocity.player.PlayerHandler;
-import fr.akiramc.velocity.scheduler.Scheduler;
 import fr.akiramc.velocity.util.CC;
 import fr.akiramc.velocity.util.ReflectionUtils;
 import lombok.RequiredArgsConstructor;
@@ -51,8 +48,10 @@ import org.apache.commons.lang3.tuple.Pair;
 
 import java.net.InetSocketAddress;
 import java.time.Month;
-import java.util.*;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @RequiredArgsConstructor
 public class PlayerListener {
@@ -135,6 +134,7 @@ public class PlayerListener {
                 profileHandler.getUuidToNameCache().putAsync(player.getUniqueId(), player.getUsername());
                 profileHandler.getNameToUUIDCache().putAsync(player.getUsername().toLowerCase(), player.getUniqueId());
             }
+            profileHandler.saveProfile(profile);
 
             // load guild
             ClientGuildHandler guildHandler = velocityEngine.getClientAPI().getGuildHandler();
@@ -164,14 +164,13 @@ public class PlayerListener {
         if (ipHandler.hasAltProfile(profile.getUniqueId())) {
             altProfile = ipHandler.loadAltProfile(profile.getUniqueId());
 
-            if (!altProfile.getLastIp().getIp().equals(hashedAddress)) {
+            if (!altProfile.getLastIp().getIp().equals(hashedAddress) || altProfile.isUnlocked()) {
                 ipHandler.handleIpChange(altProfile, rawAddress);
             }
         } else {
             altProfile = ipHandler.createAltProfile(profile.getUniqueId(), rawAddress);
             ipHandler.handleIpChange(altProfile, rawAddress);
         }
-
 
         Optional<String> virtualHostString = player.getVirtualHost().map(InetSocketAddress::getHostString);
         if (virtualHostString.isPresent() && virtualHostString.get().startsWith("link.") && (profile.getDiscordId() == null || profile.getDiscordId().isEmpty())) {
