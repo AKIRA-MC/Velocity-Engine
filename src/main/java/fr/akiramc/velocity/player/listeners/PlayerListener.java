@@ -47,7 +47,10 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.net.InetSocketAddress;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.time.Month;
+import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -124,6 +127,24 @@ public class PlayerListener {
                 if (!currentDayWithMonth.equals(lastDayWithMonth)) {
                     ProfileCoins coins = profile.getCoins();
                     coins.addCoins(DAILY_COINS, true);
+                }
+            }
+
+            ZoneId zone = ZoneId.of("Europe/Paris");
+            long lastSeen = profile.getLastSeen();
+            long now = System.currentTimeMillis();
+
+            LocalDate lastSeenDate = Instant.ofEpochMilli(lastSeen).atZone(zone).toLocalDate();
+            LocalDate nowDate = Instant.ofEpochMilli(now).atZone(zone).toLocalDate();
+
+            if (!lastSeenDate.equals(nowDate)) {
+                boolean playedYesterday = lastSeenDate.equals(nowDate.minusDays(1));
+                if (playedYesterday) {
+                    profile.setLoginStreak(profile.getLoginStreak() + 1);
+
+                    velocityEngine.getPlayerHandler().addExperience(player.getUniqueId(), 10 * Math.min(30, profile.getLoginStreak()), "login_streak");
+                } else {
+                    profile.setLoginStreak(1);
                 }
             }
 
