@@ -142,7 +142,9 @@ public class PlayerListener {
                 if (playedYesterday) {
                     profile.setLoginStreak(profile.getLoginStreak() + 1);
 
-                    velocityEngine.getPlayerHandler().addExperience(player.getUniqueId(), 10 * Math.min(30, profile.getLoginStreak()), "login_streak");
+                    new Scheduler.Builder().asTask(() ->
+                                    velocityEngine.getPlayerHandler().addExperience(player.getUniqueId(), 10 * Math.min(30, profile.getLoginStreak()), "login_streak"))
+                            .asLaterTask(10L).run();
                 } else {
                     profile.setLoginStreak(1);
                 }
