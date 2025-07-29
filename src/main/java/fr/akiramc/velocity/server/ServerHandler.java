@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @Getter
 @Setter
@@ -69,6 +70,7 @@ public class ServerHandler {
         profileHandler.getDiscordToUUIDCache().clear();
 
         long start = System.currentTimeMillis();
+        AtomicBoolean waitingFinish = new AtomicBoolean(false);
         mongoHandler.getProfileCollection().findAll(ClientProfile.class).subscribe(profile -> {
             String name = profile.getName();
             UUID uuid = profile.getUniqueId();
@@ -87,7 +89,15 @@ public class ServerHandler {
             if (lastSeen > System.currentTimeMillis() - (48 * 60 * 60 * 1000)) {
                 profileHandler.getPlayersCache().put(uuid, profile);
             }
-        }, Throwable::printStackTrace, () -> System.out.println("Took " + (System.currentTimeMillis() - start) + "ms to load all the profiles"));
+        }, throwable -> waitingFinish.set(true), () -> waitingFinish.set(true));
+
+        while (!waitingFinish.get()) {
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
     }
 
     private void loadNameColors() {
