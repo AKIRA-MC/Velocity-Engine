@@ -3,7 +3,10 @@ package fr.akiramc.velocity.player.commands;
 import com.velocitypowered.api.proxy.Player;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.friend.ProfileFriend;
+import fr.akiramc.shared.profile.modules.rank.ProfileRanks;
 import fr.akiramc.shared.protocol.impl.FriendListMenuPacket;
+import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.MainCommand;
 import fr.akiramc.velocity.command.annotations.Param;
@@ -11,9 +14,12 @@ import fr.akiramc.velocity.command.annotations.SubCommand;
 import fr.akiramc.velocity.util.CC;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @RequiredArgsConstructor
@@ -49,9 +55,16 @@ public class FriendCommand {
             return;
         }
 
-        int maxFriends = playerProfile.getRanks().getActiveGrant().getRank().getWeight() > 0 ? 30 : 15;
+        ProfileRanks ranks = playerProfile.getRanks();
+        int maxFriends = ranks.hasPermission(RankWeight.CUSTOM) ? Integer.MAX_VALUE : ranks.hasPermission(RankWeight.VIP_PLUS) ? 60 : ranks.hasPermission(RankWeight.VIP) ? 30 : 15;
         if (playerProfile.getFriends().getFriends().size() >= maxFriends) {
-            player.sendMessage(CC.prefix("§cVous ne pouvez pas avoir plus de " + maxFriends + " amis.", CC.FRIEND_PREFIX));
+            player.sendMessage(Component.empty());
+            player.sendMessage(CC.parseText("  §d§lAMIS §f▎ §fVous avez atteint la limite d'§damis§f."));
+            TextComponent textComponent = Component.text("  §e[≡ §lPlus d'amis ?§e] §8(§a☀ Clique§8)")
+                    .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.parseText("§eClique pour en savoir plus")))
+                    .clickEvent(ClickEvent.openUrl("https://store.akiramc.net"));
+            player.sendMessage(textComponent);
+            player.sendMessage(Component.empty());
             return;
         }
 
@@ -83,24 +96,132 @@ public class FriendCommand {
         Component clickMe = Component.empty()
                 .append(CC.parseText("  §8[§a§lAccepter §a- ✔§8]")
                         .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.parseText("§aClique pour accepter")))
-                        .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/friend accept " + player.getUsername()))
+                        .clickEvent(ClickEvent.runCommand("/friend accept " + player.getUsername()))
                 ).append(CC.parseText(" §8[§c§lRefuser §c- ✖§8]")
                         .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.parseText("§cClique pour refuser")))
-                        .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/friend deny " + player.getUsername()))
+                        .clickEvent(ClickEvent.runCommand("/friend deny " + player.getUsername()))
                 );
         target.sendMessage(clickMe);
         target.sendMessage(Component.empty());
         target.sendMessage(CC.parseText("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"));
     }
 
-    @SubCommand(names = "list", description = "Votre liste d'amis", priority = 2)
-    public void friendList(Player player) {
-        API.getProtocolHandler().sendPacket(new FriendListMenuPacket(player.getUniqueId(), false));
+    @SubCommand(names = "list", description = "Votre liste d'amis", priority = 2, async = true)
+    public void friendList(Player player, @Param(name = "page", baseValue = "1") int page) {
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        if (profile == null) {
+            player.sendMessage(CC.prefix("§cUne erreur est survenue lors de la récupération de votre profil.", CC.FRIEND_PREFIX));
+            return;
+        }
+
+        player.sendMessage(CC.parseText("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"));
+        player.sendMessage(Component.empty());
+        player.sendMessage(CC.translate(player, "friend_list_header"));
+        player.sendMessage(Component.empty());
+
+        List<ProfileFriend> friends = new ArrayList<>(profile.getFriends().getFriends());
+        friends.sort((f1, f2) -> {
+            boolean f1Online = velocityEngine.getServer().getPlayer(f1.getUniqueId()).isPresent();
+            boolean f2Online = velocityEngine.getServer().getPlayer(f2.getUniqueId()).isPresent();
+            if (f1Online && !f2Online) {
+                return -1;
+            } else if (!f1Online && f2Online) {
+                return 1;
+            }
+            return 0;
+        });
+
+        if (friends.isEmpty()) {
+            player.sendMessage(CC.parseText("  §7■ §c" + CC.translateText(player, "no_friends_found")));
+        } else {
+            int maxPage = (int) Math.ceil((double) friends.size() / 6);
+            if (page < 1 || page > maxPage) {
+                page = 1;
+            }
+
+            int startIndex = (page - 1) * 6;
+            int endIndex = Math.min(startIndex + 6, friends.size());
+
+            List<ProfileFriend> paginatedFriends = friends.subList(startIndex, endIndex);
+
+            for (ProfileFriend friend : paginatedFriends) {
+                UUID friendUUID = friend.getUniqueId();
+                Player friendPlayer = velocityEngine.getServer().getPlayer(friendUUID).orElse(null);
+
+                String name = velocityEngine.getClientAPI().getProfileHandler().getUsername(friendUUID);
+                if (friendPlayer == null) {
+                    player.sendMessage(CC.parseText("  §7■ §c" + name));
+                } else {
+                    String server = friendPlayer.getCurrentServer()
+                            .map(serverConnection -> serverConnection.getServerInfo().getName())
+                            .orElse(null);
+                    player.sendMessage(CC.parseText("  §7■ §a" + name + (server == null ? "" : " §7(§b" + server + "§7)")));
+                }
+            }
+
+            player.sendMessage(Component.empty());
+            if (maxPage > 1) {
+                player.sendMessage(CC.parseText("  §fPage §a" + page + "/" + maxPage + " §7(§a" + friends.size() + " friends§7)"));
+                player.sendMessage(CC.translate(player, "friends_page_format"));
+            }
+        }
+
+        player.sendMessage(Component.empty());
+        player.sendMessage(CC.parseText("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"));
     }
 
-    @SubCommand(names = "requests", description = "Requêtes d'amis", priority = 3)
-    public void requestsList(Player player) {
-        API.getProtocolHandler().sendPacket(new FriendListMenuPacket(player.getUniqueId(), true));
+    @SubCommand(names = "requests", description = "Requêtes d'amis", priority = 3, async = true)
+    public void requestsList(Player player, @Param(name = "page", baseValue = "1") int page)
+    {
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        if (profile == null) {
+            player.sendMessage(CC.prefix("§cUne erreur est survenue lors de la récupération de votre profil.", CC.FRIEND_PREFIX));
+            return;
+        }
+
+        List<UUID> requests = new ArrayList<>(profile.getFriends().getFriendRequests());
+        if (requests.isEmpty()) {
+            player.sendMessage(CC.parseText("§cAucune requête d'ami trouvée."));
+            return;
+        }
+
+        int maxPage = (int) Math.ceil((double) requests.size() / 6);
+        if (page < 1 || page > maxPage) {
+            page = 1;
+        }
+
+        int startIndex = (page - 1) * 6;
+        int endIndex = Math.min(startIndex + 6, requests.size());
+
+        List<UUID> paginatedRequests = requests.subList(startIndex, endIndex);
+        player.sendMessage(CC.parseText("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"));
+        player.sendMessage(Component.empty());
+        player.sendMessage(CC.translate(player, "friend_requests_header"));
+        player.sendMessage(Component.empty());
+
+        for (UUID uuid : paginatedRequests) {
+            String name = velocityEngine.getClientAPI().getProfileHandler().getUsername(uuid);
+
+            TextComponent.Builder builder = Component.text().append(CC.parseText("  §7■ §b" + name));
+
+            TextComponent.Builder acceptComponent = Component.text().append(CC.parseText(" §8[§a§l✔§8]")
+                            .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translate(player, "friend_request_accept")))
+                            .clickEvent(ClickEvent.runCommand("/friend accept " + name)));
+            TextComponent.Builder denyComponent = Component.text().append(CC.parseText(" §8[§c§l✕§8]")
+                            .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translate(player, "friend_request_deny")))
+                            .clickEvent(ClickEvent.runCommand("/friend deny " + name)));
+
+            player.sendMessage(builder.append(acceptComponent).append(denyComponent).build());
+        }
+
+        player.sendMessage(Component.empty());
+        if (maxPage > 1) {
+            player.sendMessage(CC.parseText("  §fPage §a" + page + "/" + maxPage + " §7(§a" + requests.size() + " requêtes§7)"));
+            player.sendMessage(CC.translate(player, "friend_requests_page_format"));
+        }
+
+        player.sendMessage(Component.empty());
+        player.sendMessage(CC.parseText("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"));
     }
 
     @SubCommand(names = "remove", description = "Supprimer un ami", priority = 4)
@@ -162,9 +283,16 @@ public class FriendCommand {
             return;
         }
 
-        int maxFriends = playerProfile.getRanks().getActiveGrant().getRank().getWeight() > 0 ? 30 : 15;
+        ProfileRanks ranks = playerProfile.getRanks();
+        int maxFriends = ranks.hasPermission(RankWeight.CUSTOM) ? Integer.MAX_VALUE : ranks.hasPermission(RankWeight.VIP_PLUS) ? 60 : ranks.hasPermission(RankWeight.VIP) ? 30 : 15;
         if (playerProfile.getFriends().getFriends().size() >= maxFriends) {
-            player.sendMessage(CC.prefix("§cTu ne peux pas avoir plus de " + maxFriends + " amis.", CC.FRIEND_PREFIX));
+            player.sendMessage(Component.empty());
+            player.sendMessage(CC.parseText("  §d§lAMIS §f▎ §fVous avez atteint la limite d'§damis§f."));
+            TextComponent textComponent = Component.text("  §e[≡ §lPlus d'amis ?§e] §8(§a☀ Clique§8)")
+                    .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.parseText("§eClique pour en savoir plus")))
+                    .clickEvent(ClickEvent.openUrl("https://store.akiramc.net"));
+            player.sendMessage(textComponent);
+            player.sendMessage(Component.empty());
             return;
         }
 
