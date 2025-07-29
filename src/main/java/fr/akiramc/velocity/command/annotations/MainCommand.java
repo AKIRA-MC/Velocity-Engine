@@ -1,5 +1,8 @@
 package fr.akiramc.velocity.command.annotations;
 
+import fr.akiramc.velocity.util.ChatColor;
+import net.kyori.adventure.text.format.NamedTextColor;
+
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -43,4 +46,12 @@ public @interface MainCommand {
      * @return permet de définir l'usage de la command
      */
     String usage() default "none";
+
+    ChatColor darkColor() default ChatColor.GOLD;
+
+    ChatColor normalColor() default ChatColor.GOLD;
+
+    ChatColor lightColor() default ChatColor.YELLOW;
+
+    boolean keyDescription() default false;
 }
