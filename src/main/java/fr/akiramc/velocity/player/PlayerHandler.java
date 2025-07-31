@@ -28,7 +28,7 @@ public class PlayerHandler {
 
         CommandHandler commandHandler = velocityEngine.getCommandHandler();
         commandHandler.registerCommandWithSubCommands(new FriendCommand(velocityEngine));
-        commandHandler.registerCommandWithSubCommands(new GuildCommand(velocityEngine));
+        //commandHandler.registerCommandWithSubCommands(new GuildCommand(velocityEngine));
         commandHandler.registerCommandWithSubCommands(new IgnoreCommand(velocityEngine));
         commandHandler.registerCommands(new LinkCommand(velocityEngine));
         commandHandler.registerCommands(new MessageCommands(velocityEngine));
