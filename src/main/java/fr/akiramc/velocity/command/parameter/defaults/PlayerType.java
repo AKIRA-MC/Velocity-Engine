@@ -32,7 +32,9 @@ public class PlayerType implements PType<Player> {
             }
         }
 
-        sender.sendMessage(CC.prefix("§cLe joueur §4" + source + "§c n'est pas en ligne.", CC.AKIRA_PREFIX));
+        if (sender instanceof Player senderPlayer) {
+            senderPlayer.sendMessage(CC.translate(CC.AKIRA_PREFIX, senderPlayer, "invalid_player", source));
+        }
         return null;
     }
 

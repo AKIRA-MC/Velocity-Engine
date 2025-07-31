@@ -17,22 +17,26 @@ public class DoubleType implements PType<Double> {
     @Override
     public Double transform(CommandSource sender, String source) {
         if (source.toLowerCase().contains("e")) {
-            sender.sendMessage(CC.prefix("§cCe nombre n'est pas valide.", CC.AKIRA_PREFIX));
-            return (null);
+            if (sender instanceof Player player) {
+                sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "invalid_number"));
+            }
+            return null;
         }
 
         try {
             double parsed = Double.parseDouble(source);
 
             if (Double.isNaN(parsed) || !Double.isFinite(parsed)) {
-                sender.sendMessage(CC.prefix("§cCe nombre n'est pas valide.", CC.AKIRA_PREFIX));
+                if (sender instanceof Player player) {
+                    sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "invalid_number"));
+                }
                 return (null);
             }
 
             return (parsed);
         } catch (NumberFormatException exception) {
-            if (sender instanceof Player) {
-                sender.sendMessage(CC.prefix("§cCe nombre n'est pas valide.", CC.AKIRA_PREFIX));
+            if (sender instanceof Player player) {
+                sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "invalid_number"));
             }
             return (null);
         }

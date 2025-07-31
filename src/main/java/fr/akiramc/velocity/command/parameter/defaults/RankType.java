@@ -22,7 +22,9 @@ public class RankType implements PType<Rank> {
 
         Rank rank = rankHandler.getRank(string);
         if (rank == null) {
-            sender.sendMessage(CC.prefix("§cLe grade §4" + string + " §cn'existe pas.", CC.AKIRA_PREFIX));
+            if (sender instanceof Player player) {
+                player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "invalid_rank", string));
+            }
             return null;
         }
 

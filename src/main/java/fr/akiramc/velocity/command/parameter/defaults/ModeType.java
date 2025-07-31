@@ -24,7 +24,9 @@ public class ModeType implements PType<Mode> {
 
         Mode mode = modeHandler.getMode(string);
         if (mode == null) {
-            sender.sendMessage(CC.prefix("§cLe mode §4" + string + " §cn'existe pas.", CC.AKIRA_PREFIX));
+            if (sender instanceof Player player) {
+                sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "mode_inexistant", string));
+            }
             return null;
         }
 
