@@ -36,22 +36,22 @@ public class FriendCommand {
         }
 
         if (player.equals(target)) {
-            player.sendMessage(CC.prefix("§cTu ne peux pas t'ajouter en ami.", CC.FRIEND_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.FRIEND_PREFIX, player, "friend_cannot_add_self", "§cTu ne peux pas t'ajouter en ami."));
             return;
         }
 
         if (!targetProfile.getSettings().isFriendRequests()) {
-            player.sendMessage(CC.prefix("§cCe joueur n'accepte pas les requêtes d'amis.", CC.FRIEND_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.FRIEND_PREFIX, player, "friend_requests_disabled", "§cCe joueur n'accepte pas les requêtes d'amis."));
             return;
         }
 
         if (targetProfile.getFriends().hasFriendRequest(player.getUniqueId())) {
-            player.sendMessage(CC.prefix("§cVous avez déjà envoyé une requête d'ami à ce joueur.", CC.FRIEND_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.FRIEND_PREFIX, player, "friend_request_already_sent", "§cVous avez déjà envoyé une requête d'ami à ce joueur."));
             return;
         }
 
         if (playerProfile.getFriends().isFriend(targetProfile.getUniqueId())) {
-            player.sendMessage(CC.prefix("§cVous êtes déjà ami avec ce joueur.", CC.FRIEND_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.FRIEND_PREFIX, player, "friend_already_friends", "§cVous êtes déjà ami avec ce joueur."));
             return;
         }
 
@@ -59,9 +59,9 @@ public class FriendCommand {
         int maxFriends = ranks.hasPermission(RankWeight.CUSTOM) ? Integer.MAX_VALUE : ranks.hasPermission(RankWeight.VIP_PLUS) ? 60 : ranks.hasPermission(RankWeight.VIP) ? 30 : 15;
         if (playerProfile.getFriends().getFriends().size() >= maxFriends) {
             player.sendMessage(Component.empty());
-            player.sendMessage(CC.parseText("  §d§lAMIS §f▎ §fVous avez atteint la limite d'§damis§f."));
-            TextComponent textComponent = Component.text("  §e[≡ §lPlus d'amis ?§e] §8(§a☀ Clique§8)")
-                    .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.parseText("§eClique pour en savoir plus")))
+            player.sendMessage(CC.translateOrDefault(player, "friend_limit_reached", "  §d§lAMIS §f▎ §fVous avez atteint la limite d'§damis§f."));
+            TextComponent textComponent = Component.text(CC.translateText(player, "friend_get_more_friends", "  §e[≡ §lPlus d'amis ?§e] §8(§a☀ Clique§8)"))
+                    .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translate(player, "click_to_learn_more")))
                     .clickEvent(ClickEvent.openUrl("https://store.akiramc.net"));
             player.sendMessage(textComponent);
             player.sendMessage(Component.empty());
@@ -69,7 +69,7 @@ public class FriendCommand {
         }
 
         if (!targetProfile.getSettings().isFriendRequests()) {
-            player.sendMessage(CC.prefix("§cCe joueur n'accepte pas les requêtes d'amis.", CC.FRIEND_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.FRIEND_PREFIX, player, "friend_requests_disabled", "§cCe joueur n'accepte pas les requêtes d'amis."));
             return;
         }
 
@@ -78,27 +78,27 @@ public class FriendCommand {
 
         player.sendMessage(CC.parseText("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"));
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.parseText(" §8» §a§lDemande d'ami envoyée !"));
+        player.sendMessage(CC.translate(player, "friend_request_sent_header"));
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.parseText("  §7■ §eInfo: §7Demande d'amis envoyée à §b" + target.getUsername() + "§7."));
-        player.sendMessage(CC.parseText(" §f[§a?§f] §aL'invitation n'expirera jamais."));
+        player.sendMessage(CC.translateOrDefault(player, "friend_request_sent_info", "  §7■ §eInfo: §7Demande d'amis envoyée à §b{0}§7.", target.getUsername()));
+        player.sendMessage(CC.translate(player, "friend_invitation_never_expires"));
         player.sendMessage(Component.empty());
         player.sendMessage(CC.parseText("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"));
 
         target.sendMessage(CC.parseText("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"));
         target.sendMessage(Component.empty());
-        target.sendMessage(CC.parseText(" §8» §a§lDemande d'ami reçue !"));
+        target.sendMessage(CC.translate(target, "friend_request_received_header"));
         target.sendMessage(Component.empty());
-        target.sendMessage(CC.parseText("  §7■ §eInfo: §b" + player.getUsername() + " §7te demande en ami."));
-        target.sendMessage(CC.parseText(" §f[§a?§f] §aCette invitation n'expirera jamais."));
+        target.sendMessage(CC.translateOrDefault(target, "friend_request_received_info", "  §7■ §eInfo: §b{0} §7te demande en ami.", player.getUsername()));
+        target.sendMessage(CC.translate(target, "friend_invitation_never_expires"));
         target.sendMessage(Component.empty());
 
         Component clickMe = Component.empty()
-                .append(CC.parseText("  §8[§a§lAccepter §a- ✔§8]")
-                        .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.parseText("§aClique pour accepter")))
+                .append(CC.translateOrDefault(target, "friend_accept_button", "  §8[§a§lAccepter §a- ✔§8]")
+                        .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translate(target, "click_to_accept")))
                         .clickEvent(ClickEvent.runCommand("/friend accept " + player.getUsername()))
-                ).append(CC.parseText(" §8[§c§lRefuser §c- ✖§8]")
-                        .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.parseText("§cClique pour refuser")))
+                ).append(CC.translateOrDefault(target, "friend_deny_button", " §8[§c§lRefuser §c- ✖§8]")
+                        .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translate(target, "click_to_deny")))
                         .clickEvent(ClickEvent.runCommand("/friend deny " + player.getUsername()))
                 );
         target.sendMessage(clickMe);
@@ -110,7 +110,7 @@ public class FriendCommand {
     public void friendList(Player player, @Param(name = "page", baseValue = "1") int page) {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         if (profile == null) {
-            player.sendMessage(CC.prefix("§cUne erreur est survenue lors de la récupération de votre profil.", CC.FRIEND_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.FRIEND_PREFIX, player, "profile_load_error", "§cUne erreur est survenue lors de la récupération de votre profil."));
             return;
         }
 
@@ -150,18 +150,18 @@ public class FriendCommand {
 
                 String name = velocityEngine.getClientAPI().getProfileHandler().getUsername(friendUUID);
                 if (friendPlayer == null) {
-                    player.sendMessage(CC.parseText("  §7■ §c" + name));
+                    player.sendMessage(CC.translateOrDefault(player, "friend_offline", "  §7■ §c{0}", name));
                 } else {
                     String server = friendPlayer.getCurrentServer()
                             .map(serverConnection -> serverConnection.getServerInfo().getName())
                             .orElse(null);
-                    player.sendMessage(CC.parseText("  §7■ §a" + name + (server == null ? "" : " §7(§b" + server + "§7)")));
+                    player.sendMessage(CC.translateOrDefault(player, server == null ? "friend_online" : "friend_online_with_server", server == null ? "  §7■ §a{0}" : "  §7■ §a{0} §7(§b{1}§7)", name, server));
                 }
             }
 
             player.sendMessage(Component.empty());
             if (maxPage > 1) {
-                player.sendMessage(CC.parseText("  §fPage §a" + page + "/" + maxPage + " §7(§a" + friends.size() + " friends§7)"));
+                player.sendMessage(CC.translateOrDefault(player, "friend_list_page_info", "  §fPage §a{0}/{1} §7(§a{2} friends§7)", String.valueOf(page), String.valueOf(maxPage), String.valueOf(friends.size())));
                 player.sendMessage(CC.translate(player, "friends_page_format"));
             }
         }
@@ -175,13 +175,13 @@ public class FriendCommand {
     {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         if (profile == null) {
-            player.sendMessage(CC.prefix("§cUne erreur est survenue lors de la récupération de votre profil.", CC.FRIEND_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.FRIEND_PREFIX, player, "profile_load_error", "§cUne erreur est survenue lors de la récupération de votre profil."));
             return;
         }
 
         List<UUID> requests = new ArrayList<>(profile.getFriends().getFriendRequests());
         if (requests.isEmpty()) {
-            player.sendMessage(CC.parseText("§cAucune requête d'ami trouvée."));
+            player.sendMessage(CC.translateOrDefault(player, "no_friend_requests", "§cAucune requête d'ami trouvée."));
             return;
         }
 
@@ -216,7 +216,7 @@ public class FriendCommand {
 
         player.sendMessage(Component.empty());
         if (maxPage > 1) {
-            player.sendMessage(CC.parseText("  §fPage §a" + page + "/" + maxPage + " §7(§a" + requests.size() + " requêtes§7)"));
+            player.sendMessage(CC.translateOrDefault(player, "friend_requests_page_info", "  §fPage §a{0}/{1} §7(§a{2} requêtes§7)", String.valueOf(page), String.valueOf(maxPage), String.valueOf(requests.size())));
             player.sendMessage(CC.translate(player, "friend_requests_page_format"));
         }
 
@@ -233,12 +233,12 @@ public class FriendCommand {
 
         UUID uuid = velocityEngine.getClientAPI().getProfileHandler().getNameToUUIDCache().get(pseudo.toLowerCase());
         if (uuid == null) {
-            player.sendMessage(CC.prefix("§cLe joueur §4" + pseudo + " §cn'existe pas.", CC.FRIEND_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.FRIEND_PREFIX, player, "player_not_found", "§cLe joueur §4{0} §cn'existe pas.", pseudo));
             return;
         }
 
         if (!profile.getFriends().isFriend(uuid)) {
-            player.sendMessage(CC.prefix("§cTu n'es pas ami avec §4" + pseudo + "§c.", CC.FRIEND_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.FRIEND_PREFIX, player, "not_friends_with", "§cTu n'es pas ami avec §4{0}§c.", pseudo));
             return;
         }
 
@@ -252,10 +252,10 @@ public class FriendCommand {
 
         player.sendMessage(CC.parseText("§f§m+-------§c§m-------§4§m--------------§c§m-------§f§m-------+"));
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.parseText(" §8» §c§lAmi supprimé avec succès !"));
+        player.sendMessage(CC.translate(player, "friend_removed_header"));
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.parseText("  §7■ §eInfo: §7Tu n'es plus ami avec §c" + pseudo + "§7."));
-        player.sendMessage(CC.parseText("  §7■ §6Raison: §eAmi supprimé"));
+        player.sendMessage(CC.translateOrDefault(player, "friend_removed_info", "  §7■ §eInfo: §7Tu n'es plus ami avec §c{0}§7.", pseudo));
+        player.sendMessage(CC.translate(player, "friend_removed_reason"));
         player.sendMessage(Component.empty());
         player.sendMessage(CC.parseText("§f§m+-------§c§m-------§4§m--------------§c§m-------§f§m-------+"));
     }
@@ -269,17 +269,17 @@ public class FriendCommand {
 
         UUID uuid = velocityEngine.getClientAPI().getProfileHandler().getNameToUUIDCache().get(pseudo.toLowerCase());
         if (uuid == null) {
-            player.sendMessage(CC.prefix("§cLe joueur §4" + pseudo + " §cn'existe pas.", CC.FRIEND_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.FRIEND_PREFIX, player, "player_not_found", "§cLe joueur §4{0} §cn'existe pas.", pseudo));
             return;
         }
 
         if (playerProfile.getFriends().isFriend(uuid)) {
-            player.sendMessage(CC.prefix("§cTu es déjà ami avec §4" + pseudo + "§c.", CC.FRIEND_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.FRIEND_PREFIX, player, "already_friends_with", "§cTu es déjà ami avec §4{0}§c.", pseudo));
             return;
         }
 
         if (!playerProfile.getFriends().hasFriendRequest(uuid)) {
-            player.sendMessage(CC.prefix("§cTu n'as pas reçu de requête d'ami de §4" + pseudo + "§c.", CC.FRIEND_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.FRIEND_PREFIX, player, "no_friend_request_from", "§cTu n'as pas reçu de requête d'ami de §4{0}§c.", pseudo));
             return;
         }
 
@@ -287,9 +287,9 @@ public class FriendCommand {
         int maxFriends = ranks.hasPermission(RankWeight.CUSTOM) ? Integer.MAX_VALUE : ranks.hasPermission(RankWeight.VIP_PLUS) ? 60 : ranks.hasPermission(RankWeight.VIP) ? 30 : 15;
         if (playerProfile.getFriends().getFriends().size() >= maxFriends) {
             player.sendMessage(Component.empty());
-            player.sendMessage(CC.parseText("  §d§lAMIS §f▎ §fVous avez atteint la limite d'§damis§f."));
-            TextComponent textComponent = Component.text("  §e[≡ §lPlus d'amis ?§e] §8(§a☀ Clique§8)")
-                    .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.parseText("§eClique pour en savoir plus")))
+            player.sendMessage(CC.translateOrDefault(player, "friend_limit_reached", "  §d§lAMIS §f▎ §fVous avez atteint la limite d'§damis§f."));
+            TextComponent textComponent = Component.text(CC.translateText(player, "friend_get_more_friends", "  §e[≡ §lPlus d'amis ?§e] §8(§a☀ Clique§8)"))
+                    .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translate(player, "click_to_learn_more")))
                     .clickEvent(ClickEvent.openUrl("https://store.akiramc.net"));
             player.sendMessage(textComponent);
             player.sendMessage(Component.empty());
@@ -298,7 +298,7 @@ public class FriendCommand {
 
         API.getProfileHandler().loadProfile(uuid, profile -> {
             if (profile == null) {
-                player.sendMessage(CC.prefix("§cUne erreur est survenue lors de la récupération du profil.", CC.FRIEND_PREFIX));
+                player.sendMessage(CC.translateOrDefault(CC.FRIEND_PREFIX, player, "profile_load_error", "§cUne erreur est survenue lors de la récupération du profil."));
                 return;
             }
 
@@ -320,10 +320,10 @@ public class FriendCommand {
     private void sendNewFriendMessage(Profile addedFriend, Player player) {
         player.sendMessage(CC.parseText("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"));
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.parseText(" §8» §a§lNouvel ami ajouté !"));
+        player.sendMessage(CC.translate(player, "new_friend_added_header"));
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.parseText("  §7■ §eInfo: §b" + addedFriend.getName() + " §7est désormais votre ami."));
-        player.sendMessage(CC.parseText(" §f[§a?§f] §aVous êtes désormais tous les deux amis."));
+        player.sendMessage(CC.translateOrDefault(player, "new_friend_added_info", "  §7■ §eInfo: §b{0} §7est désormais votre ami.", addedFriend.getName()));
+        player.sendMessage(CC.translate(player, "now_both_friends"));
         player.sendMessage(Component.empty());
         player.sendMessage(CC.parseText("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"));
     }
@@ -337,16 +337,16 @@ public class FriendCommand {
 
         UUID uuid = velocityEngine.getClientAPI().getProfileHandler().getNameToUUIDCache().get(pseudo.toLowerCase());
         if (uuid == null) {
-            sender.sendMessage(CC.prefix("§cLe joueur §4" + pseudo + " §cn'existe pas.", CC.FRIEND_PREFIX));
+            sender.sendMessage(CC.translateOrDefault(CC.FRIEND_PREFIX, sender, "player_not_found", "§cLe joueur §4{0} §cn'existe pas.", pseudo));
             return;
         }
 
         if (!playerProfile.getFriends().hasFriendRequest(uuid)) {
-            sender.sendMessage(CC.prefix("§cTu n'as pas reçu de requête d'ami de §4" + pseudo + "§c.", CC.FRIEND_PREFIX));
+            sender.sendMessage(CC.translateOrDefault(CC.FRIEND_PREFIX, sender, "no_friend_request_from", "§cTu n'as pas reçu de requête d'ami de §4{0}§c.", pseudo));
             return;
         }
 
-        sender.sendMessage(CC.parseText("§7▎ §f(§c✖§f) §fTu as refusé la demande d'ami de §c" + pseudo + "§f."));
+        sender.sendMessage(CC.translateOrDefault(sender, "friend_request_denied", "§7▎ §f(§c✖§f) §fTu as refusé la demande d'ami de §c{0}§f.", pseudo));
         playerProfile.getFriends().removeFriendRequest(uuid);
         API.getProfileHandler().saveProfile(playerProfile);
     }
