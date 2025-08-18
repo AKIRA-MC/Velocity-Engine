@@ -24,8 +24,6 @@ public class QueuePacketListener implements PacketListener {
     @IncomingPacketHandler
     public void onAddPlayerGameQueue(AddPlayerGameQueuePacket packet) {
         if (queueHandler.getGameQueue(packet.getUniqueId()) != null) {
-            velocityEngine.getServer().getPlayer(packet.getUniqueId())
-                    .ifPresent(player -> player.sendMessage(CC.prefix("§cVous faites déjà parti d'une file d'attente de mini-jeu.", CC.AKIRA_PREFIX)));
             return;
         }
         queueHandler.getQueue(packet.getGroup()).addPlayer(packet.getUniqueId());
@@ -34,8 +32,6 @@ public class QueuePacketListener implements PacketListener {
     @IncomingPacketHandler
     public void onAddPlayerHostQueue(AddPlayerHostQueuePacket packet) {
         if (queueHandler.getHostQueue(packet.getUniqueId()) != null) {
-            velocityEngine.getServer().getPlayer(packet.getUniqueId())
-                    .ifPresent(player -> player.sendMessage(CC.prefix("§cVous faites déjà parti d'une file d'attente uhc.", CC.AKIRA_PREFIX)));
             return;
         }
 

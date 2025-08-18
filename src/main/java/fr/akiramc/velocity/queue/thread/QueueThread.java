@@ -162,6 +162,8 @@ public class QueueThread {
             if (queue instanceof GameServerQueue gameServerQueue) {
                 Mode mode = API.getModeHandler().getMode(gameServerQueue.getModeId());
                 group = mode.getName();
+            } else if (queue instanceof HostServerQueue hostServerQueue) {
+                group = hostServerQueue.getServerData().getId();
             }
 
             int position = queue.getPosition(uuid);
@@ -171,7 +173,7 @@ public class QueueThread {
                 text.append(" §8§l┃ ");
             }
 
-            text.append("§e§l").append(group).append(" §8» §fPosition §a").append(position).append("§f/§a").append(size);
+            text.append("§f§l(§6§l!§f§l) §bQueue: §e").append(group).append(". §bPosition: §e").append(position).append("§7/§e").append(size);
         }
 
         return text.isEmpty() ? null : Component.text(text.toString());
