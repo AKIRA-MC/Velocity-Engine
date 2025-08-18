@@ -68,7 +68,7 @@ public class CC {
         return parseText(API.getTranslationHandler().getOrCreateTranslation(profile, key, defaultValue, placeholders));
     }
 
-    public static Component translateOrDefaultText(Player player, String key, String defaultValue, String... placeholders) {
+    public static String translateOrDefaultText(Player player, String key, String defaultValue, String... placeholders) {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         return API.getTranslationHandler().getOrCreateTranslation(profile, key, defaultValue, placeholders);
     }
