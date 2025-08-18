@@ -38,6 +38,7 @@ import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.maintenance.MaintenanceHandler;
 import fr.akiramc.velocity.maintenance.MaintenanceType;
 import fr.akiramc.velocity.player.PlayerHandler;
+import fr.akiramc.velocity.scheduler.Scheduler;
 import fr.akiramc.velocity.util.CC;
 import fr.akiramc.velocity.util.ReflectionUtils;
 import lombok.RequiredArgsConstructor;
@@ -87,17 +88,17 @@ public class PlayerListener {
         TwoFactorHandler twoFactorHandler = velocityEngine.getClientAPI().getTwoFactorHandler();
         String playerAddress = player.getRemoteAddress().getAddress().getHostAddress();
 
-        if (!(event.getCommand().equals("link") || event.getCommand().startsWith("link ")) && profile.getDiscordId() == null) {
+        /*if (!(event.getCommand().equals("link") || event.getCommand().startsWith("link ")) && profile.getDiscordId() == null) {
             event.setResult(CommandExecuteEvent.CommandResult.denied());
             return;
-        }
+        }*/
 
         if (event.getCommand().equals("2fa") || (event.getCommand().startsWith("2fa ") && !event.getCommand().startsWith("2fa reset"))) {
             return;
         }
 
         if (!twoFactorHandler.isAuthenticated(profile.getUniqueId(), playerAddress)) {
-            player.sendMessage(CC.prefix("§fTu dois t'autentifier en utilisant §6/§e2fa auth <code>§f.", CC.STAFF_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.STAFF_PREFIX, player, "two_factor_auth_required", "§fTu dois t'autentifier en utilisant §6/§e2fa auth <code>§f."));
             event.setResult(CommandExecuteEvent.CommandResult.denied());
         }
     }
@@ -225,13 +226,12 @@ public class PlayerListener {
         int onlinePlayers = velocityEngine.getServer().getPlayerCount();
         if (onlinePlayers >= maintenanceHandler.getMaxPlayers() && !ranks.hasPermission(1)) {
             event.setResult(ResultedEvent.ComponentResult.denied(
-                    Component.text("Le serveur est actuellement plein.", NamedTextColor.RED)
+                    Component.text(CC.translateOrDefaultText(player, "server_full_line1", "Le serveur est actuellement plein."), NamedTextColor.RED)
                             .append(Component.newline())
-                            .append(Component.text("Veuillez réessayer plus tard.", NamedTextColor.RED))
+                            .append(Component.text(CC.translateOrDefaultText(player, "server_full_line2", "Veuillez réessayer plus tard."), NamedTextColor.RED))
                             .append(Component.newline())
                             .append(Component.newline())
-                            .append(Component.text("Vous pouvez acheter un grade sur la boutique pour bypass la limite " +
-                                    "https://store.akiramc.fr", NamedTextColor.RED))
+                            .append(Component.text(CC.translateOrDefaultText(player, "server_full_line3", "Vous pouvez acheter un grade sur la boutique pour bypass la limite https://store.akiramc.fr"), NamedTextColor.RED))
             ));
         }
     }
@@ -251,17 +251,25 @@ public class PlayerListener {
 
         Rank rank = profile.getRanks().getActiveGrant().getRank();
 
-        player.sendMessage(Component.empty());
-        player.sendMessage(CC.parseText(" §6§LAKIRA §7▎ §fOuverture anticipée"));
-        player.sendMessage(Component.empty());
-        player.sendMessage(CC.parseText("  §b§lBIENVENUE"));
-        player.sendMessage(CC.parseText("   §fRavi de te revoir parmi nous ! Utilise"));
-        player.sendMessage(CC.parseText("   §fta §bboussole §fpour accéder aux jeux."));
-        player.sendMessage(Component.empty());
-        player.sendMessage(CC.parseText("  §6§lALL STARS UHC"));
-        player.sendMessage(CC.parseText("   §fDécouvre notre nouveau mode de jeu"));
-        player.sendMessage(CC.parseText("   §fdisponible en §cprivé§f."));
-        player.sendMessage(Component.empty());
+        List<Component> welcomeMessages = CC.translateListOrDefault(player, "welcome_message",
+                " \n" +
+                        " §6§LAKIRA §7▎ §fOuverture officielle\n" +
+                        " \n" +
+                        "  §b§lBIENVENUE\n" +
+                        "   §fRavi de te revoir parmi nous ! Utilise\n" +
+                        "   §fta §bboussole §fpour accéder aux jeux.\n" +
+                        " \n" +
+                        "  §6§lALL STARS UHC\n" +
+                        "   §fDisponible en §apublic§f.\n" +
+                        " \n" +
+                        "  §c§lPRACTICE\n" +
+                        "   §fDécouvre notre nouveau practice\n" +
+                        "   §fcompétitif.\n" +
+                        " ");
+
+        for (Component message : welcomeMessages) {
+            player.sendMessage(message);
+        }
 
         API.getExecutorService().execute(() -> {
             int onlinePlayers = (int) profile.getFriends().getFriends().stream().filter(friend -> {
@@ -273,7 +281,7 @@ public class PlayerListener {
                     }
 
                     Player friendPlayer = optPlayer.get();
-                    friendPlayer.sendMessage(CC.parseText("§7▎ §7(§d❤§7) §d" + player.getUsername() + " §fvient de se §aconnecter§f."));
+                    friendPlayer.sendMessage(CC.translate(friendPlayer, "friend_connected_notification", player.getUsername()));
                 }
 
                 return online;
@@ -282,12 +290,19 @@ public class PlayerListener {
             int requests = profile.getFriends().getFriendRequests().size();
             if (requests > 0 && onlinePlayers > 0) {
 
-                player.sendMessage(CC.parseText("§7▎ §7(§a❤§7) §fTu as §d" + onlinePlayers + " ami" + (onlinePlayers == 1 ? "" : "s") + "§f en ligne " +
-                        "et §a" + requests + " demande" + (requests == 1 ? "" : "s") + "§f d'ami."));
+                player.sendMessage(CC.translate(player, "friends_and_requests_summary",
+                        String.valueOf(onlinePlayers),
+                        onlinePlayers == 1 ? "" : "s",
+                        String.valueOf(requests),
+                        requests == 1 ? "" : "s"));
             } else if (onlinePlayers > 0) {
-                player.sendMessage(CC.parseText("§7▎ §7(§a❤§7) §fTu as §d" + onlinePlayers + " ami" + (onlinePlayers == 1 ? "" : "s") + "§f en ligne."));
+                player.sendMessage(CC.translate(player, "friends_online_summary",
+                        String.valueOf(onlinePlayers),
+                        onlinePlayers == 1 ? "" : "s"));
             } else if (requests > 0) {
-                player.sendMessage(CC.parseText("§7▎ §7(§a❤§7) §fTu as §a" + requests + " demande" + (requests == 1 ? "" : "s") + "§f d'ami."));
+                player.sendMessage(CC.translate(player, "friend_requests_summary",
+                        String.valueOf(requests),
+                        requests == 1 ? "" : "s"));
             }
         });
     }
@@ -337,7 +352,7 @@ public class PlayerListener {
 
                 if (online) {
                     velocityEngine.getServer().getPlayer(friend.getUniqueId()).ifPresent(friendPlayer ->
-                            friendPlayer.sendMessage(CC.parseText("§7▎ §7(§c❤§7) §c" + player.getUsername() + " §fvient de se §ddéconnecter§f.")));
+                            friendPlayer.sendMessage(CC.translate(friendPlayer, "friend_disconnected_notification", player.getUsername())));
                 }
             }
         }

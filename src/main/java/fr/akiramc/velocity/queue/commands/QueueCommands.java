@@ -12,29 +12,17 @@ import lombok.RequiredArgsConstructor;
 public class QueueCommands {
     private final VelocityEngine velocityEngine;
 
-    @Command(names = "leavehostqueue", description = "Quittez votre queue Host")
-    public void leaveUhc(Player player) {
+    @Command(names = "quit", description = "Quitter votre queue")
+    public void leaveQueue(Player player) {
+        GameServerQueue gameServerQueue = velocityEngine.getClientAPI().getQueueHandler().getGameQueue(player.getUniqueId());
         HostServerQueue hostServerQueue = velocityEngine.getClientAPI().getQueueHandler().getHostQueue(player.getUniqueId());
 
-        if (hostServerQueue == null) {
-            player.sendMessage(CC.prefix("§cVous ne faites pas parti d'une file d'attente d'un Host.", CC.AKIRA_PREFIX));
-            return;
+        if (gameServerQueue != null) {
+            gameServerQueue.removePlayer(player.getUniqueId());
+        } else if (hostServerQueue != null) {
+            hostServerQueue.removePlayer(player.getUniqueId());
         }
 
-        hostServerQueue.removePlayer(player.getUniqueId());
-        player.sendMessage(CC.prefix("§cVous avez quitté votre file d'attente d'UHC.", CC.AKIRA_PREFIX));
-    }
-
-    @Command(names = "leavegamequeue", description = "Quittez votre queue de Mini-Jeu")
-    public void leaveGame(Player player) {
-        GameServerQueue gameServerQueue = velocityEngine.getClientAPI().getQueueHandler().getGameQueue(player.getUniqueId());
-
-        if (gameServerQueue == null) {
-            player.sendMessage(CC.prefix("§cVous ne faites pas parti d'une file d'attente de Mini-Jeu.", CC.AKIRA_PREFIX));
-            return;
-        }
-
-        gameServerQueue.removePlayer(player.getUniqueId());
-        player.sendMessage(CC.prefix("§cVous avez quitté votre file d'attente de Mini-Jeu.", CC.AKIRA_PREFIX));
+        player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "queue_left_global"));
     }
 }
