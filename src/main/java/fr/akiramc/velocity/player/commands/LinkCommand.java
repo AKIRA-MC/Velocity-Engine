@@ -1,11 +1,6 @@
 package fr.akiramc.velocity.player.commands;
 
 import com.velocitypowered.api.proxy.Player;
-import fr.akiramc.shared.API;
-import fr.akiramc.shared.ClientAPI;
-import fr.akiramc.shared.match.ClientMatch;
-import fr.akiramc.shared.match.impl.ClientMatchUHC;
-import fr.akiramc.shared.match.profile.defaults.MatchUHCProfile;
 import fr.akiramc.shared.profile.ClientProfileHandler;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.RankWeight;
@@ -27,7 +22,7 @@ public class LinkCommand {
 
     @Command(names = "haship", weight = RankWeight.ADMIN)
     public void hashIp(Player player, @Param(name = "ip") String ip) {
-        player.sendMessage(CC.parseText("§aHashed ip is: §a" + HashUtils.hash(ip)));
+        player.sendMessage(CC.translateOrDefault(player, "hashed_ip_result", "§aHashed ip is: §a{0}", HashUtils.hash(ip)));
     }
 
     @Command(names = "unlink")
@@ -38,7 +33,7 @@ public class LinkCommand {
         }
 
         if (profile.getDiscordId() == null) {
-            player.sendMessage(CC.prefix("§cTu n'es pas lié à un compte Discord.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "not_linked_to_discord", "§cTu n'es pas lié à un compte Discord."));
             return;
         }
 
@@ -52,9 +47,9 @@ public class LinkCommand {
         List<String> message = List.of(
                 "§f§m+-------§c§m-------§4§m--------------§c§m-------§f§m-------+",
                 " ",
-                "§6§lAKIRA §7▎ §cCompte délié",
+                CC.translateOrDefaultText(player, "discord_unlinked_header", "§6§lAKIRA §7▎ §cCompte délié"),
                 " ",
-                "§f[§c?§f] §fTon compte §9Discord §f a bien été §cdélié",
+                CC.translateOrDefaultText(player, "discord_unlinked_message", "§f[§c?§f] §fTon compte §9Discord §f a bien été §cdélié"),
                 " ",
                 "§f§m+-------§c§m-------§4§m--------------§c§m-------§f§m-------+"
         );
@@ -70,7 +65,7 @@ public class LinkCommand {
         }
 
         if (profile.getDiscordId() != null) {
-            player.sendMessage(CC.prefix("§cTu es déjà lié à un compte Discord.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "already_linked_to_discord", "§cTu es déjà lié à un compte Discord."));
             return;
         }
 
@@ -79,17 +74,17 @@ public class LinkCommand {
 
         player.sendMessage(CC.parseText("§f§m+-------§b§m-------§3§m--------------§b§m-------§f§m-------+"));
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.parseText(" §8» §9§lCode de liaison Discord"));
+        player.sendMessage(CC.translateOrDefault(player, "discord_link_code_header", " §8» §9§lCode de liaison Discord"));
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.parseText("  §7■ §eInfo: §7Rentre le code dans §b#lier-son-compte"));
+        player.sendMessage(CC.translateOrDefault(player, "discord_link_code_info", "  §7■ §eInfo: §7Rentre le code dans §b#lier-son-compte"));
 
-        Component component = Component.text("  §7■ §6Code: §e" + code + " §7(§e§lCopier §e- ➲§7)")
-                .hoverEvent(CC.parseText("§eClique pour copier le code"))
-                .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.SUGGEST_COMMAND, String.valueOf(code)));
+        Component component = Component.text(CC.translateOrDefaultText(player, "discord_link_code_display", "  §7■ §6Code: §e{0} §7(§e§lCopier §e- ➲§7)", String.valueOf(code)))
+                .hoverEvent(CC.translateOrDefault(player, "click_to_copy_code", "§eClique pour copier le code"))
+                .clickEvent(ClickEvent.suggestCommand(String.valueOf(code)));
         player.sendMessage(component);
 
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.parseText(" §f[§9☰§f] §bdiscord.gg/akiramc"));
+        player.sendMessage(CC.translateOrDefault(player, "discord_invite_link", " §f[§9☰§f] §bdiscord.gg/akiramc"));
         player.sendMessage(Component.empty());
         player.sendMessage(CC.parseText("§f§m+-------§b§m-------§3§m--------------§b§m-------§f§m-------+"));
 

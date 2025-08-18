@@ -23,11 +23,11 @@ import java.util.List;
 import java.util.UUID;
 
 @RequiredArgsConstructor
-@MainCommand(names = {"a", "ami", "amis", "friend", "f", "friends"}, displayName = "Amis", helpCommand = "help")
+@MainCommand(names = {"a", "ami", "amis", "friend", "f", "friends"}, displayName = "Amis", helpCommand = "help", keyDescription = true)
 public class FriendCommand {
     private final VelocityEngine velocityEngine;
 
-    @SubCommand(names = "add", description = "Ajouter un ami", priority = 1)
+    @SubCommand(names = "add", description = "friend_cmd_add", priority = 1)
     public void addFriend(Player player, @Param(name = "joueur") Player target) {
         Profile playerProfile = API.getProfileHandler().getProfile(player.getUniqueId());
         Profile targetProfile = API.getProfileHandler().getProfile(target.getUniqueId());
@@ -61,7 +61,7 @@ public class FriendCommand {
             player.sendMessage(Component.empty());
             player.sendMessage(CC.translateOrDefault(player, "friend_limit_reached", "  §d§lAMIS §f▎ §fVous avez atteint la limite d'§damis§f."));
             TextComponent textComponent = Component.text(CC.translateText(player, "friend_get_more_friends", "  §e[≡ §lPlus d'amis ?§e] §8(§a☀ Clique§8)"))
-                    .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translate(player, "click_to_learn_more")))
+                    .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translateOrDefault(player, "click_to_learn_more", "§eClique pour en savoir plus")))
                     .clickEvent(ClickEvent.openUrl("https://store.akiramc.net"));
             player.sendMessage(textComponent);
             player.sendMessage(Component.empty());
@@ -78,27 +78,27 @@ public class FriendCommand {
 
         player.sendMessage(CC.parseText("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"));
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.translate(player, "friend_request_sent_header"));
+        player.sendMessage(CC.translateOrDefault(player, "friend_request_sent_header", " §8» §a§lDemande d'ami envoyée !"));
         player.sendMessage(Component.empty());
         player.sendMessage(CC.translateOrDefault(player, "friend_request_sent_info", "  §7■ §eInfo: §7Demande d'amis envoyée à §b{0}§7.", target.getUsername()));
-        player.sendMessage(CC.translate(player, "friend_invitation_never_expires"));
+        player.sendMessage(CC.translateOrDefault(player, "friend_invitation_never_expires", " §f[§a?§f] §aL'invitation n'expirera jamais."));
         player.sendMessage(Component.empty());
         player.sendMessage(CC.parseText("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"));
 
         target.sendMessage(CC.parseText("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"));
         target.sendMessage(Component.empty());
-        target.sendMessage(CC.translate(target, "friend_request_received_header"));
+        target.sendMessage(CC.translateOrDefault(target, "friend_request_received_header", " §8» §a§lDemande d'ami reçue !"));
         target.sendMessage(Component.empty());
         target.sendMessage(CC.translateOrDefault(target, "friend_request_received_info", "  §7■ §eInfo: §b{0} §7te demande en ami.", player.getUsername()));
-        target.sendMessage(CC.translate(target, "friend_invitation_never_expires"));
+        target.sendMessage(CC.translateOrDefault(target, "friend_invitation_never_expires", " §f[§a?§f] §aCette invitation n'expirera jamais."));
         target.sendMessage(Component.empty());
 
         Component clickMe = Component.empty()
                 .append(CC.translateOrDefault(target, "friend_accept_button", "  §8[§a§lAccepter §a- ✔§8]")
-                        .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translate(target, "click_to_accept")))
+                        .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translateOrDefault(target, "click_to_accept", "§aClique pour accepter")))
                         .clickEvent(ClickEvent.runCommand("/friend accept " + player.getUsername()))
                 ).append(CC.translateOrDefault(target, "friend_deny_button", " §8[§c§lRefuser §c- ✖§8]")
-                        .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translate(target, "click_to_deny")))
+                        .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translateOrDefault(target, "click_to_deny", "§cClique pour refuser")))
                         .clickEvent(ClickEvent.runCommand("/friend deny " + player.getUsername()))
                 );
         target.sendMessage(clickMe);
@@ -106,7 +106,7 @@ public class FriendCommand {
         target.sendMessage(CC.parseText("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"));
     }
 
-    @SubCommand(names = "list", description = "Votre liste d'amis", priority = 2, async = true)
+    @SubCommand(names = "list", description = "friend_cmd_list", priority = 2, async = true)
     public void friendList(Player player, @Param(name = "page", baseValue = "1") int page) {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         if (profile == null) {
@@ -116,7 +116,7 @@ public class FriendCommand {
 
         player.sendMessage(CC.parseText("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"));
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.translate(player, "friend_list_header"));
+        player.sendMessage(CC.translateOrDefault(player, "friend_list_header", " §8» §a§lListe d'amis"));
         player.sendMessage(Component.empty());
 
         List<ProfileFriend> friends = new ArrayList<>(profile.getFriends().getFriends());
@@ -162,7 +162,7 @@ public class FriendCommand {
             player.sendMessage(Component.empty());
             if (maxPage > 1) {
                 player.sendMessage(CC.translateOrDefault(player, "friend_list_page_info", "  §fPage §a{0}/{1} §7(§a{2} friends§7)", String.valueOf(page), String.valueOf(maxPage), String.valueOf(friends.size())));
-                player.sendMessage(CC.translate(player, "friends_page_format"));
+                player.sendMessage(CC.translateOrDefault(player, "friends_page_format", "  §fUtilisez /friend list <page> pour naviguer."));
             }
         }
 
@@ -170,7 +170,7 @@ public class FriendCommand {
         player.sendMessage(CC.parseText("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"));
     }
 
-    @SubCommand(names = "requests", description = "Requêtes d'amis", priority = 3, async = true)
+    @SubCommand(names = "requests", description = "friend_cmd_requests", priority = 3, async = true)
     public void requestsList(Player player, @Param(name = "page", baseValue = "1") int page)
     {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
@@ -196,7 +196,7 @@ public class FriendCommand {
         List<UUID> paginatedRequests = requests.subList(startIndex, endIndex);
         player.sendMessage(CC.parseText("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"));
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.translate(player, "friend_requests_header"));
+        player.sendMessage(CC.translateOrDefault(player, "friend_requests_header", " §8» §a§lRequêtes d'amis"));
         player.sendMessage(Component.empty());
 
         for (UUID uuid : paginatedRequests) {
@@ -205,10 +205,10 @@ public class FriendCommand {
             TextComponent.Builder builder = Component.text().append(CC.parseText("  §7■ §b" + name));
 
             TextComponent.Builder acceptComponent = Component.text().append(CC.parseText(" §8[§a§l✔§8]")
-                            .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translate(player, "friend_request_accept")))
+                            .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translateOrDefault(player, "friend_request_accept", "§aClique pour accepter")))
                             .clickEvent(ClickEvent.runCommand("/friend accept " + name)));
             TextComponent.Builder denyComponent = Component.text().append(CC.parseText(" §8[§c§l✕§8]")
-                            .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translate(player, "friend_request_deny")))
+                            .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translateOrDefault(player, "friend_request_deny", "§cClique pour refuser")))
                             .clickEvent(ClickEvent.runCommand("/friend deny " + name)));
 
             player.sendMessage(builder.append(acceptComponent).append(denyComponent).build());
@@ -217,14 +217,14 @@ public class FriendCommand {
         player.sendMessage(Component.empty());
         if (maxPage > 1) {
             player.sendMessage(CC.translateOrDefault(player, "friend_requests_page_info", "  §fPage §a{0}/{1} §7(§a{2} requêtes§7)", String.valueOf(page), String.valueOf(maxPage), String.valueOf(requests.size())));
-            player.sendMessage(CC.translate(player, "friend_requests_page_format"));
+            player.sendMessage(CC.translateOrDefault(player, "friend_requests_page_format", "  §fUtilisez /friend requests <page> pour naviguer."));
         }
 
         player.sendMessage(Component.empty());
         player.sendMessage(CC.parseText("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"));
     }
 
-    @SubCommand(names = "remove", description = "Supprimer un ami", priority = 4)
+    @SubCommand(names = "remove", description = "friend_cmd_remove", priority = 4)
     public void removeFriend(Player player, @Param(name = "joueur") String pseudo) {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         if (profile == null) {
@@ -252,15 +252,15 @@ public class FriendCommand {
 
         player.sendMessage(CC.parseText("§f§m+-------§c§m-------§4§m--------------§c§m-------§f§m-------+"));
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.translate(player, "friend_removed_header"));
+        player.sendMessage(CC.translateOrDefault(player, "friend_removed_header", " §8» §c§lAmi supprimé avec succès !"));
         player.sendMessage(Component.empty());
         player.sendMessage(CC.translateOrDefault(player, "friend_removed_info", "  §7■ §eInfo: §7Tu n'es plus ami avec §c{0}§7.", pseudo));
-        player.sendMessage(CC.translate(player, "friend_removed_reason"));
+        player.sendMessage(CC.translateOrDefault(player, "friend_removed_reason", "  §7■ §6Raison: §eAmi supprimé"));
         player.sendMessage(Component.empty());
         player.sendMessage(CC.parseText("§f§m+-------§c§m-------§4§m--------------§c§m-------§f§m-------+"));
     }
 
-    @SubCommand(names = "accept", description = "Accepter une demande", priority = 5)
+    @SubCommand(names = "accept", description = "friend_cmd_accept", priority = 5)
     public void acceptRequest(Player player, @Param(name = "joueur") String pseudo) {
         Profile playerProfile = API.getProfileHandler().getProfile(player.getUniqueId());
         if (playerProfile == null) {
@@ -289,7 +289,7 @@ public class FriendCommand {
             player.sendMessage(Component.empty());
             player.sendMessage(CC.translateOrDefault(player, "friend_limit_reached", "  §d§lAMIS §f▎ §fVous avez atteint la limite d'§damis§f."));
             TextComponent textComponent = Component.text(CC.translateText(player, "friend_get_more_friends", "  §e[≡ §lPlus d'amis ?§e] §8(§a☀ Clique§8)"))
-                    .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translate(player, "click_to_learn_more")))
+                    .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translateOrDefault(player, "click_to_learn_more", "§eClique pour en savoir plus")))
                     .clickEvent(ClickEvent.openUrl("https://store.akiramc.net"));
             player.sendMessage(textComponent);
             player.sendMessage(Component.empty());
@@ -320,15 +320,15 @@ public class FriendCommand {
     private void sendNewFriendMessage(Profile addedFriend, Player player) {
         player.sendMessage(CC.parseText("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"));
         player.sendMessage(Component.empty());
-        player.sendMessage(CC.translate(player, "new_friend_added_header"));
+        player.sendMessage(CC.translateOrDefault(player, "new_friend_added_header", " §8» §a§lNouvel ami ajouté !"));
         player.sendMessage(Component.empty());
         player.sendMessage(CC.translateOrDefault(player, "new_friend_added_info", "  §7■ §eInfo: §b{0} §7est désormais votre ami.", addedFriend.getName()));
-        player.sendMessage(CC.translate(player, "now_both_friends"));
+        player.sendMessage(CC.translateOrDefault(player, "now_both_friends", " §f[§a?§f] §aVous êtes désormais tous les deux amis."));
         player.sendMessage(Component.empty());
         player.sendMessage(CC.parseText("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+"));
     }
 
-    @SubCommand(names = "deny", description = "Refuser une demande", priority = 6)
+    @SubCommand(names = "deny", description = "friend_cmd_deny", priority = 6)
     public void denyRequest(Player sender, @Param(name = "joueur") String pseudo) {
         Profile playerProfile = API.getProfileHandler().getProfile(sender.getUniqueId());
         if (playerProfile == null) {

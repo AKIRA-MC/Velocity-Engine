@@ -7,6 +7,7 @@ import fr.akiramc.shared.profile.modules.settings.MessagesSettings;
 import fr.akiramc.shared.punishment.Punishment;
 import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.Rank;
+import fr.akiramc.shared.server.ServerData;
 import fr.akiramc.shared.server.bukkit.BukkitServerType;
 import fr.akiramc.velocity.VelocityEngine;
 import fr.akiramc.velocity.command.annotations.Command;
@@ -49,13 +50,13 @@ public class MessageCommands {
         VelocityPlayer velocityPlayer = velocityEngine.getPlayerHandler().getPlayer(player);
 
         if (velocityPlayer.getReply() == null) {
-            player.sendMessage(CC.prefix("§cTu n'as personne à qui répondre.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "no_one_to_reply"));
             return;
         }
 
         Player target = velocityEngine.getServer().getPlayer(velocityPlayer.getReply()).orElse(null);
         if (target == null) {
-            player.sendMessage(CC.prefix("§cTu n'as personne à qui répondre.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "no_one_to_reply"));
             return;
         }
 
@@ -82,34 +83,34 @@ public class MessageCommands {
         }
 
         if (playerProfile.getBlocks().isIgnored(targetProfile.getName())) {
-            player.sendMessage(CC.prefix("§cTu ne peux pas envoyer de messages à un joueur que tu ignores.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "cannot_message_ignored_player"));
             return true;
         }
 
         if (targetProfile.getBlocks().isIgnored(playerProfile.getName())) {
-            player.sendMessage(CC.prefix("§cTu ne peux pas envoyer de messages à ce joueur.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "cannot_message_this_player"));
             return true;
         }
 
         if (targetProfile.getSettings().getMessagesSettings() == MessagesSettings.NOBODY) {
-            player.sendMessage(CC.prefix("§cTu ne peux pas envoyer de messages à ce joueur.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "cannot_message_this_player"));
             return true;
         }
 
         if (targetProfile.getSettings().getMessagesSettings() == MessagesSettings.FRIENDS
                 && !targetProfile.getFriends().isFriend(playerProfile.getUniqueId())) {
-            player.sendMessage(CC.prefix("§cTu ne peux pas envoyer de messages à ce joueur.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "cannot_message_this_player"));
             return true;
         }
 
         if (playerProfile.getSettings().getMessagesSettings() == MessagesSettings.NOBODY) {
-            player.sendMessage(CC.prefix("§cTu as désactivé tes messages privés.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "your_messages_disabled"));
             return true;
         }
 
         if (playerProfile.getSettings().getMessagesSettings() == MessagesSettings.FRIENDS
                 && !playerProfile.getFriends().isFriend(targetProfile.getUniqueId())) {
-            player.sendMessage(CC.prefix("§cTu dois être ami avec ce joueur pour lui envoyer un message.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "must_be_friends_to_message"));
             return true;
         }
 
@@ -136,15 +137,15 @@ public class MessageCommands {
         TextComponent.Builder playerComponent = Component.text()
                 .append(CC.parseText(playerPrefix + playerProfile.getDisplayName()))
                 .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/msg " + playerProfile.getDisplayName() + " "))
-                .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.parseText("§eClique pour répondre à ce message.")));
+                .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translate(player, "click_to_reply")));
 
         TextComponent.Builder targetComponent = Component.text()
                 .append(CC.parseText(targetPrefix + targetProfile.getDisplayName()))
                 .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/msg " + targetProfile.getDisplayName() + " "))
-                .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.parseText("§eClique pour répondre à ce message.")));
+                .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, CC.translate(target, "click_to_reply")));
 
-        Component playerFinalComponent = Component.text().append(CC.parseText("§8▎ §7Envoyé à ")).append(targetComponent).append(CC.parseText(" §8» §f" + message)).build();
-        Component targetFinalComponent = Component.text().append(CC.parseText("§8▎ §7Reçu de ")).append(playerComponent).append(CC.parseText(" §8» §f" + message)).build();
+        Component playerFinalComponent = Component.text().append(CC.translate(player, "message_sent_to")).append(targetComponent).append(CC.parseText(" §8» §f" + message)).build();
+        Component targetFinalComponent = Component.text().append(CC.translate(target, "message_received_from")).append(playerComponent).append(CC.parseText(" §8» §f" + message)).build();
 
         player.sendMessage(playerFinalComponent);
         target.sendMessage(targetFinalComponent);
@@ -159,7 +160,7 @@ public class MessageCommands {
 
         playerProfile.getSettings().setMessagesSettings(MessagesSettings.NOBODY);
         API.getProfileHandler().saveProfile(playerProfile);
-        player.sendMessage(CC.prefix("§fTu as §cdésactivé §fla réception de messages privés.", CC.AKIRA_PREFIX));
+        player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "messages_disabled"));
     }
 
     @Command(names = "msgon", description = "Activer les messages privés")
@@ -171,7 +172,7 @@ public class MessageCommands {
 
         playerProfile.getSettings().setMessagesSettings(MessagesSettings.EVERYONE);
         API.getProfileHandler().saveProfile(playerProfile);
-        player.sendMessage(CC.prefix("§fTu as §aactivé §ftes messages privés.", CC.AKIRA_PREFIX));
+        player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "messages_enabled"));
 
     }
 
@@ -184,6 +185,6 @@ public class MessageCommands {
 
         playerProfile.getSettings().setMessagesSettings(MessagesSettings.FRIENDS);
         API.getProfileHandler().saveProfile(playerProfile);
-        player.sendMessage(CC.prefix("§fTu as §aactivé §ftes messages privés pour tes §damis§f.", CC.AKIRA_PREFIX));
+        player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "messages_enabled_friends_only"));
     }
 }
