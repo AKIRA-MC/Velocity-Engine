@@ -9,9 +9,11 @@ import com.velocitypowered.api.event.connection.LoginEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
 import com.velocitypowered.api.event.connection.PreLoginEvent;
 import com.velocitypowered.api.event.player.PlayerChatEvent;
+import com.velocitypowered.api.event.player.PlayerChooseInitialServerEvent;
 import com.velocitypowered.api.event.proxy.ProxyPingEvent;
 import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.proxy.Player;
+import com.velocitypowered.api.proxy.server.RegisteredServer;
 import com.velocitypowered.api.proxy.server.ServerPing;
 import com.velocitypowered.api.util.GameProfile;
 import fr.akiramc.shared.API;
@@ -48,10 +50,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.net.InetSocketAddress;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.Month;
-import java.time.ZoneId;
+import java.time.*;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -63,7 +62,7 @@ public class PlayerListener {
             .map(ProtocolVersion::getProtocol)
             .max(Integer::compareTo)
             .orElse(0);
-    public static final String MIN_VERSION = "1.8.x";
+    public static final String MIN_VERSION = "1.7.x";
     public static final String MAX_VERSION = "1.18.x";
 
     private static final int DAILY_COINS = 20;
@@ -238,6 +237,15 @@ public class PlayerListener {
 
     private void setResult(LoginEvent event) {
         event.setResult(ResultedEvent.ComponentResult.denied(velocityEngine.getMaintenanceHandler().getMaintenanceMessage()));
+    }
+
+    @Subscribe
+    public void onChooseInitialServer(PlayerChooseInitialServerEvent event) {
+        ProtocolVersion protocolVersion = event.getPlayer().getProtocolVersion();
+        if (protocolVersion.lessThan(ProtocolVersion.MINECRAFT_1_8)) {
+            Optional<RegisteredServer> optServer = velocityEngine.getServer().getServer("Practice-1");
+            optServer.ifPresent(event::setInitialServer);
+        }
     }
 
     @Subscribe
@@ -429,18 +437,51 @@ public class PlayerListener {
         ServerPing.Builder builder = serverPing.asBuilder().maximumPlayers(maintenanceHandler.getMaxPlayers());
 
         int protocol = serverPing.getVersion().getProtocol();
-        if (protocol < 47 || protocol > MAX_VALUE) {
+        if (protocol < ProtocolVersion.MINECRAFT_1_7_2.getProtocol() || protocol > MAX_VALUE) {
             builder.version(new ServerPing.Version(ProtocolVersion.MINECRAFT_1_8.getProtocol(), "§c" +
-                    MIN_VERSION + " §8à §c" + MAX_VERSION + " uniquement"));
+                    MIN_VERSION + " §8to §c" + MAX_VERSION + ""));
         } else if (maintenanceHandler.getMaintenanceType() == MaintenanceType.SECURITY || maintenanceHandler.getRank().getWeight() > 0) {
             int players = velocityEngine.getServer().getPlayerCount();
             int maxPlayers = maintenanceHandler.getMaxPlayers();
             builder.version(new ServerPing.Version(ProtocolVersion.UNKNOWN.getProtocol(), "§c... §7" + players + "§8/§7" + maxPlayers));
         }
 
+        boolean opened = maintenanceHandler.getMaintenanceType() == MaintenanceType.RANK && maintenanceHandler.getRank().getName().equals("joueur");
+
+        String text;
+        if (!opened) {
+            // Date/heure cible : 22/08 15:00 CEST
+            LocalDateTime targetDate = LocalDateTime.of(2025, 8, 22, 15, 0); // Ajustez l'année si nécessaire
+            ZonedDateTime targetCEST = targetDate.atZone(ZoneId.of("Europe/Paris"));
+            ZonedDateTime now = ZonedDateTime.now(ZoneId.of("Europe/Paris"));
+
+            Duration timeLeft = Duration.between(now, targetCEST);
+
+            if (timeLeft.isNegative() || timeLeft.isZero()) {
+                text = "§a§lSERVER OPEN!";
+            } else {
+                long days = timeLeft.toDays();
+                long hours = timeLeft.toHours() % 24;
+                long minutes = timeLeft.toMinutes() % 60;
+                long seconds = timeLeft.getSeconds() % 60;
+
+                if (days > 0) {
+                    text = String.format("§c§l%dd %dh %dm %ds", days, hours, minutes, seconds);
+                } else if (hours > 0) {
+                    text = String.format("§c§l%dh %dm %ds", hours, minutes, seconds);
+                } else if (minutes > 0) {
+                    text = String.format("§c§l%dm %ds", minutes, seconds);
+                } else {
+                    text = String.format("§c§l%ds", seconds);
+                }
+            }
+        } else {
+            text = "§3Language: §3§L/Lang";
+        }
+
         builder.description(CC.parseText(String.join("\n", List.of(
-                "        §8» §6§lAKIRA " + (ClientAPI.DEV ? "DEV " : "") + "§7▎ §cServeur en Maintenance §8«",
-                "     §fRends toi sur notre §9Discord §7(§b.gg/akiramc§7)"
+                "        §4§l»§c§l» §e§lAKIRA " + (ClientAPI.DEV ? "DEV " : "") + "§7▎ " + text + " §4§l«§c§l«",
+                "     §6§lAll Stars UHC §7▪ §c§lPractice §7▪ §9§lUHC"
         ).toArray(new String[0]))));
 
         event.setPing(builder.build());

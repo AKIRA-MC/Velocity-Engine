@@ -54,6 +54,11 @@ public class DisguiseCommand {
     @Command(names = {"nick", "disguise", "d"}, weight = RankWeight.VIP_PLUS)
     public void setDisguiseCommand(Player sender, @Param(name = "name", baseValue = " ") String name) {
         Optional<ServerConnection> playerServer = sender.getCurrentServer();
+        if (true) {
+            sender.sendMessage(CC.prefix("This feature will arrive in 1 or 2 days.", CC.AKIRA_PREFIX));
+            return;
+        }
+
         if (playerServer.isPresent() && !playerServer.get().getServerInfo().getName().startsWith("Lobby-")) {
             sender.sendMessage(CC.prefix("§cTu dois être dans le lobby pour utiliser cette commande.", CC.AKIRA_PREFIX));
             return;

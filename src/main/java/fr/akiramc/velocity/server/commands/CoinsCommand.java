@@ -17,7 +17,7 @@ import lombok.RequiredArgsConstructor;
 public class CoinsCommand {
     private final VelocityEngine velocityEngine;
 
-    @SubCommand(names = "add", weight = RankWeight.RESP)
+    @SubCommand(names = "add", weight = RankWeight.OWNER)
     public void addCoins(CommandSource commandSource, @Param(name = "player") Player target, @Param(name = "amount") int amount,
                          @Param(name = "multiplier", baseValue = "false") boolean multiplier) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(target.getUniqueId());
@@ -33,7 +33,7 @@ public class CoinsCommand {
         commandSource.sendMessage(CC.parseText("Vous avez ajouté §a" + amount + "§f coins à §a" + target.getUsername() + "§a."));
     }
 
-    @SubCommand(names = "set", weight = RankWeight.RESP)
+    @SubCommand(names = "set", weight = RankWeight.OWNER)
     public void setCoins(CommandSource commandSource, @Param(name = "player") Player target, @Param(name = "amount") int amount) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(target.getUniqueId());
 
@@ -51,7 +51,7 @@ public class CoinsCommand {
         commandSource.sendMessage(CC.parseText("Vous avez défini §a" + amount + "§f coins à §a" + target.getUsername() + "§a."));
     }
 
-    @SubCommand(names = "remove", weight = RankWeight.RESP)
+    @SubCommand(names = "remove", weight = RankWeight.OWNER)
     public void removeCoins(CommandSource commandSource, @Param(name = "player") Player target, @Param(name = "amount") int amount) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(target.getUniqueId());
 
@@ -69,7 +69,7 @@ public class CoinsCommand {
         commandSource.sendMessage(CC.parseText("Vous avez retiré §a" + amount + "§f coins à §a" + target.getUsername() + "§a."));
     }
 
-    @SubCommand(names = "addmultiplier", weight = RankWeight.RESP)
+    @SubCommand(names = "addmultiplier", weight = RankWeight.OWNER)
     public void addMultiplier(CommandSource commandSource, @Param(name = "player") Player target, @Param(name = "multiplier") int amount) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(target.getUniqueId());
 
@@ -84,7 +84,7 @@ public class CoinsCommand {
         commandSource.sendMessage(CC.parseText("Vous avez ajouté un multiplicateur de §a" + amount + "§f à §a" + target.getUsername() + "§a."));
     }
 
-    @SubCommand(names = "setmultiplier", weight = RankWeight.RESP)
+    @SubCommand(names = "setmultiplier", weight = RankWeight.OWNER)
     public void setMultiplier(CommandSource commandSource, @Param(name = "player") Player target, @Param(name = "multiplier") int amount) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(target.getUniqueId());
 
@@ -102,7 +102,7 @@ public class CoinsCommand {
         commandSource.sendMessage(CC.parseText("Vous avez défini un multiplicateur de §a" + amount + "§f à §a" + target.getUsername() + "§a."));
     }
 
-    @SubCommand(names = "removemultiplier", weight = RankWeight.RESP)
+    @SubCommand(names = "removemultiplier", weight = RankWeight.OWNER)
     public void removeMultiplier(CommandSource commandSource, @Param(name = "player") Player target, @Param(name = "multiplier") int amount) {
         Profile profile = velocityEngine.getClientAPI().getProfileHandler().getProfile(target.getUniqueId());
 
