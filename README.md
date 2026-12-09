@@ -18,9 +18,7 @@ The proxy plugin in front of the AKIRA network: queues, maintenance, routing bet
 
 ---
 
-AKIRA is a French Minecraft network (UHC, Practice, Lobby…). This plugin runs on the Velocity proxy and handles what no single game server can: getting players into the right game, keeping the network closed during maintenance, and social features that follow you from server to server. Player data and cross-server messaging come from [Shared](https://github.com/AKIRA-MC/Shared).
-
-It's published as is: real production code, written since 2023 by a small team, not a polished framework.
+Part of [AKIRA](https://github.com/AKIRA-MC). This plugin runs on the Velocity proxy and handles what no single game server can: getting players into the right game, keeping the network closed during maintenance, and social features that follow you from server to server. Player data and cross-server messaging come from [Shared](https://github.com/AKIRA-MC/Shared).
 
 ## What's inside
 
@@ -45,11 +43,6 @@ The plugin jar lands in `build/libs`. It needs the AKIRA `dependency` plugin on 
 
 > [!NOTE]
 > The plugin compiles against AKIRA's own artifacts (`shared-api`, `shared-client`, `akira-injector`), hosted on a private Maven repository. Without credentials, you'll need to install them in `mavenLocal()` yourself. `shared-*` can be built from [Shared](https://github.com/AKIRA-MC/Shared).
-
-## Related
-
-- [Shared](https://github.com/AKIRA-MC/Shared): profiles, ranks, punishments and cross-server messaging.
-- [Bukkit Engine](https://github.com/AKIRA-MC/Bukkit-Engine): the game server side.
 
 ## Contributors
 
