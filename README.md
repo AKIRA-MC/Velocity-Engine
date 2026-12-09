@@ -4,21 +4,22 @@
 
 # AKIRA Velocity Engine
 
-The proxy plugin in front of the AKIRA network: queues, maintenance, routing between servers, and every command that has to work wherever the player is.
+The proxy plugin that sat in front of the AKIRA network: queues, maintenance, routing between servers, and every command that had to work wherever the player was.
 
-[![Build](https://img.shields.io/github/actions/workflow/status/AKIRA-MC/Velocity-Engine/actions.yml?branch=main&style=flat-square&label=build)](https://github.com/AKIRA-MC/Velocity-Engine/actions)
-[![Commits](https://img.shields.io/github/commit-activity/t/AKIRA-MC/Velocity-Engine?style=flat-square&label=commits)](https://github.com/AKIRA-MC/Velocity-Engine/commits/main)
-[![Last commit](https://img.shields.io/github/last-commit/AKIRA-MC/Velocity-Engine?style=flat-square)](https://github.com/AKIRA-MC/Velocity-Engine/commits/main)
-[![Contributors](https://img.shields.io/github/contributors/AKIRA-MC/Velocity-Engine?style=flat-square)](https://github.com/AKIRA-MC/Velocity-Engine/graphs/contributors)
-[![Java](https://img.shields.io/badge/java-23-orange?style=flat-square)](https://openjdk.org/projects/jdk/23/)
-[![Velocity](https://img.shields.io/badge/velocity-3.3-blue?style=flat-square)](https://papermc.io/software/velocity)
-[![License](https://img.shields.io/github/license/AKIRA-MC/Velocity-Engine?style=flat-square)](LICENSE)
+<a href="https://github.com/AKIRA-MC/Velocity-Engine/commits/main"><img src="https://img.shields.io/github/commit-activity/t/AKIRA-MC/Velocity-Engine?style=for-the-badge&label=commits&color=E8213F&labelColor=18181B" alt="Commits" /></a>
+<a href="https://github.com/AKIRA-MC/Velocity-Engine/graphs/contributors"><img src="https://img.shields.io/github/contributors/AKIRA-MC/Velocity-Engine?style=for-the-badge&color=E8213F&labelColor=18181B" alt="Contributors" /></a>
+<a href="https://github.com/AKIRA-MC/Velocity-Engine/stargazers"><img src="https://img.shields.io/github/stars/AKIRA-MC/Velocity-Engine?style=for-the-badge&color=E8213F&labelColor=18181B" alt="Stars" /></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4A63FF?style=for-the-badge&labelColor=18181B" alt="MIT" /></a>
+<br/>
+<img src="https://img.shields.io/badge/Java_23-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 23" />
+<img src="https://img.shields.io/badge/Velocity_3.3-1BB0E5?style=for-the-badge" alt="Velocity 3.3" />
+<a href="https://github.com/AKIRA-MC"><img src="https://img.shields.io/badge/part_of-AKIRA-E8213F?style=for-the-badge&logo=github&logoColor=white&labelColor=18181B" alt="Part of AKIRA" /></a>
 
 </div>
 
 ---
 
-Part of [AKIRA](https://github.com/AKIRA-MC). This plugin runs on the Velocity proxy and handles what no single game server can: getting players into the right game, keeping the network closed during maintenance, and social features that follow you from server to server. Player data and cross-server messaging come from [Shared](https://github.com/AKIRA-MC/Shared).
+Part of [AKIRA](https://github.com/AKIRA-MC). This plugin ran on the Velocity proxy and handled what no single game server could: getting players into the right game, keeping the network closed during maintenance, and social features that followed players from server to server. Player data and cross-server messaging come from [Shared](https://github.com/AKIRA-MC/Shared).
 
 ## What's inside
 
@@ -42,7 +43,7 @@ Requires JDK 23 (preview features enabled).
 The plugin jar lands in `build/libs`. It needs the AKIRA `dependency` plugin on the proxy.
 
 > [!NOTE]
-> The plugin compiles against AKIRA's own artifacts (`shared-api`, `shared-client`, `akira-injector`), hosted on a private Maven repository. Without credentials, you'll need to install them in `mavenLocal()` yourself. `shared-*` can be built from [Shared](https://github.com/AKIRA-MC/Shared).
+> The plugin compiles against AKIRA's own artifacts (`shared-api`, `shared-client`, `akira-injector`), hosted on a private Maven repository that is offline now. To build, install them in `mavenLocal()` yourself. `shared-*` can be built from [Shared](https://github.com/AKIRA-MC/Shared).
 
 ## Contributors
 
